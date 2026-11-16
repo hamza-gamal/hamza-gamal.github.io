@@ -2247,3 +2247,110 @@ body.light-mode ::-webkit-scrollbar-track {
   align-items: center;
   justify-content: center;
 }
+
+/*--------------------------- Founder & Studio Card -------------------------*/
+
+.founder-studio-card {
+  width: min(1050px, 90%);
+  margin: 45px auto 10px;
+  padding: 28px 34px;
+  border-radius: 22px;
+  background: linear-gradient(
+    135deg,
+    rgba(220, 38, 38, 0.12) 0%,
+    rgba(16, 18, 24, 0.92) 65%
+  );
+  border: 1px solid rgba(255, 134, 134, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.founder-studio-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 134, 134, 0.55);
+  box-shadow: 0 22px 55px rgba(226, 59, 59, 0.18);
+}
+
+.founder-studio-left {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  text-align: left;
+}
+
+.founder-studio-logo {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 16px rgba(220, 38, 38, 0.3));
+}
+
+.founder-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  margin-bottom: 8px;
+}
+
+.founder-studio-info h3 {
+  font-family: "Exo 2", sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.founder-studio-info h3 span {
+  color: #ff4d4d;
+}
+
+.founder-studio-info p {
+  color: #cbd5e1;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 540px;
+}
+
+.founder-studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.founder-studio-actions .main-btn,
+.founder-studio-actions .sec-btn {
+  white-space: nowrap;
+  font-size: 14px;
+  padding: 12px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .founder-studio-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+  }
+  .founder-studio-left {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .founder-studio-actions {
+    width: 100%;
+  }
+}
