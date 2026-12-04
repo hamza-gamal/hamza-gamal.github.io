@@ -1,4 +1,4 @@
-const CACHE_NAME = "hamza-portfolio-v30";
+const CACHE_NAME = "hamza-portfolio-v33";
 
 // Static local assets to pre-cache immediately
 const STATIC_ASSETS = [
@@ -8,6 +8,7 @@ const STATIC_ASSETS = [
   "./script.js",
   "./images/HG.png",
   "./images/HG.svg",
+  "./images/codev-brand.png",
   "./images/codev-logo.svg",
   "./images/imgHamza.png",
   "./images/imgNote.png",

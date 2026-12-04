@@ -1,3 +1,11 @@
+const hgSplash = document.getElementById("hgSplash");
+if (hgSplash) {
+  window.setTimeout(() => {
+    hgSplash.classList.add("hide");
+    document.body.classList.remove("splash-active");
+  }, 1400);
+}
+
 const form = document.querySelector(".Contact");
 const toast = document.getElementById("toast");
 const skillExampleToggle = document.querySelector(".skill-example-toggle");
