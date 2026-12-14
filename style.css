@@ -2415,6 +2415,10 @@ body.splash-active header {
 
 /* Hero HG Monogram Emblem (replaces personal photo) */
 .hero-monogram-wrap {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  margin: auto;
   display: flex;
   align-items: center;
   justify-content: center;
