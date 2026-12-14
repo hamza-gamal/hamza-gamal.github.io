@@ -700,14 +700,15 @@ h1 {
 .about {
   background-size: cover;
   width: 100%;
+  max-width: 1180px;
   margin: auto;
-  padding-bottom: 50px;
+  padding: 24px 36px 56px;
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 50px;
-  padding-top: 20px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 48px;
 }
 .title-about {
   background-color: var(--bg-2);
@@ -716,7 +717,11 @@ h1 {
 
 .aboutimg {
   position: relative;
-  filter: saturate(1.2) contrast(1.1) brightness(0.9);
+  flex: 0 0 auto;
+  width: min(410px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .mark-dev {
   color: red;
@@ -725,8 +730,8 @@ h1 {
 }
 .back-img {
   position: absolute;
-  bottom: -10px;
-  right: 20px;
+  bottom: 4px;
+  right: 12px;
   border: 1px solid #ff3131;
   width: 140px;
   height: 37px;
@@ -738,6 +743,7 @@ h1 {
   font-weight: bold;
   justify-content: center;
   border-radius: 50px;
+  z-index: 2;
 }
 
 .about img {
@@ -756,10 +762,25 @@ h1 {
   gap: 20px;
 }
 .caption-puzzile-about {
+  flex: 1 1 440px;
+  max-width: 580px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .about {
+    flex-direction: column;
+    flex-wrap: wrap;
+    padding: 20px 20px 44px;
+    gap: 28px;
+  }
+  .caption-puzzile-about {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
 }
 .image-about {
   display: flex;
