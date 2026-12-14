@@ -173,9 +173,10 @@
     <section class="hero">
       <div class="hero-content">
         <div class="image-caption">
-          <div class="image-2-caption">
-            <!-- <img class="image" src="images/hamza-pic4.jfif" alt="moparmeg" /> -->
-            <img class="image" src="images/imgHamza.png" alt="moparmeg" />
+          <div class="image-2-caption hero-monogram-wrap">
+            <div class="hero-monogram" aria-label="Hamza Gamal HG Emblem">
+              <img class="hero-monogram-logo" src="images/logo.svg" alt="HG Logo" />
+            </div>
           </div>
           <div class="caption">
             <h2>Hamza Gamal</h2>
@@ -215,7 +216,21 @@
       <p>My Web Tech Stack</p>
       <section class="about">
         <div class="aboutimg">
-          <img class="image-about" src="images/imgHamza.png" alt="my image" />
+          <div class="about-code-card" aria-label="Developer Profile Code Card">
+            <div class="code-card-top">
+              <span class="code-dot red"></span>
+              <span class="code-dot yellow"></span>
+              <span class="code-dot green"></span>
+              <span class="code-filename">hamza.profile.js</span>
+            </div>
+            <pre class="code-card-body"><code><span class="tok-kw">const</span> <span class="tok-var">developer</span> <span class="tok-op">=</span> {
+  <span class="tok-prop">name</span>: <span class="tok-str">"Hamza Gamal"</span>,
+  <span class="tok-prop">role</span>: <span class="tok-str">"Frontend Developer"</span>,
+  <span class="tok-prop">studio</span>: <span class="tok-str">"CODEV"</span>,
+  <span class="tok-prop">focus</span>: [<span class="tok-str">"UI/UX"</span>, <span class="tok-str">"3D Web"</span>, <span class="tok-str">"Clean Code"</span>],
+  <span class="tok-prop">available</span>: <span class="tok-bool">true</span>
+};</code></pre>
+          </div>
           <div class="back-img">
             Front-End Dev <span class="mark-dev">&lt;/&gt;</span>
           </div>
@@ -443,10 +458,7 @@
               ></span>
               <span class="skill-name">HTML5</span>
             </div>
-            <div class="skill-footer">
-              <div class="progress-bar" style="width: 100%"></div>
-              <span class="skill-num">100%</span>
-            </div>
+            <p class="skill-desc">Semantic, accessible markup and SEO-ready web structure.</p>
           </div>
 
           <!-- CSS3 -->
@@ -457,10 +469,7 @@
               ></span>
               <span class="skill-name">CSS3</span>
             </div>
-            <div class="skill-footer">
-              <div class="progress-bar" style="width: 100%"></div>
-              <span class="skill-num">100%</span>
-            </div>
+            <p class="skill-desc">Modern layouts with Grid, Flexbox, animations, and custom themes.</p>
           </div>
 
           <!-- JavaScript -->
@@ -471,10 +480,7 @@
               ></span>
               <span class="skill-name">JavaScript</span>
             </div>
-            <div class="skill-footer">
-              <div class="progress-bar" style="width: 50%"></div>
-              <span class="skill-num">50%</span>
-            </div>
+            <p class="skill-desc">Interactive web apps, clean DOM logic, APIs, and real-time sync.</p>
           </div>
 
           <!-- UI Design -->
@@ -485,10 +491,7 @@
               ></span>
               <span class="skill-name">UI Design</span>
             </div>
-            <div class="skill-footer">
-              <div class="progress-bar" style="width: 75%"></div>
-              <span class="skill-num">75%</span>
-            </div>
+            <p class="skill-desc">Sharp, high-contrast interfaces with modern visual hierarchy.</p>
           </div>
 
           <!-- UX Design -->
@@ -499,11 +502,9 @@
               ></span>
               <span class="skill-name">UX Design</span>
             </div>
-            <div class="skill-footer">
-              <div class="progress-bar" style="width: 90%"></div>
-              <span class="skill-num">90%</span>
-            </div>
+            <p class="skill-desc">Smooth user flows, fast interactions, and thoughtful usability.</p>
           </div>
+
           <!-- Responsive Design -->
           <div class="skill">
             <div class="skill-header">
@@ -515,10 +516,7 @@
               ></span>
               <span class="skill-name">Responsive Design</span>
             </div>
-            <div class="skill-footer">
-              <div class="progress-bar" style="width: 95%"></div>
-              <span class="skill-num">95%</span>
-            </div>
+            <p class="skill-desc">Seamless layouts across desktop, tablet, and mobile screens.</p>
           </div>
 
           <!-- 3D -->
@@ -529,10 +527,7 @@
               ></span>
               <span class="skill-name">3D</span>
             </div>
-            <div class="skill-footer">
-              <div class="progress-bar" style="width: 90%"></div>
-              <span class="skill-num">90%</span>
-            </div>
+            <p class="skill-desc">Interactive CSS 3D transforms, perspective scenes, and motion.</p>
             <button
               class="skill-example-toggle"
               type="button"
