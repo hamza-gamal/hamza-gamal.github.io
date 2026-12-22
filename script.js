@@ -154,14 +154,57 @@ form?.addEventListener("submit", async (e) => {
   }
 });
 
+// Auto-manage NEW badges (expire after 1 month / 30 days) and float active NEW projects to the top
+(function organizeProjectsByNewStatus() {
+  const container = document.querySelector(".Projects");
+  if (!container) return;
+
+  const cards = Array.from(container.querySelectorAll(".Project"));
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const DEFAULT_NEW_DAYS = 30;
+  const now = Date.now();
+
+  const meta = cards.map((card, index) => {
+    const addedStr = card.dataset.added || "";
+    const parsedTime = addedStr ? Date.parse(addedStr + "T00:00:00Z") : NaN;
+    const maxDays = Number(card.dataset.newDays) > 0 ? Number(card.dataset.newDays) : DEFAULT_NEW_DAYS;
+    const ageDays = Number.isFinite(parsedTime) ? (now - parsedTime) / DAY_MS : Infinity;
+    const isNew = Number.isFinite(parsedTime) && ageDays >= -1 && ageDays <= maxDays;
+
+    const tagsWrap = card.querySelector(".ProgrammingLanguagesPr");
+    const existingNew = tagsWrap?.querySelector(".Pr.New");
+    if (isNew) {
+      if (!existingNew && tagsWrap) {
+        const badge = document.createElement("div");
+        badge.className = "PrJS Pr New";
+        badge.textContent = "New";
+        tagsWrap.appendChild(badge);
+      }
+    } else if (existingNew) {
+      existingNew.remove();
+    }
+
+    return { card, index, isNew, parsedTime: Number.isFinite(parsedTime) ? parsedTime : 0 };
+  });
+
+  meta.sort((a, b) => {
+    if (a.isNew !== b.isNew) return a.isNew ? -1 : 1;
+    if (a.isNew && b.isNew && b.parsedTime !== a.parsedTime) return b.parsedTime - a.parsedTime;
+    return a.index - b.index;
+  });
+
+  meta.forEach((item) => container.appendChild(item.card));
+})();
+
 console.log(`Hamza Gamal | Portfolio`);
 
-// Register Service Worker for Offline / PWA Support
+// Register Service Worker for Offline / PWA Support (always check for latest deploy)
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js")
+      .register("./sw.js", { updateViaCache: "none" })
       .then((reg) => {
+        reg.update().catch(() => {});
         console.log(
           "Service Worker Registered successfully! Offline ready.",
           reg.scope,
