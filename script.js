@@ -198,20 +198,34 @@ form?.addEventListener("submit", async (e) => {
 
 console.log(`Hamza Gamal | Portfolio`);
 
-// Register Service Worker for Offline / PWA Support (always check for latest deploy)
+// Register Service Worker for Offline / PWA Support (always activate latest deploy automatically)
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
+    const hadController = Boolean(navigator.serviceWorker.controller);
     navigator.serviceWorker
       .register("./sw.js", { updateViaCache: "none" })
       .then((reg) => {
+        if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              nw.postMessage({ type: "SKIP_WAITING" });
+            }
+          });
+        });
         reg.update().catch(() => {});
-        console.log(
-          "Service Worker Registered successfully! Offline ready.",
-          reg.scope,
-        );
       })
       .catch((err) => {
         console.error("Service Worker registration failed:", err);
       });
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !sessionStorage.getItem("hg_sw_reloaded")) {
+        sessionStorage.setItem("hg_sw_reloaded", "1");
+        window.location.reload();
+      }
+    });
   });
 }

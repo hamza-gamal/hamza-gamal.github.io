@@ -1,4 +1,4 @@
-const CACHE_NAME = "hamza-portfolio-v35";
+const CACHE_NAME = "hamza-portfolio-v36";
 
 const STATIC_ASSETS = [
   "./",
@@ -32,6 +32,12 @@ self.addEventListener("install", (event) => {
       )
     )
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
