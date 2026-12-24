@@ -9,59 +9,10 @@ if (hgSplash) {
 const toast = document.getElementById("toast");
 const skillExampleToggle = document.querySelector(".skill-example-toggle");
 const skills3dExample = document.querySelector(".skills-3d-example");
-const themeToggles = document.querySelectorAll(".theme-toggle");
 const menuToggle = document.querySelector(".icon-nav");
 const mobileMenu = document.querySelector(".nav-phone");
 
 let toastTimeout;
-
-themeToggles.forEach((toggle) => {
-  toggle.addEventListener("click", () => {
-    themeToggles.forEach((otherToggle) => {
-      otherToggle.classList.remove("is-tooltip-visible");
-    });
-    toggle.classList.add("is-tooltip-visible");
-
-    window.setTimeout(() => {
-      toggle.classList.remove("is-tooltip-visible");
-    }, 2200);
-  });
-});
-
-// function updateThemeControls(isLightMode) {
-//   themeToggles.forEach((toggle) => {
-//     toggle.setAttribute(
-//       "aria-label",
-//       isLightMode ? "Switch to dark mode" : "Switch to light mode",
-//     );
-
-//     const mobileLabel = toggle.querySelector(".sun-phone span");
-//     if (mobileLabel) {
-//       mobileLabel.textContent = isLightMode ? "Dark Mode" : "Light Mode";
-//     }
-//   });
-// }
-
-// const savedTheme = localStorage.getItem("portfolio-theme");
-// const isLightMode = savedTheme === "light";
-// document.body.classList.toggle("light-mode", isLightMode);
-// updateThemeControls(isLightMode);
-
-// themeToggles.forEach((toggle) => {
-//   const toggleTheme = () => {
-//     const lightMode = document.body.classList.toggle("light-mode");
-//     localStorage.setItem("portfolio-theme", lightMode ? "light" : "dark");
-//     updateThemeControls(lightMode);
-//   };
-
-//   toggle.addEventListener("click", toggleTheme);
-//   toggle.addEventListener("keydown", (event) => {
-//     if (event.key === "Enter" || event.key === " ") {
-//       event.preventDefault();
-//       toggleTheme();
-//     }
-//   });
-// });
 
 function toggleMobileMenu() {
   const isOpen = mobileMenu.classList.toggle("is-open");
@@ -123,6 +74,10 @@ function isValidEmail(email) {
       contactSub: "Live chat directly with Hamza.",
       chatHeaderTitle: "Live Support Chat",
       chatHeaderSub: "Start a conversation or select a ticket",
+      ticketsDrawerTitle: "Conversations",
+      welcomeAskTitle: "How can Hamza help you today?",
+      welcomeAskSub: "Choose a topic or type your message below to chat live.",
+      sectionLanguage: "LANGUAGE",
       adminBadge: "Admin",
       adminControlsLabel: "Manage:",
       adminOverviewTitle: "Admin Support Inbox",
@@ -211,7 +166,11 @@ function isValidEmail(email) {
       contactHeading: "تواصل",
       contactSub: "تواصل ودردش مباشرة مع حمزة.",
       chatHeaderTitle: "الدعم والمحادثة الحية",
-      chatHeaderSub: "ابدأ محادثة جديدة أو اختر محادثة من القائمة",
+      chatHeaderSub: "ابدأ محادثة جديدة أو اختر من القائمة",
+      ticketsDrawerTitle: "المحادثات",
+      welcomeAskTitle: "أهلاً بك، كيف أقدر أساعدك النهاردة؟",
+      welcomeAskSub: "اختر موضوعًا أو اكتب رسالتك مباشرة للتواصل مع حمزة.",
+      sectionLanguage: "اللغة",
       adminBadge: "المدير",
       adminControlsLabel: "إدارة:",
       adminOverviewTitle: "صندوق رسائل المدير",
@@ -309,8 +268,8 @@ function isValidEmail(email) {
       </div>`
       )
       .join("");
-    const supportFaq = document.getElementById("supportFaqList");
-    if (supportFaq) supportFaq.innerHTML = html;
+    const settingsFaq = document.getElementById("settingsFaqList");
+    if (settingsFaq) settingsFaq.innerHTML = html;
   }
 
   let activeTicketId = null;
@@ -374,15 +333,12 @@ function isValidEmail(email) {
     }
   });
 
-  // Navbar Avatar Dropdown + Note-style Modals
-  const navSignInBtn = document.getElementById("navSignInBtn");
+  // Unified Navbar User Circle + Dropdown (Desktop & Mobile)
   const navAvatarBtn = document.getElementById("navAvatarBtn");
   const navAvatarCircle = document.getElementById("navAvatarCircle");
   const navDropdown = document.getElementById("navProfileDropdown");
-  const navSettingsBtn = document.getElementById("navSettingsBtn");
-  const mobileSettingsBtn = document.getElementById("mobileSettingsBtn");
-  const mobileAuthBtn = document.getElementById("mobileAuthBtn");
-  const mobileAuthLabel = document.getElementById("mobileAuthLabel");
+  const npdSignedOutGroup = document.getElementById("npdSignedOutGroup");
+  const npdSignedInGroup = document.getElementById("npdSignedInGroup");
 
   const accountModal = document.getElementById("hgAccountModal");
   const settingsModal = document.getElementById("hgSettingsModal");
@@ -390,8 +346,12 @@ function isValidEmail(email) {
 
   function setAvatarContent(el, user) {
     if (!el) return;
-    if (user?.photoURL) el.innerHTML = `<img src="${user.photoURL}" alt="" />`;
-    else el.textContent = (user?.displayName || user?.email || user?.phoneNumber || "U").trim()[0].toUpperCase();
+    if (!user) {
+      el.innerHTML = '<i class="fa-solid fa-user"></i>';
+      return;
+    }
+    if (user.photoURL) el.innerHTML = `<img src="${user.photoURL}" alt="" />`;
+    else el.textContent = (user.displayName || user.email || user.phoneNumber || "U").trim()[0].toUpperCase();
   }
 
   navAvatarBtn?.addEventListener("click", (e) => {
@@ -434,9 +394,12 @@ function isValidEmail(email) {
     if (accountModal) accountModal.hidden = false;
   }
 
-  navSettingsBtn?.addEventListener("click", openSettingsModal);
   document.getElementById("npdSettingsBtn")?.addEventListener("click", openSettingsModal);
-  mobileSettingsBtn?.addEventListener("click", () => { mobileMenu?.classList.remove("is-open"); openSettingsModal(); });
+  document.getElementById("npdGuestSettingsBtn")?.addEventListener("click", openSettingsModal);
+  document.getElementById("npdSignInBtn")?.addEventListener("click", () => {
+    if (navDropdown) navDropdown.hidden = true;
+    openAuthModal(false);
+  });
   document.getElementById("closeSettingsModalBtn")?.addEventListener("click", () => { settingsModal.hidden = true; });
   settingsModal?.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.hidden = true; });
 
@@ -493,9 +456,8 @@ function isValidEmail(email) {
   const newPanel = document.getElementById("supportNewPanel");
   const adminOverviewBox = document.getElementById("adminOverviewBox");
   const visitorStartWrap = document.getElementById("visitorStartWrap");
-  const faqBottomSection = document.getElementById("supportFaqSection");
   const ssoBanner = document.getElementById("supportSsoBanner");
-  const lockBanner = document.getElementById("supportLockBanner");
+  const drawerScrim = document.getElementById("supportDrawerScrim");
   const subjectInput = document.getElementById("ticketSubjectInput");
   const createTicketBtn = document.getElementById("createTicketSubmitBtn");
 
@@ -504,8 +466,22 @@ function isValidEmail(email) {
   const closedBannerEl = document.getElementById("supportClosedBanner");
   const replyForm = document.getElementById("supportReplyForm");
 
-  const authBtn = document.getElementById("supportAuthBtn");
-  const authLabel = document.getElementById("supportAuthLabel");
+  function setSidebarOpen(open) {
+    hub.classList.toggle("sidebar-open", Boolean(open));
+    if (drawerScrim) drawerScrim.hidden = !open;
+  }
+
+  document.getElementById("railSidebarBtn")?.addEventListener("click", () => setSidebarOpen(!hub.classList.contains("sidebar-open")));
+  document.getElementById("headerSidebarToggleBtn")?.addEventListener("click", () => setSidebarOpen(!hub.classList.contains("sidebar-open")));
+  document.getElementById("drawerCloseBtn")?.addEventListener("click", () => setSidebarOpen(false));
+  drawerScrim?.addEventListener("click", () => setSidebarOpen(false));
+  document.getElementById("railNewBtn")?.addEventListener("click", () => { setSidebarOpen(false); showNewTicketForm(); });
+  document.getElementById("headerNewChatBtn")?.addEventListener("click", () => { setSidebarOpen(false); showNewTicketForm(); });
+  document.getElementById("railSearchBtn")?.addEventListener("click", () => {
+    setSidebarOpen(true);
+    setTimeout(() => searchInput?.focus(), 120);
+  });
+
   const ssoPanel = document.getElementById("hgSsoPanel");
   const signedOutBox = document.getElementById("supportSignedOutBox");
   const authChoiceStep = document.getElementById("hgAuthChoiceStep");
@@ -584,7 +560,7 @@ function isValidEmail(email) {
     });
   }
 
-  // Shared ChatGPT/Note Composer Controller (handles + popover, image, file, voice recording, & Mic->Send shift)
+  // Shared ChatGPT/Note Composer Controller (+ popover, image, file, live waveform voice recorder)
   function createComposerController(cfg) {
     const pill = document.getElementById(cfg.pillId);
     const plusBtn = document.getElementById(cfg.plusBtnId);
@@ -593,9 +569,11 @@ function isValidEmail(email) {
     const imgInput = document.getElementById(cfg.imgInputId);
     const fileInput = document.getElementById(cfg.fileInputId);
     const voiceBtn = document.getElementById(cfg.voiceBtnId);
-    const recBar = document.getElementById(cfg.recBarId);
+    const waveBar = document.getElementById(cfg.waveBarId);
+    const waveBarsEl = document.getElementById(cfg.waveBarsId);
     const recTimer = document.getElementById(cfg.recTimerId);
     const recStopBtn = document.getElementById(cfg.recStopBtnId);
+    const recSendBtn = document.getElementById(cfg.recSendBtnId);
     const recCancelBtn = document.getElementById(cfg.recCancelBtnId);
     const pendingRow = document.getElementById(cfg.pendingRowId);
     const imgPreview = document.getElementById(cfg.imgPreviewId);
@@ -607,13 +585,24 @@ function isValidEmail(email) {
     const voiceChip = document.getElementById(cfg.voiceChipId);
     const clearVoiceBtn = document.getElementById(cfg.clearVoiceBtnId);
 
+    const BAR_COUNT = 34;
+    const waveSpans = [];
+    if (waveBarsEl) {
+      waveBarsEl.innerHTML = Array.from({ length: BAR_COUNT }, () => '<span class="vwf-bar"></span>').join("");
+      waveBarsEl.querySelectorAll(".vwf-bar").forEach((s) => waveSpans.push(s));
+    }
+
     const state = { imageData: "", fileData: "", fileName: "", audioData: "" };
     let mediaRecorder = null;
     let recStream = null;
+    let audioCtx = null;
+    let analyser = null;
+    let waveRaf = null;
     let recChunks = [];
     let recInterval = null;
     let recSeconds = 0;
     let recDiscarded = false;
+    let autoSendAfterStop = false;
 
     function syncUI() {
       const hasAnyAttachment = Boolean(state.imageData || state.fileData || state.audioData);
@@ -639,10 +628,37 @@ function isValidEmail(email) {
     function stopRecorderUI() {
       clearInterval(recInterval);
       recInterval = null;
-      voiceBtn?.classList.remove("recording");
-      if (recBar) recBar.hidden = true;
+      if (waveRaf) cancelAnimationFrame(waveRaf);
+      waveRaf = null;
+      waveSpans.forEach((s) => { s.style.height = "4px"; });
+      pill?.classList.remove("is-recording");
+      if (waveBar) waveBar.hidden = true;
       recStream?.getTracks?.().forEach((tr) => tr.stop());
       recStream = null;
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      analyser = null;
+    }
+
+    function animateWaveform() {
+      if (!analyser || !waveSpans.length) return;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const tick = () => {
+        if (!analyser) return;
+        analyser.getByteFrequencyData(data);
+        const now = Date.now() / 160;
+        waveSpans.forEach((bar, i) => {
+          const idx = Math.min(data.length - 1, Math.floor((i * data.length) / waveSpans.length));
+          const amp = data[idx] || 0;
+          const wavePulse = Math.sin(now + i * 0.45) * 2.5 + 3;
+          const h = Math.max(4, Math.min(24, Math.round((amp / 255) * 22 + wavePulse * (amp > 12 ? 0.6 : 0.4))));
+          bar.style.height = `${h}px`;
+        });
+        waveRaf = requestAnimationFrame(tick);
+      };
+      waveRaf = requestAnimationFrame(tick);
     }
 
     plusBtn?.addEventListener("click", (e) => {
@@ -700,11 +716,6 @@ function isValidEmail(email) {
     });
 
     voiceBtn?.addEventListener("click", async () => {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        recDiscarded = false;
-        mediaRecorder.stop();
-        return;
-      }
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
         showToast(currentLang === "ar" ? "تسجيل الصوت غير مدعوم في هذا المتصفح" : "Voice recording is not supported in this browser.", "error");
         return;
@@ -713,7 +724,20 @@ function isValidEmail(email) {
         recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         recChunks = [];
         recDiscarded = false;
+        autoSendAfterStop = false;
         recSeconds = 0;
+
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+          const src = audioCtx.createMediaStreamSource(recStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          src.connect(analyser);
+        } catch {
+          analyser = null;
+        }
+
         mediaRecorder = new MediaRecorder(recStream);
         mediaRecorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
@@ -729,11 +753,15 @@ function isValidEmail(email) {
           }
           state.audioData = audioUrl;
           syncUI();
+          if (autoSendAfterStop) cfg.onSendNow?.();
         };
+
         mediaRecorder.start();
-        voiceBtn.classList.add("recording");
-        if (recBar) recBar.hidden = false;
+        pill?.classList.add("is-recording");
+        if (waveBar) waveBar.hidden = false;
         if (recTimer) recTimer.textContent = "0:00";
+        animateWaveform();
+
         recInterval = setInterval(() => {
           recSeconds += 1;
           const mins = Math.floor(recSeconds / 60);
@@ -751,6 +779,15 @@ function isValidEmail(email) {
     recStopBtn?.addEventListener("click", () => {
       if (mediaRecorder?.state === "recording") {
         recDiscarded = false;
+        autoSendAfterStop = false;
+        mediaRecorder.stop();
+      }
+    });
+
+    recSendBtn?.addEventListener("click", () => {
+      if (mediaRecorder?.state === "recording") {
+        recDiscarded = false;
+        autoSendAfterStop = true;
         mediaRecorder.stop();
       }
     });
@@ -758,6 +795,7 @@ function isValidEmail(email) {
     recCancelBtn?.addEventListener("click", () => {
       if (mediaRecorder?.state === "recording") {
         recDiscarded = true;
+        autoSendAfterStop = false;
         mediaRecorder.stop();
       } else {
         stopRecorderUI();
@@ -786,9 +824,11 @@ function isValidEmail(email) {
     imgInputId: "newTicketImageInput",
     fileInputId: "newTicketFileInput",
     voiceBtnId: "newVoiceBtn",
-    recBarId: "newVoiceRecBar",
+    waveBarId: "newVoiceWaveBar",
+    waveBarsId: "newVoiceBars",
     recTimerId: "newVoiceTimer",
     recStopBtnId: "newVoiceStopBtn",
+    recSendBtnId: "newVoiceSendBtn",
     recCancelBtnId: "newVoiceCancelBtn",
     pendingRowId: "newPendingRow",
     imgPreviewId: "newTicketImgPreview",
@@ -799,6 +839,7 @@ function isValidEmail(email) {
     clearFileBtnId: "clearNewTicketFileBtn",
     voiceChipId: "newTicketVoiceChip",
     clearVoiceBtnId: "clearNewTicketVoiceBtn",
+    onSendNow: () => createTicketBtn?.click(),
   });
 
   const replyComposer = createComposerController({
@@ -809,9 +850,11 @@ function isValidEmail(email) {
     imgInputId: "replyImageInput",
     fileInputId: "replyFileInput",
     voiceBtnId: "replyVoiceBtn",
-    recBarId: "replyVoiceRecBar",
+    waveBarId: "replyVoiceWaveBar",
+    waveBarsId: "replyVoiceBars",
     recTimerId: "replyVoiceTimer",
     recStopBtnId: "replyVoiceStopBtn",
+    recSendBtnId: "replyVoiceSendBtn",
     recCancelBtnId: "replyVoiceCancelBtn",
     pendingRowId: "replyPendingRow",
     imgPreviewId: "replyImgPreview",
@@ -822,6 +865,7 @@ function isValidEmail(email) {
     clearFileBtnId: "clearReplyFileBtn",
     voiceChipId: "replyVoiceChip",
     clearVoiceBtnId: "clearReplyVoiceBtn",
+    onSendNow: () => replyForm?.requestSubmit?.() || replyForm?.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })),
   });
 
   newComposer.textInput?.addEventListener("keydown", (e) => {
@@ -968,7 +1012,6 @@ function isValidEmail(email) {
     const isAdmin = Boolean(chatApi?.isAdmin?.());
     if (adminOverviewBox) adminOverviewBox.hidden = !isAdmin;
     if (visitorStartWrap) visitorStartWrap.hidden = isAdmin;
-    if (faqBottomSection) faqBottomSection.hidden = isAdmin;
     const openNewSpan = openNewTicketBtn?.querySelector("span");
     if (openNewSpan) openNewSpan.textContent = isAdmin ? t("adminInboxBtn") : t("newTicketBtn");
   }
@@ -991,6 +1034,7 @@ function isValidEmail(email) {
     const tk = tickets.find((x) => x.id === ticketId);
     if (!tk) { showNewTicketForm(); return; }
     activeTicketId = ticketId;
+    setSidebarOpen(false);
     renderTicketsList();
     if (newPanel) newPanel.hidden = true;
     if (messagesWrap) messagesWrap.hidden = false;
@@ -1153,7 +1197,7 @@ function isValidEmail(email) {
     renderTicketsList();
   });
   searchInput?.addEventListener("input", renderTicketsList);
-  openNewTicketBtn?.addEventListener("click", showNewTicketForm);
+  openNewTicketBtn?.addEventListener("click", () => { setSidebarOpen(false); showNewTicketForm(); });
   reopenOrNewBtn?.addEventListener("click", showNewTicketForm);
 
   // Meta-style SSO + Note Auth Modal (Google / Email / Phone OTP)
@@ -1184,13 +1228,6 @@ function isValidEmail(email) {
     if (authModal) authModal.hidden = false;
   }
 
-  navSignInBtn?.addEventListener("click", () => openAuthModal(false));
-  mobileAuthBtn?.addEventListener("click", () => {
-    mobileMenu?.classList.remove("is-open");
-    chatApi?.getUser?.() ? openAccountModal() : openAuthModal(false);
-  });
-  authBtn?.addEventListener("click", () => openAuthModal(false));
-  document.getElementById("supportGateSignInBtn")?.addEventListener("click", () => openAuthModal(false));
   document.getElementById("closeSupportAuthBtn")?.addEventListener("click", () => { authModal.hidden = true; });
   authModal?.addEventListener("click", (e) => { if (e.target === authModal) authModal.hidden = true; });
 
@@ -1294,20 +1331,14 @@ function isValidEmail(email) {
   });
 
   function updateAuthUIState(user, ssoUser, isAdmin) {
+    setAvatarContent(navAvatarCircle, user);
     if (user) {
-      if (navSignInBtn) navSignInBtn.hidden = true;
-      if (navAvatarBtn) navAvatarBtn.hidden = false;
-      setAvatarContent(navAvatarCircle, user);
-      if (mobileAuthLabel) mobileAuthLabel.textContent = user.displayName || user.email?.split("@")[0] || t("menuAccount");
-      if (authLabel) authLabel.textContent = user.displayName || user.email?.split("@")[0] || t("menuAccount");
-      if (lockBanner) lockBanner.hidden = true;
+      if (npdSignedOutGroup) npdSignedOutGroup.hidden = true;
+      if (npdSignedInGroup) npdSignedInGroup.hidden = false;
       if (ssoBanner) ssoBanner.hidden = true;
     } else {
-      if (navSignInBtn) navSignInBtn.hidden = false;
-      if (navAvatarBtn) navAvatarBtn.hidden = true;
-      if (mobileAuthLabel) mobileAuthLabel.textContent = t("signInBtn");
-      if (authLabel) authLabel.textContent = t("signInBtn");
-      if (lockBanner) lockBanner.hidden = Boolean(ssoUser);
+      if (npdSignedOutGroup) npdSignedOutGroup.hidden = false;
+      if (npdSignedInGroup) npdSignedInGroup.hidden = true;
       if (ssoBanner) {
         ssoBanner.hidden = !ssoUser;
         if (ssoUser) {
@@ -1333,10 +1364,6 @@ function isValidEmail(email) {
     if (user) {
       chatApi?.watchPrefs?.((prefs) => {
         if (prefs.lang && prefs.lang !== currentLang) applyLanguage(prefs.lang, false);
-        if (prefs.displayName && prefs.displayName !== user.displayName) {
-          if (authLabel) authLabel.textContent = prefs.displayName;
-          if (mobileAuthLabel) mobileAuthLabel.textContent = prefs.displayName;
-        }
       });
       chatApi?.watchTickets?.(
         (list) => {

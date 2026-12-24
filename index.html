@@ -52,21 +52,19 @@
     <!-- Styles & Icons -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#0d1117" />
-    <link rel="stylesheet" href="style.css?v=39" />
+    <link rel="stylesheet" href="style.css?v=40" />
     <link rel="icon" href="images/HG.png" type="image/png" />
     <link rel="apple-touch-icon" href="images/HG.png" />
 
-    <!-- Font Awesome Library -->
+    <!-- Font Awesome & Google Fonts -->
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     />
-    <!-- Google Fonts -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Dancing+Script:wght@400..700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Playwrite+DE+SAS:wght@300&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rubik+Storm&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Dancing+Script:wght@400..700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
       rel="stylesheet"
     />
-    <!-- Bootstrap Icons -->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
@@ -104,74 +102,79 @@
             </a>
           </div>
 
-          <div class="nav-phone">
-            <span
-              class="icon-nav"
-              role="button"
-              tabindex="0"
-              aria-expanded="false"
-              aria-label="Open menu"
-            >
-              <span></span>
-              <span></span>
-              <span></span>
-            </span>
-
-            <div class="nav-links-phone">
+          <div class="nav-right-actions">
+            <ul class="nav-links">
               <li><a href="#home" data-i18n="navHome">Home</a></li>
               <li><a href="#about" data-i18n="navAbout">About</a></li>
               <li><a href="#Services" data-i18n="navServices">Services</a></li>
               <li><a href="#Projects" data-i18n="navProjects">Projects</a></li>
               <li><a href="#Skills" data-i18n="navSkills">Skills</a></li>
               <li><a href="#Contact" data-i18n="navContact">Contact</a></li>
-              <div class="phone-util-row">
-                <button type="button" class="nav-icon-btn" id="mobileSettingsBtn" aria-label="Settings">
-                  <i class="fa-solid fa-gear"></i>
-                  <span data-i18n="settingsTitle">Settings</span>
-                </button>
-                <button type="button" class="nav-signin-pill" id="mobileAuthBtn">
-                  <i class="fa-regular fa-user"></i>
-                  <span id="mobileAuthLabel" data-i18n="signInBtn">Sign in</span>
-                </button>
+            </ul>
+
+            <div class="nav-phone">
+              <span
+                class="icon-nav"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-label="Open menu"
+              >
+                <span></span>
+                <span></span>
+                <span></span>
+              </span>
+
+              <ul class="nav-links-phone">
+                <li><a href="#home" data-i18n="navHome">Home</a></li>
+                <li><a href="#about" data-i18n="navAbout">About</a></li>
+                <li><a href="#Services" data-i18n="navServices">Services</a></li>
+                <li><a href="#Projects" data-i18n="navProjects">Projects</a></li>
+                <li><a href="#Skills" data-i18n="navSkills">Skills</a></li>
+                <li><a href="#Contact" data-i18n="navContact">Contact</a></li>
+              </ul>
+            </div>
+
+            <div class="nav-account-wrap" id="navAccountWrap">
+              <button
+                type="button"
+                class="nav-user-circle-btn"
+                id="navAvatarBtn"
+                aria-expanded="false"
+                aria-label="Account Menu"
+              >
+                <span id="navAvatarCircle"><i class="fa-solid fa-user"></i></span>
+              </button>
+              <div class="nav-profile-dropdown" id="navProfileDropdown" hidden>
+                <div id="npdSignedOutGroup">
+                  <button type="button" class="npd-primary-btn" id="npdSignInBtn">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span data-i18n="signInBtn">Sign in</span>
+                  </button>
+                  <div class="npd-divider"></div>
+                  <button type="button" class="npd-item" id="npdGuestSettingsBtn">
+                    <i class="fa-solid fa-gear"></i>
+                    <span data-i18n="menuSettings">Settings</span>
+                  </button>
+                </div>
+                <div id="npdSignedInGroup" hidden>
+                  <button type="button" class="npd-item" id="npdAccountBtn">
+                    <i class="fa-regular fa-id-card"></i>
+                    <span data-i18n="menuAccount">Profile</span>
+                  </button>
+                  <button type="button" class="npd-item" id="npdSettingsBtn">
+                    <i class="fa-solid fa-gear"></i>
+                    <span data-i18n="menuSettings">Settings</span>
+                  </button>
+                  <div class="npd-divider"></div>
+                  <button type="button" class="npd-item danger" id="npdSignOutBtn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span data-i18n="menuSignOut">Sign Out</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-
-          <ul class="nav-links">
-            <li><a href="#home" data-i18n="navHome">Home</a></li>
-            <li><a href="#about" data-i18n="navAbout">About</a></li>
-            <li><a href="#Services" data-i18n="navServices">Services</a></li>
-            <li><a href="#Projects" data-i18n="navProjects">Projects</a></li>
-            <li><a href="#Skills" data-i18n="navSkills">Skills</a></li>
-            <li><a href="#Contact" data-i18n="navContact">Contact</a></li>
-            <div class="nav-account-wrap" id="navAccountWrap">
-              <button type="button" class="nav-gear-btn" id="navSettingsBtn" title="Settings" aria-label="Settings">
-                <i class="fa-solid fa-gear"></i>
-              </button>
-              <button type="button" class="nav-signin-pill" id="navSignInBtn">
-                <i class="fa-regular fa-user"></i>
-                <span data-i18n="signInBtn">Sign in</span>
-              </button>
-              <button type="button" class="nav-avatar-btn" id="navAvatarBtn" hidden aria-expanded="false" aria-label="Profile Menu">
-                <span id="navAvatarCircle">U</span>
-              </button>
-              <div class="nav-profile-dropdown" id="navProfileDropdown" hidden>
-                <button type="button" class="npd-item" id="npdAccountBtn">
-                  <i class="fa-regular fa-id-card"></i>
-                  <span data-i18n="menuAccount">Account</span>
-                </button>
-                <button type="button" class="npd-item" id="npdSettingsBtn">
-                  <i class="fa-solid fa-gear"></i>
-                  <span data-i18n="menuSettings">Settings</span>
-                </button>
-                <div class="npd-divider"></div>
-                <button type="button" class="npd-item danger" id="npdSignOutBtn">
-                  <i class="fa-solid fa-right-from-bracket"></i>
-                  <span data-i18n="menuSignOut">Sign Out</span>
-                </button>
-              </div>
-            </div>
-          </ul>
         </div>
       </nav>
     </header>
@@ -182,8 +185,7 @@
       <div class="hero-content">
         <div class="image-caption">
           <div class="image-2-caption">
-            <!-- <img class="image" src="images/hamza-pic4.jfif" alt="moparmeg" /> -->
-            <img class="image" src="images/imgHamza.png" alt="moparmeg" />
+            <img class="image" src="images/imgHamza.png" alt="Hamza Gamal" />
           </div>
           <div class="caption">
             <h2>Hamza Gamal</h2>
@@ -258,22 +260,6 @@
               <div class="bottom-puzzile">Responsive Design</div>
             </div>
           </div>
-
-          <!-- <div class=" puzzile-about">
-          <div
-            style="
-              color: rgb(231, 72, 72);
-              margin-top: 15px;
-              font-weight: bold;
-              font-size: 20px;
-            "
-          >
-            +13
-          </div>
-          <div style="color: rgb(167, 167, 167); margin-top: 8px">
-            Years Old
-          </div>
-        </div> -->
         </div>
       </section>
     </div>
@@ -552,11 +538,55 @@
       </div>
 
       <section class="support-hub" id="supportHub">
-        <!-- Left/Main Conversation View -->
+        <!-- Note/ChatGPT Slim Icon Rail -->
+        <div class="support-rail" id="supportRail">
+          <button type="button" class="rail-icon-btn" id="railSidebarBtn" title="Menu" aria-label="Toggle Conversations">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <button type="button" class="rail-icon-btn" id="railNewBtn" title="New Ticket" aria-label="New Ticket">
+            <i class="fa-regular fa-pen-to-square"></i>
+          </button>
+          <button type="button" class="rail-icon-btn" id="railSearchBtn" title="Search" aria-label="Search Tickets">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </div>
+
+        <!-- Drawer Backdrop (for overlay dismiss) -->
+        <div class="support-drawer-scrim" id="supportDrawerScrim" hidden></div>
+
+        <!-- Collapsible Tickets Sidebar Drawer -->
+        <aside class="support-tickets-pane" id="supportSidebarDrawer">
+          <div class="stp-top-row">
+            <span class="stp-brand-label" data-i18n="ticketsDrawerTitle">Conversations</span>
+            <button type="button" class="rail-icon-btn small" id="drawerCloseBtn" aria-label="Close Sidebar">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <button type="button" class="support-primary-btn full" id="openNewTicketBtn">
+            <i class="fa-regular fa-pen-to-square"></i>
+            <span data-i18n="newTicketBtn">New Ticket</span>
+          </button>
+          <div class="support-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="supportSearchInput" placeholder="Search conversations..." />
+          </div>
+          <div class="support-filter-tabs" id="supportFilterTabs">
+            <button type="button" class="sft-btn active" data-filter="all" data-i18n="allFilter">All</button>
+            <button type="button" class="sft-btn" data-filter="open" data-i18n="openFilter">Open</button>
+            <button type="button" class="sft-btn" data-filter="closed" data-i18n="closedFilter">Closed</button>
+          </div>
+          <div class="support-tickets-list" id="supportTicketsList">
+            <div class="support-empty-list" data-i18n="signinToViewTickets">Sign in to view your tickets and chat live.</div>
+          </div>
+        </aside>
+
+        <!-- Main Workspace Pane -->
         <div class="support-chat-pane">
           <div class="support-chat-header" id="supportChatHeader">
             <div class="sch-left">
-              <div class="sch-icon"><i class="fa-solid fa-headset"></i></div>
+              <button type="button" class="sch-hamburger-btn" id="headerSidebarToggleBtn" aria-label="Open Conversations">
+                <i class="fa-solid fa-bars"></i>
+              </button>
               <div class="sch-title-wrap">
                 <h3 id="supportActiveTitle" data-i18n="chatHeaderTitle">Live Support Chat</h3>
                 <span class="sch-sub" id="supportActiveMeta" data-i18n="chatHeaderSub">Start a conversation or select a ticket</span>
@@ -565,14 +595,13 @@
             <div class="sch-actions">
               <span class="support-admin-badge" id="supportAdminBadge" data-i18n="adminBadge" hidden>Admin</span>
               <span class="support-status-chip" id="supportActiveStatusChip" hidden>Opened</span>
-              <button type="button" class="support-auth-btn" id="supportAuthBtn">
-                <i class="fa-regular fa-user"></i>
-                <span id="supportAuthLabel" data-i18n="signInBtn">Sign in</span>
+              <button type="button" class="rail-icon-btn small" id="headerNewChatBtn" title="New Conversation" aria-label="New Conversation">
+                <i class="fa-regular fa-pen-to-square"></i>
               </button>
             </div>
           </div>
 
-          <!-- 4-Step Live Status Stepper -->
+          <!-- 4-Step Live Status Stepper (Active Ticket Only) -->
           <div class="support-stepper" id="supportStepper" hidden>
             <div class="step-node" data-step="opened">
               <span class="step-dot"><i class="fa-solid fa-check"></i></span>
@@ -595,7 +624,7 @@
             </div>
           </div>
 
-          <!-- Admin Quick Controls (ONLY when Hamza Admin opens a ticket) -->
+          <!-- Admin Quick Controls (Admin + Active Ticket Only) -->
           <div class="support-admin-bar" id="supportAdminBar" hidden>
             <span data-i18n="adminControlsLabel">Manage:</span>
             <button type="button" class="admin-status-btn" data-set-status="reviewing" data-i18n="reviewing">Reviewing</button>
@@ -605,15 +634,15 @@
             <button type="button" class="admin-status-btn danger" id="adminDeleteTicketBtn" data-i18n="cancelDeleteTicketBtn">Delete</button>
           </div>
 
-          <!-- Starter Panel (Visitor Start Screen OR Admin Dashboard Overview) -->
+          <!-- Compact Scrollable Start View (NO FAQ here — moved to Settings!) -->
           <div class="support-new-panel" id="supportNewPanel">
-            <!-- Admin Dashboard Overview (visible ONLY for Hamza Admin when no ticket is selected) -->
+            <!-- Admin Dashboard Overview -->
             <div class="admin-overview-box" id="adminOverviewBox" hidden>
               <div class="aov-head">
                 <i class="fa-solid fa-shield-halved"></i>
                 <div>
                   <h4 data-i18n="adminOverviewTitle">Admin Support Inbox</h4>
-                  <p data-i18n="adminOverviewDesc">Select any visitor ticket from the side list to read, reply live, pause/close, or delete it.</p>
+                  <p data-i18n="adminOverviewDesc">Open the sidebar menu to browse all visitor tickets, reply live, pause, or delete conversations.</p>
                 </div>
               </div>
               <div class="aov-stats">
@@ -624,8 +653,8 @@
               </div>
             </div>
 
-            <!-- Visitor View -->
-            <div id="visitorStartWrap">
+            <!-- Visitor Clean Welcome & Compose View -->
+            <div id="visitorStartWrap" class="visitor-start-wrap">
               <div class="support-sso-banner" id="supportSsoBanner" hidden>
                 <div class="ssb-user">
                   <span class="ssb-avatar" id="ssbAvatar">U</span>
@@ -640,36 +669,27 @@
                 </div>
               </div>
 
-              <div class="support-lock-banner" id="supportLockBanner">
-                <i class="fa-solid fa-lock"></i>
-                <span data-i18n="loginGateNote">Sign in is required to start a conversation or send messages.</span>
-                <button type="button" class="support-primary-btn small" id="supportGateSignInBtn" data-i18n="signInBtn">Sign in</button>
+              <div class="visitor-hero-greet">
+                <h4 data-i18n="welcomeAskTitle">How can Hamza help you today?</h4>
+                <p id="visitorSubNotice" data-i18n="welcomeAskSub">Choose a topic or start typing below to chat live.</p>
               </div>
 
-              <div class="snp-section-head">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                <span data-i18n="startHereTitle">Start Here</span>
-              </div>
               <div class="support-quick-cards" id="supportQuickCards">
                 <button type="button" class="sq-card" data-topic="Website or App Request" data-topic-ar="طلب موقع أو تطبيق">
                   <span class="sq-icon"><i class="fa-solid fa-laptop-code"></i></span>
                   <strong data-i18n="sqWebTitle">Build Website</strong>
-                  <small data-i18n="sqWebDesc">Custom site or web app</small>
                 </button>
                 <button type="button" class="sq-card" data-topic="Codev App Support" data-topic-ar="مشكلة في تطبيقات Codev">
                   <span class="sq-icon"><i class="fa-solid fa-cubes"></i></span>
                   <strong data-i18n="sqAppsTitle">Codev Apps</strong>
-                  <small data-i18n="sqAppsDesc">Note, Grid, or Quran help</small>
                 </button>
                 <button type="button" class="sq-card" data-topic="Collaboration & Work" data-topic-ar="تعاون أو عمل مشترك">
                   <span class="sq-icon"><i class="fa-regular fa-handshake"></i></span>
                   <strong data-i18n="sqCollabTitle">Collaborate</strong>
-                  <small data-i18n="sqCollabDesc">Work or team project</small>
                 </button>
                 <button type="button" class="sq-card" data-topic="Suggestion or Feedback" data-topic-ar="سؤال أو اقتراح">
                   <span class="sq-icon"><i class="fa-regular fa-lightbulb"></i></span>
                   <strong data-i18n="sqIdeaTitle">Suggestion</strong>
-                  <small data-i18n="sqIdeaDesc">Idea to improve a project</small>
                 </button>
               </div>
 
@@ -697,12 +717,16 @@
                       <button type="button" class="composer-voice-btn" id="newVoiceBtn" title="Record voice"><i class="fa-solid fa-microphone"></i></button>
                       <button type="button" class="composer-send-btn" id="createTicketSubmitBtn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
                     </div>
-                  </div>
-                  <div class="voice-rec-bar" id="newVoiceRecBar" hidden>
-                    <span class="vrb-dot"></span>
-                    <span id="newVoiceTimer">0:00</span>
-                    <button type="button" class="vrb-stop" id="newVoiceStopBtn" data-i18n="voiceStop">Done</button>
-                    <button type="button" class="vrb-cancel" id="newVoiceCancelBtn">&times;</button>
+                    <!-- Inline Voice Waveform (replaces bar inside SAME capsule!) -->
+                    <div class="voice-inline-wave" id="newVoiceWaveBar" hidden>
+                      <button type="button" class="viw-cancel" id="newVoiceCancelBtn" aria-label="Cancel">&times;</button>
+                      <div class="viw-bars" id="newVoiceBars"></div>
+                      <span class="viw-timer" id="newVoiceTimer">0:00</span>
+                      <div class="viw-end-actions">
+                        <button type="button" class="viw-stop" id="newVoiceStopBtn" title="Save voice"><i class="fa-solid fa-stop"></i></button>
+                        <button type="button" class="viw-send" id="newVoiceSendBtn" title="Send now"><i class="fa-solid fa-arrow-up"></i></button>
+                      </div>
+                    </div>
                   </div>
                   <div class="composer-pending-row" id="newPendingRow" hidden>
                     <div class="support-img-preview" id="newTicketImgPreview" hidden>
@@ -715,7 +739,7 @@
                       <button type="button" id="clearNewTicketFileBtn">&times;</button>
                     </div>
                     <div class="pending-chip voice" id="newTicketVoiceChip" hidden>
-                      <i class="fa-solid fa-waveform-lines"></i>
+                      <i class="fa-solid fa-wave-square"></i>
                       <span data-i18n="voiceReady">Voice message ready</span>
                       <button type="button" id="clearNewTicketVoiceBtn">&times;</button>
                     </div>
@@ -723,18 +747,9 @@
                 </div>
               </div>
             </div>
-
-            <!-- FAQ Accordion at Bottom of Card -->
-            <div class="faq-bottom-wrap" id="supportFaqSection">
-              <div class="snp-section-head faq-head">
-                <i class="fa-regular fa-circle-question"></i>
-                <span data-i18n="faqTitle">Frequently Asked Questions</span>
-              </div>
-              <div class="hg-faq-list" id="supportFaqList"></div>
-            </div>
           </div>
 
-          <!-- Live Messages Stream (active ticket ONLY) -->
+          <!-- Active Conversation Stream -->
           <div class="support-messages-wrap" id="supportMessagesWrap" hidden>
             <div class="support-messages-list" id="supportMessagesList"></div>
 
@@ -766,12 +781,15 @@
                     <button type="button" class="composer-voice-btn" id="replyVoiceBtn" title="Record voice"><i class="fa-solid fa-microphone"></i></button>
                     <button type="submit" class="composer-send-btn" id="replySendBtn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
                   </div>
-                </div>
-                <div class="voice-rec-bar" id="replyVoiceRecBar" hidden>
-                  <span class="vrb-dot"></span>
-                  <span id="replyVoiceTimer">0:00</span>
-                  <button type="button" class="vrb-stop" id="replyVoiceStopBtn" data-i18n="voiceStop">Done</button>
-                  <button type="button" class="vrb-cancel" id="replyVoiceCancelBtn">&times;</button>
+                  <div class="voice-inline-wave" id="replyVoiceWaveBar" hidden>
+                    <button type="button" class="viw-cancel" id="replyVoiceCancelBtn" aria-label="Cancel">&times;</button>
+                    <div class="viw-bars" id="replyVoiceBars"></div>
+                    <span class="viw-timer" id="replyVoiceTimer">0:00</span>
+                    <div class="viw-end-actions">
+                      <button type="button" class="viw-stop" id="replyVoiceStopBtn" title="Save voice"><i class="fa-solid fa-stop"></i></button>
+                      <button type="button" class="viw-send" id="replyVoiceSendBtn" title="Send now"><i class="fa-solid fa-arrow-up"></i></button>
+                    </div>
+                  </div>
                 </div>
                 <div class="composer-pending-row" id="replyPendingRow" hidden>
                   <div class="support-img-preview" id="replyImgPreview" hidden>
@@ -784,7 +802,7 @@
                     <button type="button" id="clearReplyFileBtn">&times;</button>
                   </div>
                   <div class="pending-chip voice" id="replyVoiceChip" hidden>
-                    <i class="fa-solid fa-waveform-lines"></i>
+                    <i class="fa-solid fa-wave-square"></i>
                     <span data-i18n="voiceReady">Voice message ready</span>
                     <button type="button" id="clearReplyVoiceBtn">&times;</button>
                   </div>
@@ -793,26 +811,6 @@
             </form>
           </div>
         </div>
-
-        <!-- Right Tickets Sidebar -->
-        <aside class="support-tickets-pane">
-          <button type="button" class="support-primary-btn full" id="openNewTicketBtn">
-            <i class="fa-solid fa-plus"></i>
-            <span data-i18n="newTicketBtn">New Ticket</span>
-          </button>
-          <div class="support-search-box">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="search" id="supportSearchInput" placeholder="Search conversations..." />
-          </div>
-          <div class="support-filter-tabs" id="supportFilterTabs">
-            <button type="button" class="sft-btn active" data-filter="all" data-i18n="allFilter">All</button>
-            <button type="button" class="sft-btn" data-filter="open" data-i18n="openFilter">Open</button>
-            <button type="button" class="sft-btn" data-filter="closed" data-i18n="closedFilter">Closed</button>
-          </div>
-          <div class="support-tickets-list" id="supportTicketsList">
-            <div class="support-empty-list" data-i18n="signinToViewTickets">Sign in to view your tickets and chat live.</div>
-          </div>
-        </aside>
       </section>
 
       <!-- Account / Profile Modal (Exact Note Profile replica) -->
@@ -844,24 +842,30 @@
         </div>
       </div>
 
-      <!-- Settings Modal (Language pill EN/AR + Sign Out — Dark mode only) -->
+      <!-- Settings Modal (Codev Note Replica: Language + FAQ Accordion + Sign Out) -->
       <div class="hg-auth-backdrop" id="hgSettingsModal" hidden>
-        <div class="hg-note-modal" role="dialog" aria-modal="true">
+        <div class="hg-note-modal hg-settings-modal" role="dialog" aria-modal="true">
           <button type="button" class="hg-note-close" id="closeSettingsModalBtn">&times;</button>
           <div class="hg-profile-top-head">
             <h3 data-i18n="settingsTitle">Settings</h3>
-            <p data-i18n="settingsDesc">Language and account preferences synced across devices.</p>
+            <p data-i18n="settingsDesc">Language, help, and account preferences synced across devices.</p>
           </div>
-          <div class="hg-setting-row">
-            <div>
-              <strong data-i18n="langLabel">Language</strong>
-              <small data-i18n="langSub">English or Arabic interface</small>
+          <div class="hg-settings-scroll">
+            <div class="hg-settings-section-kicker" data-i18n="sectionLanguage">LANGUAGE</div>
+            <div class="hg-setting-row">
+              <div>
+                <strong data-i18n="langLabel">Language</strong>
+                <small data-i18n="langSub">Choose English or Arabic. Layout direction updates automatically.</small>
+              </div>
+              <button type="button" class="hg-lang-pill-btn" id="settingsLangToggleBtn">
+                <i class="fa-solid fa-language"></i>
+                <span id="settingsLangText">English</span>
+              </button>
             </div>
-            <button type="button" class="hg-lang-pill-btn" id="settingsLangToggleBtn">
-              <i class="fa-solid fa-globe"></i>
-              <span id="settingsLangText">English</span>
-              <i class="fa-solid fa-chevron-down"></i>
-            </button>
+
+            <div class="hg-note-divider"></div>
+            <div class="hg-settings-section-kicker" data-i18n="faqTitle">FREQUENTLY ASKED QUESTIONS</div>
+            <div class="hg-faq-list" id="settingsFaqList"></div>
           </div>
           <div class="hg-settings-footer" id="settingsSignOutWrap" hidden>
             <button type="button" class="support-danger-btn full" id="settingsSignOutBtn">
@@ -999,13 +1003,6 @@
           <div class="logo-box">
             <a href="http://hamza-gamal.github.io">
               <img class="logo-image-footer" src="images/HG.png" alt="logo" />
-              <!-- <div class="Logo-svg">
-                <object
-                  data="images/HG.svg"
-                  type="image/svg+xml"
-                  width="100%"
-                ></object>
-              </div> -->
             </a>
             <a class="title-logo" href="http://hamza-gamal.github.io"
               >Hamza Gamal</a
@@ -1059,15 +1056,12 @@
         </div>
       </div>
     </footer>
-    <a href="#" class="btn-back-to-top">
-      ↑
-      <!-- <i class="fa-notdog-duo fa-solid fa-arrow-up"></i> -->
-    </a>
+    <a href="#" class="btn-back-to-top">↑</a>
     <div id="toast"></div>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-    <script src="firebase-chat.js?v=39"></script>
-    <script src="script.js?v=39"></script>
+    <script src="firebase-chat.js?v=40"></script>
+    <script src="script.js?v=40"></script>
   </body>
 </html>

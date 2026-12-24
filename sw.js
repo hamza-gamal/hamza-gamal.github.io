@@ -1,11 +1,11 @@
-const CACHE_NAME = "hamza-portfolio-v39";
+const CACHE_NAME = "hamza-portfolio-v40";
 
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=39",
-  "./firebase-chat.js?v=39",
-  "./script.js?v=39",
+  "./style.css?v=40",
+  "./firebase-chat.js?v=40",
+  "./script.js?v=40",
   "./images/HG.png",
   "./images/HG.svg",
   "./images/codev-brand.png",
