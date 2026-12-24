@@ -6,7 +6,6 @@ if (hgSplash) {
   }, 1400);
 }
 
-const form = document.querySelector(".Contact");
 const toast = document.getElementById("toast");
 const skillExampleToggle = document.querySelector(".skill-example-toggle");
 const skills3dExample = document.querySelector(".skills-3d-example");
@@ -107,52 +106,1258 @@ function isValidEmail(email) {
   return emailRegex.test(email);
 }
 
-form?.addEventListener("submit", async (e) => {
-  e.preventDefault();
+// Language (EN/AR) + FAQ + Navbar Profile Menu + Account/Settings + Meta-style SSO + ChatGPT Composer + Admin Hub
+(function initPortfolioApp() {
+  document.body.classList.remove("light-mode");
+  localStorage.removeItem("portfolio-theme");
 
-  const emailInput = form.querySelector('input[name="email"]');
-  const email = emailInput.value.trim();
+  const I18N = {
+    en: {
+      navHome: "Home",
+      navAbout: "About",
+      navServices: "Services",
+      navProjects: "Projects",
+      navSkills: "Skills",
+      navContact: "Contact",
+      contactHeading: "Contact",
+      contactSub: "Live chat directly with Hamza.",
+      chatHeaderTitle: "Live Support Chat",
+      chatHeaderSub: "Start a conversation or select a ticket",
+      adminBadge: "Admin",
+      adminControlsLabel: "Manage:",
+      adminOverviewTitle: "Admin Support Inbox",
+      adminOverviewDesc: "Select any visitor ticket from the side list to read, reply live, pause/close, or delete it.",
+      aovTotal: "Total",
+      aovWaiting: "Active",
+      stopTicketBtn: "Close / Stop",
+      reopenBtn: "Reopen",
+      cancelDeleteTicketBtn: "Delete",
+      signInBtn: "Sign in",
+      menuAccount: "Profile",
+      menuSettings: "Settings",
+      menuSignOut: "Sign Out",
+      profileTitle: "Profile",
+      profileSub: "Manage your account details.",
+      emailLabel: "Email",
+      nameInAppLabel: "Name in the site",
+      cancelBtn: "Cancel",
+      saveNameBtn: "Save name",
+      settingsTitle: "Settings",
+      settingsDesc: "Language and account preferences synced across devices.",
+      langLabel: "Language",
+      langSub: "English or Arabic interface",
+      faqTitle: "Frequently Asked Questions",
+      loginGateNote: "Sign in is required to start a conversation or send messages.",
+      startHereTitle: "Start Here",
+      sqWebTitle: "Build Website",
+      sqWebDesc: "Custom site or web app",
+      sqAppsTitle: "Codev Apps",
+      sqAppsDesc: "Note, Grid, or Quran help",
+      sqCollabTitle: "Collaborate",
+      sqCollabDesc: "Work or team project",
+      sqIdeaTitle: "Suggestion",
+      sqIdeaDesc: "Idea to improve a project",
+      attachPhoto: "Add photo / screenshot",
+      attachFile: "Attach file",
+      voiceReady: "Voice message ready",
+      voiceStop: "Done",
+      ssoDetectedPill: "Continue with Codev Account",
+      ssoPromptDesc: "You're signed in on Codev Note / Codev. Continue with the same email here to message or view your tickets.",
+      ssoUseAnother: "Use another account",
+      ssoSkip: "Browse without signing in",
+      authModalTitle: "Sign in to Hamza Gamal",
+      authModalSub: "Choose how you'd like to sign in or create an account.",
+      continueGoogle: "Continue with Google",
+      usePhoneOrEmail: "Use phone or email",
+      backBtn: "Back",
+      emailTab: "Email",
+      phoneTab: "Phone",
+      createAccountLink: "Need an account? Create one",
+      signInInsteadLink: "Already have an account? Sign in",
+      sendCodeBtn: "Send verification code",
+      verifyCodeBtn: "Verify & Continue",
+      newTicketBtn: "New Ticket",
+      adminInboxBtn: "Admin Inbox",
+      openNewBtn: "+ Open New Ticket",
+      ticketClosedMsg: "Ticket closed — conversation resolved",
+      allFilter: "All",
+      openFilter: "Open",
+      closedFilter: "Closed",
+      searchConvPh: "Search conversations...",
+      topicPh: "Topic / Project (e.g. Website Request, Bug, Question)",
+      msgPh: "Write your message here...",
+      replyPh: "Write a reply...",
+      noConvEmpty: "No conversations yet. Start one!",
+      noMatchEmpty: "No matching tickets.",
+      signinToViewTickets: "Sign in to view your tickets and chat live.",
+      opened: "Opened",
+      reviewing: "Reviewing",
+      replied: "Replied",
+      closed: "Closed",
+      faqs: [
+        { q: "Why do I need to sign in to send a message?", a: "Signing in keeps your support conversations synced privately across all your devices so you never lose Hamza's replies." },
+        { q: "Can I use my Codev Note or Codev Grid account?", a: "Yes! If you're already signed in on Codev Note, Codev Grid, or Quran, you'll get a 1-click prompt to continue with the same account here." },
+        { q: "How fast will Hamza reply?", a: "Every new ticket sends an instant notification to Hamza so he can review and reply directly inside this chat." },
+        { q: "Can I send voice notes, files, or website requests?", a: "Yes — click the + button to attach photos or files, or press the mic icon to record a voice message directly." }
+      ]
+    },
+    ar: {
+      navHome: "الرئيسية",
+      navAbout: "عني",
+      navServices: "الخدمات",
+      navProjects: "المشاريع",
+      navSkills: "المهارات",
+      navContact: "تواصل",
+      contactHeading: "تواصل",
+      contactSub: "تواصل ودردش مباشرة مع حمزة.",
+      chatHeaderTitle: "الدعم والمحادثة الحية",
+      chatHeaderSub: "ابدأ محادثة جديدة أو اختر محادثة من القائمة",
+      adminBadge: "المدير",
+      adminControlsLabel: "إدارة:",
+      adminOverviewTitle: "صندوق رسائل المدير",
+      adminOverviewDesc: "اختر أي محادثة من القائمة الجانبية لقراءتها أو الرد المباشر أو إيقاف الطلب أو حذفه.",
+      aovTotal: "الإجمالي",
+      aovWaiting: "نشطة",
+      stopTicketBtn: "إيقاف / إغلاق",
+      reopenBtn: "إعادة فتح",
+      cancelDeleteTicketBtn: "حذف الطلب",
+      signInBtn: "تسجيل الدخول",
+      menuAccount: "حسابي",
+      menuSettings: "الإعدادات",
+      menuSignOut: "تسجيل الخروج",
+      profileTitle: "الحساب الشخصي",
+      profileSub: "تحكم في بيانات حسابك في الموقع.",
+      emailLabel: "البريد الإلكتروني",
+      nameInAppLabel: "الاسم في الموقع",
+      cancelBtn: "إلغاء",
+      saveNameBtn: "حفظ الاسم",
+      settingsTitle: "الإعدادات",
+      settingsDesc: "تفضيلات اللغة والحساب متزامنة تلقائيًا بين كل أجهزتك.",
+      langLabel: "اللغة",
+      langSub: "تبديل الواجهة بين العربية والإنجليزية",
+      faqTitle: "أسئلة بتتكرر",
+      loginGateNote: "يجب تسجيل الدخول أولًا لبدء محادثة أو إرسال رسالة.",
+      startHereTitle: "ابدأ من هنا",
+      sqWebTitle: "طلب موقع",
+      sqWebDesc: "تصميم موقع أو تطبيق ويب",
+      sqAppsTitle: "تطبيقات Codev",
+      sqAppsDesc: "دعم Note أو Grid أو Quran",
+      sqCollabTitle: "تعاون",
+      sqCollabDesc: "عمل مشترك أو مشروع فريق",
+      sqIdeaTitle: "اقتراح",
+      sqIdeaDesc: "فكرة تخلي الموقع أحسن",
+      attachPhoto: "إرفاق صورة / لقطة شاشة",
+      attachFile: "إرفاق ملف",
+      voiceReady: "الرسالة الصوتية جاهزة",
+      voiceStop: "تم",
+      ssoDetectedPill: "المتابعة بحساب Codev",
+      ssoPromptDesc: "أنت مسجل دخول في Codev Note / Codev. تقدر تكمل بنفس الإيميل هنا لإرسال الرسائل ومتابعة الردود.",
+      ssoUseAnother: "استخدام حساب آخر",
+      ssoSkip: "تصفح بدون تسجيل دخول",
+      authModalTitle: "تسجيل الدخول في Hamza Gamal",
+      authModalSub: "اختر الطريقة المناسبة لتسجيل الدخول أو إنشاء حساب جديد.",
+      continueGoogle: "المتابعة باستخدام Google",
+      usePhoneOrEmail: "استخدام الهاتف أو البريد",
+      backBtn: "رجوع",
+      emailTab: "البريد",
+      phoneTab: "الهاتف",
+      createAccountLink: "معندكش حساب؟ أنشئ حساب جديد",
+      signInInsteadLink: "عندك حساب بالفعل؟ سجل دخول",
+      sendCodeBtn: "إرسال رمز التحقق",
+      verifyCodeBtn: "تأكيد ومتابعة",
+      newTicketBtn: "محادثة جديدة",
+      adminInboxBtn: "لوحة الرسائل",
+      openNewBtn: "+ فتح محادثة جديدة",
+      ticketClosedMsg: "المحادثة مقفولة — تم إنهاء الطلب",
+      allFilter: "الكل",
+      openFilter: "مفتوحة",
+      closedFilter: "مقفولة",
+      searchConvPh: "دوّر في محادثاتك...",
+      topicPh: "الموضوع / المشروع (مثلاً: طلب موقع، مشكلة، سؤال)",
+      msgPh: "اكتب رسالتك هنا...",
+      replyPh: "اكتب ردك هنا...",
+      noConvEmpty: "مفيش محادثات لسه. ابدأ أول محادثة!",
+      noMatchEmpty: "لا توجد محادثات مطابقة.",
+      signinToViewTickets: "سجل دخول لعرض محادثاتك والتواصل مباشرة.",
+      opened: "اتفتحت",
+      reviewing: "قيد المراجعة",
+      replied: "اترد عليك",
+      closed: "مقفولة",
+      faqs: [
+        { q: "ليه لازم أسجل دخول عشان أبعت رسالة؟", a: "تسجيل الدخول بيحفظ محادثاتك ويربطها بحسابك فتقدر تشوف ردود حمزة في أي وقت ومن أي جهاز." },
+        { q: "هل أقدر أستخدم نفس حسابي في Codev Note أو Codev Grid؟", a: "أيوه! لو مسجل دخول هناك هيظهرلك اقتراح تلقائي تكمل بنفس الإيميل بضغطة واحدة زي نظام ميتا." },
+        { q: "إمتى هيتم الرد على رسالتي؟", a: "أول ما تفتح محادثة بيوصل تنبيه فوري لحمزة ويتم متابعة حالتك (اتفتحت ← قيد المراجعة ← اترد عليك)." },
+        { q: "ينفع أبعت رسالة صوتية أو ملفات أو طلب تصميم موقع؟", a: "أكيد — اضغط علامة + لإرفاق صورة أو ملف، أو علامة المايك لتسجيل رسالة صوتية مباشرة." }
+      ]
+    }
+  };
 
-  if (!isValidEmail(email)) {
-    showToast("Please enter a valid email address.", "error");
-    emailInput.focus();
-    return;
+  let currentLang = localStorage.getItem("portfolio-lang") === "ar" ? "ar" : "en";
+  const t = (k) => I18N[currentLang]?.[k] || I18N.en[k] || k;
+  const chatApi = window.PortfolioSupportChat;
+
+  function renderFaqLists() {
+    const html = (I18N[currentLang]?.faqs || I18N.en.faqs)
+      .map(
+        (item) => `
+      <div class="hg-faq-item">
+        <button type="button" class="hg-faq-q">
+          <span>${item.q}</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <div class="hg-faq-a">${item.a}</div>
+      </div>`
+      )
+      .join("");
+    const supportFaq = document.getElementById("supportFaqList");
+    if (supportFaq) supportFaq.innerHTML = html;
   }
 
-  const button = form.querySelector('button[type="submit"]');
-  const originalHTML = button.innerHTML;
+  let activeTicketId = null;
+  let tickets = [];
+  const autoReviewedIds = new Set();
 
-  button.disabled = true;
-  button.textContent = "Sending...";
+  function applyLanguage(next, saveCloud = false) {
+    currentLang = next === "ar" ? "ar" : "en";
+    localStorage.setItem("portfolio-lang", currentLang);
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
 
-  const formData = new FormData(form);
-  const data = Object.fromEntries(formData);
-
-  try {
-    const response = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(data),
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const k = el.getAttribute("data-i18n");
+      if (I18N[currentLang]?.[k]) el.textContent = I18N[currentLang][k];
     });
 
-    const result = await response.json();
+    const langBtnText = document.getElementById("settingsLangText");
+    if (langBtnText) langBtnText.textContent = currentLang === "ar" ? "العربية" : "English";
 
-    if (result.success) {
-      showToast("Thank you for your message! I'll get back to you soon.");
-      form.reset();
-    } else {
-      showToast(result.message || "Failed to send message!", "error");
+    const sSearch = document.getElementById("supportSearchInput");
+    const sTopic = document.getElementById("ticketSubjectInput");
+    const sMsg = document.getElementById("ticketFirstMessage");
+    const sReply = document.getElementById("replyMessageInput");
+    if (sSearch) sSearch.placeholder = t("searchConvPh");
+    if (sTopic) sTopic.placeholder = t("topicPh");
+    if (sMsg) sMsg.placeholder = t("msgPh");
+    if (sReply) sReply.placeholder = t("replyPh");
+
+    const openNewSpan = document.getElementById("openNewTicketBtn")?.querySelector("span");
+    if (openNewSpan) {
+      openNewSpan.textContent = chatApi?.isAdmin?.() ? t("adminInboxBtn") : t("newTicketBtn");
     }
-  } catch (error) {
-    showToast("Network error!", "error");
-  } finally {
-    button.disabled = false;
-    button.innerHTML = originalHTML;
+
+    document.querySelectorAll("#supportFilterTabs .sft-btn").forEach((b) => {
+      if (b.dataset.filter === "all") b.textContent = t("allFilter");
+      else if (b.dataset.filter === "open") b.textContent = t("openFilter");
+      else if (b.dataset.filter === "closed") b.textContent = t("closedFilter");
+    });
+
+    renderFaqLists();
+    renderTicketsList();
+    if (activeTicketId) {
+      const tk = tickets.find((x) => x.id === activeTicketId);
+      if (tk && activeStatusChip) activeStatusChip.textContent = t(tk.status || "opened");
+    } else {
+      updateStarterHeaderText();
+    }
+    updateAuthUIState(chatApi?.getUser?.() || null, chatApi?.getPendingSsoUser?.() || null, Boolean(chatApi?.isAdmin?.()));
+
+    if (saveCloud) chatApi?.savePrefs?.({ lang: currentLang });
   }
-});
+
+  document.addEventListener("click", (e) => {
+    const qBtn = e.target.closest(".hg-faq-q");
+    if (qBtn) {
+      qBtn.closest(".hg-faq-item")?.classList.toggle("open");
+    }
+    if (!e.target.closest(".composer-plus-wrap")) {
+      document.querySelectorAll(".composer-attach-menu").forEach((m) => { m.hidden = true; });
+    }
+  });
+
+  // Navbar Avatar Dropdown + Note-style Modals
+  const navSignInBtn = document.getElementById("navSignInBtn");
+  const navAvatarBtn = document.getElementById("navAvatarBtn");
+  const navAvatarCircle = document.getElementById("navAvatarCircle");
+  const navDropdown = document.getElementById("navProfileDropdown");
+  const navSettingsBtn = document.getElementById("navSettingsBtn");
+  const mobileSettingsBtn = document.getElementById("mobileSettingsBtn");
+  const mobileAuthBtn = document.getElementById("mobileAuthBtn");
+  const mobileAuthLabel = document.getElementById("mobileAuthLabel");
+
+  const accountModal = document.getElementById("hgAccountModal");
+  const settingsModal = document.getElementById("hgSettingsModal");
+  const authModal = document.getElementById("supportAuthModal");
+
+  function setAvatarContent(el, user) {
+    if (!el) return;
+    if (user?.photoURL) el.innerHTML = `<img src="${user.photoURL}" alt="" />`;
+    else el.textContent = (user?.displayName || user?.email || user?.phoneNumber || "U").trim()[0].toUpperCase();
+  }
+
+  navAvatarBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isHidden = navDropdown.hidden;
+    navDropdown.hidden = !isHidden;
+    navAvatarBtn.setAttribute("aria-expanded", String(isHidden));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (navDropdown && !navDropdown.hidden && !e.target.closest("#navAccountWrap")) {
+      navDropdown.hidden = true;
+      navAvatarBtn?.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  function openSettingsModal() {
+    if (navDropdown) navDropdown.hidden = true;
+    const user = chatApi?.getUser?.();
+    const signOutWrap = document.getElementById("settingsSignOutWrap");
+    if (signOutWrap) signOutWrap.hidden = !user;
+    if (settingsModal) settingsModal.hidden = false;
+  }
+
+  function openAccountModal() {
+    if (navDropdown) navDropdown.hidden = true;
+    const user = chatApi?.getUser?.();
+    if (!user) { openAuthModal(); return; }
+    setAvatarContent(document.getElementById("hgAccountAvatar"), user);
+    const displayHeader = document.getElementById("hgAccountDisplayHeader");
+    const emailInput = document.getElementById("hgAccountEmailInput");
+    const nameInput = document.getElementById("hgAccountNameInput");
+    const providerBadge = document.getElementById("hgAccountProviderBadge");
+    if (displayHeader) displayHeader.textContent = user.displayName || user.email?.split("@")[0] || "Account";
+    if (emailInput) emailInput.value = user.email || user.phoneNumber || "";
+    if (nameInput) nameInput.value = user.displayName || "";
+    const isGoogle = user.providerData?.some((p) => p.providerId === "google.com");
+    const isPhone = user.providerData?.some((p) => p.providerId === "phone") || Boolean(user.phoneNumber && !user.email);
+    if (providerBadge) providerBadge.textContent = isGoogle ? "Google" : isPhone ? "Phone" : "Email";
+    if (accountModal) accountModal.hidden = false;
+  }
+
+  navSettingsBtn?.addEventListener("click", openSettingsModal);
+  document.getElementById("npdSettingsBtn")?.addEventListener("click", openSettingsModal);
+  mobileSettingsBtn?.addEventListener("click", () => { mobileMenu?.classList.remove("is-open"); openSettingsModal(); });
+  document.getElementById("closeSettingsModalBtn")?.addEventListener("click", () => { settingsModal.hidden = true; });
+  settingsModal?.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.hidden = true; });
+
+  document.getElementById("settingsLangToggleBtn")?.addEventListener("click", () => {
+    applyLanguage(currentLang === "en" ? "ar" : "en", true);
+  });
+
+  document.getElementById("npdAccountBtn")?.addEventListener("click", openAccountModal);
+  document.getElementById("closeAccountModalBtn")?.addEventListener("click", () => { accountModal.hidden = true; });
+  document.getElementById("cancelAccountModalBtn")?.addEventListener("click", () => { accountModal.hidden = true; });
+  accountModal?.addEventListener("click", (e) => { if (e.target === accountModal) accountModal.hidden = true; });
+
+  document.getElementById("hgAccountForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nextName = document.getElementById("hgAccountNameInput").value.trim();
+    if (nextName.length < 2) return;
+    try {
+      await chatApi?.updateDisplayName(nextName);
+      showToast(currentLang === "ar" ? "تم تحديث الاسم بنجاح" : "Profile updated!");
+      accountModal.hidden = true;
+    } catch {
+      showToast(currentLang === "ar" ? "تعذر تحديث الاسم." : "Could not update profile.", "error");
+    }
+  });
+
+  async function handleSignOut() {
+    if (navDropdown) navDropdown.hidden = true;
+    if (accountModal) accountModal.hidden = true;
+    if (settingsModal) settingsModal.hidden = true;
+    await chatApi?.signOutPortfolio?.();
+    showNewTicketForm();
+    showToast(currentLang === "ar" ? "تم تسجيل الخروج" : "Signed out.");
+  }
+  document.getElementById("npdSignOutBtn")?.addEventListener("click", handleSignOut);
+  document.getElementById("settingsSignOutBtn")?.addEventListener("click", handleSignOut);
+
+  // Support Hub Elements
+  const hub = document.getElementById("supportHub");
+  if (!hub) return;
+
+  const ticketsListEl = document.getElementById("supportTicketsList");
+  const searchInput = document.getElementById("supportSearchInput");
+  const filterTabs = document.getElementById("supportFilterTabs");
+  const openNewTicketBtn = document.getElementById("openNewTicketBtn");
+  const reopenOrNewBtn = document.getElementById("reopenOrNewBtn");
+
+  const activeTitleEl = document.getElementById("supportActiveTitle");
+  const activeMetaEl = document.getElementById("supportActiveMeta");
+  const activeStatusChip = document.getElementById("supportActiveStatusChip");
+  const adminBadgeEl = document.getElementById("supportAdminBadge");
+  const adminBarEl = document.getElementById("supportAdminBar");
+  const stepperEl = document.getElementById("supportStepper");
+
+  const newPanel = document.getElementById("supportNewPanel");
+  const adminOverviewBox = document.getElementById("adminOverviewBox");
+  const visitorStartWrap = document.getElementById("visitorStartWrap");
+  const faqBottomSection = document.getElementById("supportFaqSection");
+  const ssoBanner = document.getElementById("supportSsoBanner");
+  const lockBanner = document.getElementById("supportLockBanner");
+  const subjectInput = document.getElementById("ticketSubjectInput");
+  const createTicketBtn = document.getElementById("createTicketSubmitBtn");
+
+  const messagesWrap = document.getElementById("supportMessagesWrap");
+  const messagesListEl = document.getElementById("supportMessagesList");
+  const closedBannerEl = document.getElementById("supportClosedBanner");
+  const replyForm = document.getElementById("supportReplyForm");
+
+  const authBtn = document.getElementById("supportAuthBtn");
+  const authLabel = document.getElementById("supportAuthLabel");
+  const ssoPanel = document.getElementById("hgSsoPanel");
+  const signedOutBox = document.getElementById("supportSignedOutBox");
+  const authChoiceStep = document.getElementById("hgAuthChoiceStep");
+  const authMethodsStep = document.getElementById("hgAuthMethodsStep");
+  const emailTabBtn = document.getElementById("hgEmailTabBtn");
+  const phoneTabBtn = document.getElementById("hgPhoneTabBtn");
+  const emailLoginForm = document.getElementById("supportEmailLoginForm");
+  const phoneFormPane = document.getElementById("hgPhoneFormPane");
+  const authErrEl = document.getElementById("supportAuthErr");
+
+  let currentFilter = "all";
+  let isCreateMode = false;
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatRelativeTime(ts) {
+    if (!ts) return "";
+    const diff = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+    if (diff < 60) return `${diff}s`;
+    const mins = Math.floor(diff / 60);
+    if (mins < 60) return `${mins}m`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h`;
+    return `${Math.floor(hrs / 24)}d`;
+  }
+
+  function formatClock(ts) {
+    if (!ts) return "";
+    try {
+      return new Date(Number(ts)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    } catch {
+      return "";
+    }
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      if (!file || !file.type.startsWith("image/")) { resolve(""); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 920;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.onerror = () => resolve("");
+        img.src = reader.result;
+      };
+      reader.onerror = () => resolve("");
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readFileAsDataUrl(file, maxBytes) {
+    return new Promise((resolve) => {
+      if (!file || file.size > maxBytes) { resolve(""); return; }
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.onerror = () => resolve("");
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Shared ChatGPT/Note Composer Controller (handles + popover, image, file, voice recording, & Mic->Send shift)
+  function createComposerController(cfg) {
+    const pill = document.getElementById(cfg.pillId);
+    const plusBtn = document.getElementById(cfg.plusBtnId);
+    const menu = document.getElementById(cfg.menuId);
+    const textInput = document.getElementById(cfg.textInputId);
+    const imgInput = document.getElementById(cfg.imgInputId);
+    const fileInput = document.getElementById(cfg.fileInputId);
+    const voiceBtn = document.getElementById(cfg.voiceBtnId);
+    const recBar = document.getElementById(cfg.recBarId);
+    const recTimer = document.getElementById(cfg.recTimerId);
+    const recStopBtn = document.getElementById(cfg.recStopBtnId);
+    const recCancelBtn = document.getElementById(cfg.recCancelBtnId);
+    const pendingRow = document.getElementById(cfg.pendingRowId);
+    const imgPreview = document.getElementById(cfg.imgPreviewId);
+    const imgThumb = document.getElementById(cfg.imgThumbId);
+    const clearImgBtn = document.getElementById(cfg.clearImgBtnId);
+    const fileChip = document.getElementById(cfg.fileChipId);
+    const fileNameEl = document.getElementById(cfg.fileNameId);
+    const clearFileBtn = document.getElementById(cfg.clearFileBtnId);
+    const voiceChip = document.getElementById(cfg.voiceChipId);
+    const clearVoiceBtn = document.getElementById(cfg.clearVoiceBtnId);
+
+    const state = { imageData: "", fileData: "", fileName: "", audioData: "" };
+    let mediaRecorder = null;
+    let recStream = null;
+    let recChunks = [];
+    let recInterval = null;
+    let recSeconds = 0;
+    let recDiscarded = false;
+
+    function syncUI() {
+      const hasAnyAttachment = Boolean(state.imageData || state.fileData || state.audioData);
+      const hasContent = Boolean((textInput?.value || "").trim() || hasAnyAttachment);
+      if (pill) pill.classList.toggle("has-content", hasContent);
+      if (pendingRow) pendingRow.hidden = !hasAnyAttachment;
+      if (imgPreview) imgPreview.hidden = !state.imageData;
+      if (fileChip) fileChip.hidden = !state.fileData;
+      if (voiceChip) voiceChip.hidden = !state.audioData;
+    }
+
+    function clearAll() {
+      if (textInput) textInput.value = "";
+      state.imageData = "";
+      state.fileData = "";
+      state.fileName = "";
+      state.audioData = "";
+      if (imgThumb) imgThumb.src = "";
+      if (fileNameEl) fileNameEl.textContent = "";
+      syncUI();
+    }
+
+    function stopRecorderUI() {
+      clearInterval(recInterval);
+      recInterval = null;
+      voiceBtn?.classList.remove("recording");
+      if (recBar) recBar.hidden = true;
+      recStream?.getTracks?.().forEach((tr) => tr.stop());
+      recStream = null;
+    }
+
+    plusBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      document.querySelectorAll(".composer-attach-menu").forEach((m) => { m.hidden = true; });
+      menu.hidden = !willOpen;
+    });
+
+    textInput?.addEventListener("input", syncUI);
+
+    imgInput?.addEventListener("change", async (e) => {
+      if (menu) menu.hidden = true;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.imageData = await compressImage(file);
+      if (state.imageData && imgThumb) imgThumb.src = state.imageData;
+      syncUI();
+      e.target.value = "";
+    });
+    clearImgBtn?.addEventListener("click", () => {
+      state.imageData = "";
+      if (imgThumb) imgThumb.src = "";
+      syncUI();
+    });
+
+    fileInput?.addEventListener("change", async (e) => {
+      if (menu) menu.hidden = true;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 450 * 1024) {
+        showToast(currentLang === "ar" ? "أقصى حجم للملف 450 كيلوبايت" : "Max file size is 450 KB", "error");
+        e.target.value = "";
+        return;
+      }
+      const dataUrl = await readFileAsDataUrl(file, 450 * 1024);
+      if (dataUrl) {
+        state.fileData = dataUrl;
+        state.fileName = file.name;
+        if (fileNameEl) fileNameEl.textContent = file.name;
+      }
+      syncUI();
+      e.target.value = "";
+    });
+    clearFileBtn?.addEventListener("click", () => {
+      state.fileData = "";
+      state.fileName = "";
+      if (fileNameEl) fileNameEl.textContent = "";
+      syncUI();
+    });
+
+    clearVoiceBtn?.addEventListener("click", () => {
+      state.audioData = "";
+      syncUI();
+    });
+
+    voiceBtn?.addEventListener("click", async () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        recDiscarded = false;
+        mediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        showToast(currentLang === "ar" ? "تسجيل الصوت غير مدعوم في هذا المتصفح" : "Voice recording is not supported in this browser.", "error");
+        return;
+      }
+      try {
+        recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        recDiscarded = false;
+        recSeconds = 0;
+        mediaRecorder = new MediaRecorder(recStream);
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = async () => {
+          stopRecorderUI();
+          if (recDiscarded || !recChunks.length) return;
+          const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const audioUrl = await readFileAsDataUrl(blob, 680 * 1024);
+          if (!audioUrl) {
+            showToast(currentLang === "ar" ? "المقطع الصوتي طويل جدًا (الحد 680 ك.ب)" : "Voice note too large (max 680 KB).", "error");
+            return;
+          }
+          state.audioData = audioUrl;
+          syncUI();
+        };
+        mediaRecorder.start();
+        voiceBtn.classList.add("recording");
+        if (recBar) recBar.hidden = false;
+        if (recTimer) recTimer.textContent = "0:00";
+        recInterval = setInterval(() => {
+          recSeconds += 1;
+          const mins = Math.floor(recSeconds / 60);
+          const secs = String(recSeconds % 60).padStart(2, "0");
+          if (recTimer) recTimer.textContent = `${mins}:${secs}`;
+          if (recSeconds >= 60 && mediaRecorder?.state === "recording") {
+            mediaRecorder.stop();
+          }
+        }, 1000);
+      } catch {
+        showToast(currentLang === "ar" ? "يرجى السماح بصلاحية الميكروفون" : "Please allow microphone access.", "error");
+      }
+    });
+
+    recStopBtn?.addEventListener("click", () => {
+      if (mediaRecorder?.state === "recording") {
+        recDiscarded = false;
+        mediaRecorder.stop();
+      }
+    });
+
+    recCancelBtn?.addEventListener("click", () => {
+      if (mediaRecorder?.state === "recording") {
+        recDiscarded = true;
+        mediaRecorder.stop();
+      } else {
+        stopRecorderUI();
+      }
+    });
+
+    return {
+      textInput,
+      getPayload: () => ({
+        text: (textInput?.value || "").trim(),
+        imageData: state.imageData,
+        fileData: state.fileData,
+        fileName: state.fileName,
+        audioData: state.audioData,
+      }),
+      clearAll,
+      syncUI,
+    };
+  }
+
+  const newComposer = createComposerController({
+    pillId: "newComposerPill",
+    plusBtnId: "newPlusBtn",
+    menuId: "newAttachMenu",
+    textInputId: "ticketFirstMessage",
+    imgInputId: "newTicketImageInput",
+    fileInputId: "newTicketFileInput",
+    voiceBtnId: "newVoiceBtn",
+    recBarId: "newVoiceRecBar",
+    recTimerId: "newVoiceTimer",
+    recStopBtnId: "newVoiceStopBtn",
+    recCancelBtnId: "newVoiceCancelBtn",
+    pendingRowId: "newPendingRow",
+    imgPreviewId: "newTicketImgPreview",
+    imgThumbId: "newTicketPreviewThumb",
+    clearImgBtnId: "clearNewTicketImgBtn",
+    fileChipId: "newTicketFileChip",
+    fileNameId: "newTicketFileName",
+    clearFileBtnId: "clearNewTicketFileBtn",
+    voiceChipId: "newTicketVoiceChip",
+    clearVoiceBtnId: "clearNewTicketVoiceBtn",
+  });
+
+  const replyComposer = createComposerController({
+    pillId: "replyComposerPill",
+    plusBtnId: "replyPlusBtn",
+    menuId: "replyAttachMenu",
+    textInputId: "replyMessageInput",
+    imgInputId: "replyImageInput",
+    fileInputId: "replyFileInput",
+    voiceBtnId: "replyVoiceBtn",
+    recBarId: "replyVoiceRecBar",
+    recTimerId: "replyVoiceTimer",
+    recStopBtnId: "replyVoiceStopBtn",
+    recCancelBtnId: "replyVoiceCancelBtn",
+    pendingRowId: "replyPendingRow",
+    imgPreviewId: "replyImgPreview",
+    imgThumbId: "replyPreviewThumb",
+    clearImgBtnId: "clearReplyImgBtn",
+    fileChipId: "replyFileChip",
+    fileNameId: "replyFileName",
+    clearFileBtnId: "clearReplyFileBtn",
+    voiceChipId: "replyVoiceChip",
+    clearVoiceBtnId: "clearReplyVoiceBtn",
+  });
+
+  newComposer.textInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      createTicketBtn?.click();
+    }
+  });
+  subjectInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      newComposer.textInput?.focus();
+    }
+  });
+
+  function sendWeb3FormsEmailPing(payload) {
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: "3cbe602f-2327-4ea0-8960-9be57369fb09",
+        subject: `[Portfolio Support #${payload.ticketNumber || ""}] ${payload.title}`,
+        username: payload.visitorName || "Visitor",
+        email: payload.visitorEmail || "hamzagamaldev@gmail.com",
+        Message: `${payload.message}\n\nReply at: https://hamza-gamal.github.io/#Contact`,
+      }),
+    }).catch(() => {});
+  }
+
+  function updateStepper(status) {
+    if (!stepperEl) return;
+    const order = ["opened", "reviewing", "replied", "closed"];
+    const idx = Math.max(0, order.indexOf(status || "opened"));
+    stepperEl.querySelectorAll(".step-node").forEach((n, i) => {
+      n.classList.toggle("done", i < idx || (i === idx && status === "closed"));
+      n.classList.toggle("active", i === idx && status !== "closed");
+    });
+    stepperEl.querySelectorAll(".step-line").forEach((l, i) => {
+      l.classList.toggle("done", i < idx);
+    });
+  }
+
+  function updateAdminOverviewCounts() {
+    const total = tickets.length;
+    const active = tickets.filter((x) => x.status === "opened" || x.status === "reviewing").length;
+    const replied = tickets.filter((x) => x.status === "replied").length;
+    const closed = tickets.filter((x) => x.status === "closed").length;
+    const elTotal = document.getElementById("aovTotalCount");
+    const elOpen = document.getElementById("aovOpenCount");
+    const elReplied = document.getElementById("aovRepliedCount");
+    const elClosed = document.getElementById("aovClosedCount");
+    if (elTotal) elTotal.textContent = String(total);
+    if (elOpen) elOpen.textContent = String(active);
+    if (elReplied) elReplied.textContent = String(replied);
+    if (elClosed) elClosed.textContent = String(closed);
+  }
+
+  function updateStarterHeaderText() {
+    const isAdmin = Boolean(chatApi?.isAdmin?.());
+    if (activeTitleEl) {
+      activeTitleEl.textContent = isAdmin ? t("adminOverviewTitle") : t("chatHeaderTitle");
+    }
+    if (activeMetaEl) {
+      activeMetaEl.textContent = isAdmin ? t("adminOverviewDesc") : t("chatHeaderSub");
+    }
+  }
+
+  function renderTicketsList() {
+    if (!ticketsListEl) return;
+    const user = chatApi?.getUser?.();
+    if (!user) {
+      ticketsListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(t("signinToViewTickets"))}</div>`;
+      return;
+    }
+    updateAdminOverviewCounts();
+    const q = (searchInput?.value || "").trim().toLowerCase();
+    const filtered = tickets.filter((tk) => {
+      if (currentFilter === "open" && tk.status === "closed") return false;
+      if (currentFilter === "closed" && tk.status !== "closed") return false;
+      if (q) {
+        const hay = `${tk.title || ""} ${tk.visitorName || ""} ${tk.visitorEmail || ""} ${tk.lastMessage || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      ticketsListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(tickets.length ? t("noMatchEmpty") : t("noConvEmpty"))}</div>`;
+      return;
+    }
+
+    ticketsListEl.innerHTML = filtered
+      .map((tk) => {
+        const active = tk.id === activeTicketId ? "active" : "";
+        const prefix = chatApi?.isAdmin?.() && tk.visitorName ? `${tk.visitorName}: ` : "";
+        return `
+          <button type="button" class="support-ticket-item ${active}" data-ticket-id="${escapeHtml(tk.id)}">
+            <div class="sti-top">
+              <strong>${escapeHtml(tk.title || "Support Chat")}</strong>
+              <span class="sti-time">${escapeHtml(formatRelativeTime(tk.updatedAt))}</span>
+            </div>
+            <div class="sti-preview">${escapeHtml(prefix + (tk.lastMessage || ""))}</div>
+          </button>`;
+      })
+      .join("");
+  }
+
+  function renderMessages(msgs) {
+    if (!messagesListEl) return;
+    if (!msgs || !msgs.length) {
+      messagesListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(t("noConvEmpty"))}</div>`;
+      return;
+    }
+    messagesListEl.innerHTML = msgs
+      .map((m) => {
+        const isAdminMsg = m.senderRole === "admin";
+        const cls = isAdminMsg ? "from-admin" : "from-visitor";
+        const senderHtml = isAdminMsg
+          ? `<div class="chat-sender"><i class="fa-solid fa-shield-halved"></i> <span>${escapeHtml(m.senderName || "Hamza Gamal")}</span></div>`
+          : "";
+        const textHtml = m.text ? `<div>${escapeHtml(m.text).replace(/\n/g, "<br>")}</div>` : "";
+        const imgHtml = m.imageData ? `<img src="${escapeHtml(m.imageData)}" alt="Attachment" />` : "";
+        const audioHtml = m.audioData
+          ? `<audio class="chat-audio-player" controls src="${escapeHtml(m.audioData)}"></audio>`
+          : "";
+        const fileHtml = m.fileData
+          ? `<a class="chat-file-link" href="${escapeHtml(m.fileData)}" download="${escapeHtml(m.fileName || "attachment")}"><i class="fa-solid fa-file-arrow-down"></i><span>${escapeHtml(m.fileName || "File")}</span></a>`
+          : "";
+        return `
+          <div class="chat-bubble ${cls}">
+            ${senderHtml}
+            ${textHtml}
+            ${imgHtml}
+            ${audioHtml}
+            ${fileHtml}
+            <div class="chat-time">${escapeHtml(formatClock(m.createdAt))} ${!isAdminMsg ? '<i class="fa-solid fa-check-double"></i>' : ""}</div>
+          </div>`;
+      })
+      .join("");
+    messagesListEl.scrollTop = messagesListEl.scrollHeight;
+  }
+
+  function syncRoleStarterVisibility() {
+    const isAdmin = Boolean(chatApi?.isAdmin?.());
+    if (adminOverviewBox) adminOverviewBox.hidden = !isAdmin;
+    if (visitorStartWrap) visitorStartWrap.hidden = isAdmin;
+    if (faqBottomSection) faqBottomSection.hidden = isAdmin;
+    const openNewSpan = openNewTicketBtn?.querySelector("span");
+    if (openNewSpan) openNewSpan.textContent = isAdmin ? t("adminInboxBtn") : t("newTicketBtn");
+  }
+
+  function showNewTicketForm() {
+    activeTicketId = null;
+    chatApi?.stopMessagesWatch?.();
+    renderTicketsList();
+    syncRoleStarterVisibility();
+    updateStarterHeaderText();
+    if (activeStatusChip) activeStatusChip.hidden = true;
+    if (stepperEl) stepperEl.hidden = true;
+    if (adminBarEl) adminBarEl.hidden = true;
+    if (closedBannerEl) closedBannerEl.hidden = true;
+    if (messagesWrap) messagesWrap.hidden = true;
+    if (newPanel) newPanel.hidden = false;
+  }
+
+  function openTicket(ticketId) {
+    const tk = tickets.find((x) => x.id === ticketId);
+    if (!tk) { showNewTicketForm(); return; }
+    activeTicketId = ticketId;
+    renderTicketsList();
+    if (newPanel) newPanel.hidden = true;
+    if (messagesWrap) messagesWrap.hidden = false;
+    if (stepperEl) stepperEl.hidden = false;
+    if (activeTitleEl) activeTitleEl.textContent = tk.title || "Support Chat";
+    const metaParts = [];
+    if (tk.ticketNumber) metaParts.push(`#${tk.ticketNumber}`);
+    if (tk.visitorName) metaParts.push(tk.visitorName);
+    if (tk.visitorEmail) metaParts.push(tk.visitorEmail);
+    if (activeMetaEl) activeMetaEl.textContent = metaParts.join(" • ") || "Live Conversation";
+    if (activeStatusChip) {
+      activeStatusChip.hidden = false;
+      activeStatusChip.textContent = t(tk.status || "opened");
+      activeStatusChip.classList.toggle("is-closed", tk.status === "closed");
+    }
+    updateStepper(tk.status);
+
+    const isAdmin = Boolean(chatApi?.isAdmin?.());
+    if (adminBarEl) adminBarEl.hidden = !isAdmin;
+    if (isAdmin && tk.status === "opened" && !autoReviewedIds.has(ticketId)) {
+      autoReviewedIds.add(ticketId);
+      chatApi?.updateTicketStatus?.(ticketId, "reviewing").catch(() => {});
+    }
+
+    const isClosed = tk.status === "closed" && !isAdmin;
+    if (closedBannerEl) closedBannerEl.hidden = !isClosed;
+    if (replyForm) replyForm.hidden = isClosed;
+
+    chatApi?.watchMessages?.(ticketId, renderMessages, () => {});
+  }
+
+  // Quick-Start Cards
+  document.getElementById("supportQuickCards")?.addEventListener("click", (e) => {
+    const card = e.target.closest(".sq-card");
+    if (!card) return;
+    document.querySelectorAll(".sq-card").forEach((c) => c.classList.remove("selected"));
+    card.classList.add("selected");
+    if (subjectInput) {
+      subjectInput.value = (currentLang === "ar" ? card.dataset.topicAr : card.dataset.topic) || card.dataset.topic || "";
+    }
+    if (!chatApi?.getUser?.()) {
+      openAuthModal();
+    } else {
+      newComposer.textInput?.focus();
+    }
+  });
+
+  // Strict Login Gate to create ticket
+  createTicketBtn?.addEventListener("click", async () => {
+    const user = chatApi?.getUser?.();
+    if (!user) {
+      showToast(t("loginGateNote"), "error");
+      openAuthModal();
+      return;
+    }
+
+    const title = (subjectInput?.value || "").trim() || (currentLang === "ar" ? "استفسار من الموقع" : "Portfolio Inquiry");
+    const payload = newComposer.getPayload();
+    if (!payload.text && !payload.imageData && !payload.fileData && !payload.audioData) {
+      showToast(t("msgPh"), "error");
+      newComposer.textInput?.focus();
+      return;
+    }
+
+    createTicketBtn.disabled = true;
+    try {
+      const created = await chatApi.createTicket({
+        title,
+        message: payload.text,
+        imageData: payload.imageData,
+        fileData: payload.fileData,
+        fileName: payload.fileName,
+        audioData: payload.audioData,
+      });
+      const pingSummary =
+        payload.text ||
+        (payload.audioData ? "[Voice Message]" : payload.fileData ? `[File: ${payload.fileName}]` : "[Screenshot Attached]");
+      sendWeb3FormsEmailPing({
+        ticketNumber: created.ticketNumber,
+        title,
+        visitorName: created.visitorName,
+        visitorEmail: created.visitorEmail,
+        message: pingSummary,
+      });
+      if (subjectInput) subjectInput.value = "";
+      newComposer.clearAll();
+      showToast(currentLang === "ar" ? "تم إرسال رسالتك بنجاح!" : "Conversation started!");
+      openTicket(created.id);
+    } catch (err) {
+      showToast(err?.message || "Could not send message. Check Firestore rules.", "error");
+    } finally {
+      createTicketBtn.disabled = false;
+    }
+  });
+
+  replyForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!chatApi?.getUser?.()) { openAuthModal(); return; }
+    if (!activeTicketId) return;
+    const payload = replyComposer.getPayload();
+    if (!payload.text && !payload.imageData && !payload.fileData && !payload.audioData) return;
+
+    const tk = tickets.find((x) => x.id === activeTicketId);
+    replyComposer.clearAll();
+
+    try {
+      await chatApi.sendMessage(activeTicketId, payload);
+      if (!chatApi.isAdmin()) {
+        const pingSummary =
+          payload.text ||
+          (payload.audioData ? "[Voice Message]" : payload.fileData ? `[File: ${payload.fileName}]` : "[Screenshot]");
+        sendWeb3FormsEmailPing({
+          ticketNumber: tk?.ticketNumber,
+          title: tk?.title || "Reply",
+          visitorName: tk?.visitorName,
+          visitorEmail: tk?.visitorEmail,
+          message: pingSummary,
+        });
+      }
+    } catch {
+      showToast(currentLang === "ar" ? "تعذر إرسال الرد." : "Could not send reply.", "error");
+    }
+  });
+
+  adminBarEl?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-set-status]");
+    if (btn && activeTicketId) {
+      try {
+        await chatApi?.updateTicketStatus(activeTicketId, btn.dataset.setStatus);
+      } catch {
+        showToast("Could not update status.", "error");
+      }
+      return;
+    }
+    if (e.target.closest("#adminDeleteTicketBtn") && activeTicketId) {
+      const ok = window.confirm(
+        currentLang === "ar" ? "هل تريد حذف هذه المحادثة نهائيًا؟" : "Delete this ticket permanently?"
+      );
+      if (!ok) return;
+      try {
+        const deletedId = activeTicketId;
+        await chatApi?.deleteTicket?.(deletedId);
+        showNewTicketForm();
+        showToast(currentLang === "ar" ? "تم حذف الطلب" : "Ticket deleted.");
+      } catch {
+        showToast("Could not delete ticket.", "error");
+      }
+    }
+  });
+
+  ticketsListEl?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-ticket-id]");
+    if (btn) openTicket(btn.dataset.ticketId);
+  });
+  filterTabs?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-filter]");
+    if (!btn) return;
+    currentFilter = btn.dataset.filter;
+    filterTabs.querySelectorAll(".sft-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    renderTicketsList();
+  });
+  searchInput?.addEventListener("input", renderTicketsList);
+  openNewTicketBtn?.addEventListener("click", showNewTicketForm);
+  reopenOrNewBtn?.addEventListener("click", showNewTicketForm);
+
+  // Meta-style SSO + Note Auth Modal (Google / Email / Phone OTP)
+  function syncAuthModalPanels(forceChoice = false) {
+    if (authErrEl) authErrEl.hidden = true;
+    const ssoUser = chatApi?.getPendingSsoUser?.();
+    if (!forceChoice && ssoUser) {
+      if (ssoPanel) ssoPanel.hidden = false;
+      if (signedOutBox) signedOutBox.hidden = true;
+      setAvatarContent(document.getElementById("hgSsoAvatar"), ssoUser);
+      const name = ssoUser.displayName || ssoUser.email?.split("@")[0] || "Account";
+      document.getElementById("hgSsoName").textContent = name;
+      document.getElementById("hgSsoEmail").textContent = ssoUser.email || ssoUser.phoneNumber || "";
+      document.getElementById("hgSsoContinueBtn").textContent =
+        currentLang === "ar" ? `المتابعة باسم ${name}` : `Continue as ${name}`;
+    } else {
+      if (ssoPanel) ssoPanel.hidden = true;
+      if (signedOutBox) signedOutBox.hidden = false;
+      if (authChoiceStep) authChoiceStep.hidden = false;
+      if (authMethodsStep) authMethodsStep.hidden = true;
+    }
+  }
+
+  function openAuthModal(forceChoice = false) {
+    if (navDropdown) navDropdown.hidden = true;
+    if (chatApi?.getUser?.()) { openAccountModal(); return; }
+    syncAuthModalPanels(forceChoice);
+    if (authModal) authModal.hidden = false;
+  }
+
+  navSignInBtn?.addEventListener("click", () => openAuthModal(false));
+  mobileAuthBtn?.addEventListener("click", () => {
+    mobileMenu?.classList.remove("is-open");
+    chatApi?.getUser?.() ? openAccountModal() : openAuthModal(false);
+  });
+  authBtn?.addEventListener("click", () => openAuthModal(false));
+  document.getElementById("supportGateSignInBtn")?.addEventListener("click", () => openAuthModal(false));
+  document.getElementById("closeSupportAuthBtn")?.addEventListener("click", () => { authModal.hidden = true; });
+  authModal?.addEventListener("click", (e) => { if (e.target === authModal) authModal.hidden = true; });
+
+  document.getElementById("hgSsoContinueBtn")?.addEventListener("click", () => {
+    chatApi?.acceptSsoUser?.();
+    authModal.hidden = true;
+  });
+  document.getElementById("ssbContinueBtn")?.addEventListener("click", () => { chatApi?.acceptSsoUser?.(); });
+  document.getElementById("hgSsoUseOtherBtn")?.addEventListener("click", () => syncAuthModalPanels(true));
+  document.getElementById("ssbSwitchBtn")?.addEventListener("click", () => openAuthModal(true));
+  document.getElementById("hgSsoSkipBtn")?.addEventListener("click", () => {
+    chatApi?.declineSsoUser?.();
+    authModal.hidden = true;
+  });
+
+  document.getElementById("hgShowMethodsBtn")?.addEventListener("click", () => {
+    authChoiceStep.hidden = true;
+    authMethodsStep.hidden = false;
+    isCreateMode = false;
+    document.getElementById("supportLoginName").hidden = true;
+    document.getElementById("supportEmailSubmitBtn").textContent = currentLang === "ar" ? "تسجيل الدخول" : "Sign In";
+  });
+  document.getElementById("hgAuthBackBtn")?.addEventListener("click", () => {
+    authMethodsStep.hidden = true;
+    authChoiceStep.hidden = false;
+    if (authErrEl) authErrEl.hidden = true;
+  });
+
+  emailTabBtn?.addEventListener("click", () => {
+    emailTabBtn.classList.add("active");
+    phoneTabBtn.classList.remove("active");
+    emailLoginForm.hidden = false;
+    phoneFormPane.hidden = true;
+  });
+  phoneTabBtn?.addEventListener("click", () => {
+    phoneTabBtn.classList.add("active");
+    emailTabBtn.classList.remove("active");
+    emailLoginForm.hidden = true;
+    phoneFormPane.hidden = false;
+  });
+
+  document.getElementById("hgToggleSignupBtn")?.addEventListener("click", () => {
+    isCreateMode = !isCreateMode;
+    document.getElementById("supportLoginName").hidden = !isCreateMode;
+    document.getElementById("supportEmailSubmitBtn").textContent = isCreateMode
+      ? (currentLang === "ar" ? "إنشاء حساب" : "Create Account")
+      : (currentLang === "ar" ? "تسجيل الدخول" : "Sign In");
+    document.getElementById("hgToggleSignupBtn").textContent = isCreateMode ? t("signInInsteadLink") : t("createAccountLink");
+  });
+
+  document.getElementById("supportGoogleSignInBtn")?.addEventListener("click", async () => {
+    if (authErrEl) authErrEl.hidden = true;
+    try {
+      await chatApi?.signInWithGoogle();
+      authModal.hidden = true;
+    } catch (err) {
+      if (authErrEl) { authErrEl.textContent = err?.message || "Google sign-in failed."; authErrEl.hidden = false; }
+    }
+  });
+
+  emailLoginForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (authErrEl) authErrEl.hidden = true;
+    const name = document.getElementById("supportLoginName").value.trim();
+    const email = document.getElementById("supportLoginEmail").value.trim();
+    const pwd = document.getElementById("supportLoginPwd").value;
+    try {
+      if (isCreateMode) await chatApi?.createEmailAccount(email, pwd, name);
+      else await chatApi?.signInWithEmail(email, pwd);
+      authModal.hidden = true;
+    } catch (err) {
+      if (authErrEl) { authErrEl.textContent = err?.message || "Authentication failed."; authErrEl.hidden = false; }
+    }
+  });
+
+  document.getElementById("hgSendPhoneCodeBtn")?.addEventListener("click", async () => {
+    if (authErrEl) authErrEl.hidden = true;
+    const phone = (document.getElementById("hgPhoneInput")?.value || "").replace(/[^\d+]/g, "");
+    if (!/^\+\d{8,15}$/.test(phone)) {
+      if (authErrEl) { authErrEl.textContent = "Enter phone with +country code (e.g. +201012345678)"; authErrEl.hidden = false; }
+      return;
+    }
+    try {
+      await chatApi?.requestPhoneVerification(phone);
+      document.getElementById("hgPhoneCodeBox").hidden = false;
+      showToast(currentLang === "ar" ? "تم إرسال الكود لهاتفك" : "Verification code sent!");
+    } catch (err) {
+      if (authErrEl) { authErrEl.textContent = err?.message || "Could not send SMS."; authErrEl.hidden = false; }
+    }
+  });
+
+  document.getElementById("hgVerifyPhoneBtn")?.addEventListener("click", async () => {
+    if (authErrEl) authErrEl.hidden = true;
+    const code = (document.getElementById("hgPhoneCodeInput")?.value || "").trim();
+    try {
+      await chatApi?.verifyPhoneCode(code);
+      authModal.hidden = true;
+    } catch (err) {
+      if (authErrEl) { authErrEl.textContent = err?.message || "Invalid verification code."; authErrEl.hidden = false; }
+    }
+  });
+
+  function updateAuthUIState(user, ssoUser, isAdmin) {
+    if (user) {
+      if (navSignInBtn) navSignInBtn.hidden = true;
+      if (navAvatarBtn) navAvatarBtn.hidden = false;
+      setAvatarContent(navAvatarCircle, user);
+      if (mobileAuthLabel) mobileAuthLabel.textContent = user.displayName || user.email?.split("@")[0] || t("menuAccount");
+      if (authLabel) authLabel.textContent = user.displayName || user.email?.split("@")[0] || t("menuAccount");
+      if (lockBanner) lockBanner.hidden = true;
+      if (ssoBanner) ssoBanner.hidden = true;
+    } else {
+      if (navSignInBtn) navSignInBtn.hidden = false;
+      if (navAvatarBtn) navAvatarBtn.hidden = true;
+      if (mobileAuthLabel) mobileAuthLabel.textContent = t("signInBtn");
+      if (authLabel) authLabel.textContent = t("signInBtn");
+      if (lockBanner) lockBanner.hidden = Boolean(ssoUser);
+      if (ssoBanner) {
+        ssoBanner.hidden = !ssoUser;
+        if (ssoUser) {
+          setAvatarContent(document.getElementById("ssbAvatar"), ssoUser);
+          const name = ssoUser.displayName || ssoUser.email?.split("@")[0] || "Account";
+          document.getElementById("ssbTitle").textContent = currentLang === "ar" ? `المتابعة باسم ${name}؟` : `Continue as ${name}?`;
+          document.getElementById("ssbEmail").textContent = `${ssoUser.email || ssoUser.phoneNumber || ""} — Codev Note`;
+          document.getElementById("ssbContinueBtn").textContent = currentLang === "ar" ? `المتابعة باسم ${name}` : `Continue as ${name}`;
+        }
+      }
+    }
+    if (adminBadgeEl) adminBadgeEl.hidden = !isAdmin;
+    syncRoleStarterVisibility();
+    if (!activeTicketId) updateStarterHeaderText();
+  }
+
+  window.addEventListener("hg:chat-auth", (e) => {
+    const user = e.detail?.user || null;
+    const ssoUser = e.detail?.ssoUser || null;
+    const isAdmin = Boolean(e.detail?.isAdmin);
+    updateAuthUIState(user, ssoUser, isAdmin);
+
+    if (user) {
+      chatApi?.watchPrefs?.((prefs) => {
+        if (prefs.lang && prefs.lang !== currentLang) applyLanguage(prefs.lang, false);
+        if (prefs.displayName && prefs.displayName !== user.displayName) {
+          if (authLabel) authLabel.textContent = prefs.displayName;
+          if (mobileAuthLabel) mobileAuthLabel.textContent = prefs.displayName;
+        }
+      });
+      chatApi?.watchTickets?.(
+        (list) => {
+          tickets = list;
+          renderTicketsList();
+          if (activeTicketId) openTicket(activeTicketId);
+        },
+        () => {}
+      );
+    } else {
+      tickets = [];
+      chatApi?.stopTicketsWatch?.();
+      chatApi?.stopMessagesWatch?.();
+      chatApi?.stopPrefsWatch?.();
+      showNewTicketForm();
+    }
+  });
+
+  applyLanguage(currentLang, false);
+  updateAuthUIState(chatApi?.getUser?.() || null, chatApi?.getPendingSsoUser?.() || null, Boolean(chatApi?.isAdmin?.()));
+})();
 
 // Auto-manage NEW badges (expire after 1 month / 30 days) and float active NEW projects to the top
 (function organizeProjectsByNewStatus() {

@@ -52,7 +52,7 @@
     <!-- Styles & Icons -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#0d1117" />
-    <link rel="stylesheet" href="style.css?v=35" />
+    <link rel="stylesheet" href="style.css?v=39" />
     <link rel="icon" href="images/HG.png" type="image/png" />
     <link rel="apple-touch-icon" href="images/HG.png" />
 
@@ -63,7 +63,7 @@
     />
     <!-- Google Fonts -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Playwrite+DE+SAS:wght@300&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rubik+Storm&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Dancing+Script:wght@400..700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Playwrite+DE+SAS:wght@300&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rubik+Storm&display=swap"
       rel="stylesheet"
     />
     <!-- Bootstrap Icons -->
@@ -118,50 +118,58 @@
             </span>
 
             <div class="nav-links-phone">
-              <li><a href="#home">Home</a></li>
-              <li><a href="#about">About</a></li>
-              <li><a href="#Services">Services</a></li>
-              <li><a href="#Projects">Projects</a></li>
-              <li><a href="#Skills">Skills</a></li>
-              <li><a href="#Contact">Contact </a></li>
-              <div
-                class="sun-phone theme-toggle"
-                data-tooltip="Coming Soon"
-                role="button"
-                tabindex="0"
-                aria-label="Switch to light mode"
-              >
-                <div class="sun-phone-child">
-                  <i class="fa-solid fa-sun"></i> <span>Light Mode</span>
-                </div>
+              <li><a href="#home" data-i18n="navHome">Home</a></li>
+              <li><a href="#about" data-i18n="navAbout">About</a></li>
+              <li><a href="#Services" data-i18n="navServices">Services</a></li>
+              <li><a href="#Projects" data-i18n="navProjects">Projects</a></li>
+              <li><a href="#Skills" data-i18n="navSkills">Skills</a></li>
+              <li><a href="#Contact" data-i18n="navContact">Contact</a></li>
+              <div class="phone-util-row">
+                <button type="button" class="nav-icon-btn" id="mobileSettingsBtn" aria-label="Settings">
+                  <i class="fa-solid fa-gear"></i>
+                  <span data-i18n="settingsTitle">Settings</span>
+                </button>
+                <button type="button" class="nav-signin-pill" id="mobileAuthBtn">
+                  <i class="fa-regular fa-user"></i>
+                  <span id="mobileAuthLabel" data-i18n="signInBtn">Sign in</span>
+                </button>
               </div>
             </div>
           </div>
 
           <ul class="nav-links">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#about">About</a></li>
-            <li><a href="#Services">Services</a></li>
-            <li><a href="#Projects">Projects</a></li>
-            <li><a href="#Skills">Skills</a></li>
-            <li><a href="#Contact">Contact </a></li>
-            <div
-              class="sun theme-toggle"
-              data-tooltip="Coming Soon"
-              role="button"
-              tabindex="0"
-              aria-label="Switch to light mode"
-            >
-              <i class="fa-solid fa-sun"></i>
-            </div>
-            <div
-              class="moon theme-toggle"
-              data-tooltip="Coming Soon"
-              role="button"
-              tabindex="0"
-              aria-label="Switch to dark mode"
-            >
-              <i class="fa-solid fa-moon"></i>
+            <li><a href="#home" data-i18n="navHome">Home</a></li>
+            <li><a href="#about" data-i18n="navAbout">About</a></li>
+            <li><a href="#Services" data-i18n="navServices">Services</a></li>
+            <li><a href="#Projects" data-i18n="navProjects">Projects</a></li>
+            <li><a href="#Skills" data-i18n="navSkills">Skills</a></li>
+            <li><a href="#Contact" data-i18n="navContact">Contact</a></li>
+            <div class="nav-account-wrap" id="navAccountWrap">
+              <button type="button" class="nav-gear-btn" id="navSettingsBtn" title="Settings" aria-label="Settings">
+                <i class="fa-solid fa-gear"></i>
+              </button>
+              <button type="button" class="nav-signin-pill" id="navSignInBtn">
+                <i class="fa-regular fa-user"></i>
+                <span data-i18n="signInBtn">Sign in</span>
+              </button>
+              <button type="button" class="nav-avatar-btn" id="navAvatarBtn" hidden aria-expanded="false" aria-label="Profile Menu">
+                <span id="navAvatarCircle">U</span>
+              </button>
+              <div class="nav-profile-dropdown" id="navProfileDropdown" hidden>
+                <button type="button" class="npd-item" id="npdAccountBtn">
+                  <i class="fa-regular fa-id-card"></i>
+                  <span data-i18n="menuAccount">Account</span>
+                </button>
+                <button type="button" class="npd-item" id="npdSettingsBtn">
+                  <i class="fa-solid fa-gear"></i>
+                  <span data-i18n="menuSettings">Settings</span>
+                </button>
+                <div class="npd-divider"></div>
+                <button type="button" class="npd-item danger" id="npdSignOutBtn">
+                  <i class="fa-solid fa-right-from-bracket"></i>
+                  <span data-i18n="menuSignOut">Sign Out</span>
+                </button>
+              </div>
             </div>
           </ul>
         </div>
@@ -539,84 +547,399 @@
 
     <section class="footer">
       <div style="width: 100%">
-        <h2 class="title-section" id="Contact">Contact</h2>
-        <p>Fill the form to connect.</p>
+        <h2 class="title-section" id="Contact" data-i18n="contactHeading">Contact</h2>
+        <p data-i18n="contactSub">Live chat directly with Hamza.</p>
       </div>
 
-      <form
-        action="https://api.web3forms.com/submit"
-        method="POST"
-        class="Contact"
-      >
-        <input
-          type="hidden"
-          name="access_key"
-          value="3cbe602f-2327-4ea0-8960-9be57369fb09"
-        />
-        <input
-          type="hidden"
-          name="subject"
-          value="New message from Hamza Gamal Portfolio"
-        />
-        <input type="checkbox" name="botcheck" style="display: none" />
-        <div class="text-form">
-          <h2>Send a Message</h2>
-          <p>
-            Have a project in mind or want to discuss potential opportunities?
-            Feel free to reach out.
-          </p>
+      <section class="support-hub" id="supportHub">
+        <!-- Left/Main Conversation View -->
+        <div class="support-chat-pane">
+          <div class="support-chat-header" id="supportChatHeader">
+            <div class="sch-left">
+              <div class="sch-icon"><i class="fa-solid fa-headset"></i></div>
+              <div class="sch-title-wrap">
+                <h3 id="supportActiveTitle" data-i18n="chatHeaderTitle">Live Support Chat</h3>
+                <span class="sch-sub" id="supportActiveMeta" data-i18n="chatHeaderSub">Start a conversation or select a ticket</span>
+              </div>
+            </div>
+            <div class="sch-actions">
+              <span class="support-admin-badge" id="supportAdminBadge" data-i18n="adminBadge" hidden>Admin</span>
+              <span class="support-status-chip" id="supportActiveStatusChip" hidden>Opened</span>
+              <button type="button" class="support-auth-btn" id="supportAuthBtn">
+                <i class="fa-regular fa-user"></i>
+                <span id="supportAuthLabel" data-i18n="signInBtn">Sign in</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Step Live Status Stepper -->
+          <div class="support-stepper" id="supportStepper" hidden>
+            <div class="step-node" data-step="opened">
+              <span class="step-dot"><i class="fa-solid fa-check"></i></span>
+              <span class="step-label" data-i18n="opened">Opened</span>
+            </div>
+            <span class="step-line"></span>
+            <div class="step-node" data-step="reviewing">
+              <span class="step-dot"><i class="fa-solid fa-eye"></i></span>
+              <span class="step-label" data-i18n="reviewing">Reviewing</span>
+            </div>
+            <span class="step-line"></span>
+            <div class="step-node" data-step="replied">
+              <span class="step-dot"><i class="fa-solid fa-reply"></i></span>
+              <span class="step-label" data-i18n="replied">Replied</span>
+            </div>
+            <span class="step-line"></span>
+            <div class="step-node" data-step="closed">
+              <span class="step-dot"><i class="fa-solid fa-lock"></i></span>
+              <span class="step-label" data-i18n="closed">Closed</span>
+            </div>
+          </div>
+
+          <!-- Admin Quick Controls (ONLY when Hamza Admin opens a ticket) -->
+          <div class="support-admin-bar" id="supportAdminBar" hidden>
+            <span data-i18n="adminControlsLabel">Manage:</span>
+            <button type="button" class="admin-status-btn" data-set-status="reviewing" data-i18n="reviewing">Reviewing</button>
+            <button type="button" class="admin-status-btn" data-set-status="replied" data-i18n="replied">Replied</button>
+            <button type="button" class="admin-status-btn" data-set-status="closed" data-i18n="stopTicketBtn">Close / Stop</button>
+            <button type="button" class="admin-status-btn" data-set-status="opened" data-i18n="reopenBtn">Reopen</button>
+            <button type="button" class="admin-status-btn danger" id="adminDeleteTicketBtn" data-i18n="cancelDeleteTicketBtn">Delete</button>
+          </div>
+
+          <!-- Starter Panel (Visitor Start Screen OR Admin Dashboard Overview) -->
+          <div class="support-new-panel" id="supportNewPanel">
+            <!-- Admin Dashboard Overview (visible ONLY for Hamza Admin when no ticket is selected) -->
+            <div class="admin-overview-box" id="adminOverviewBox" hidden>
+              <div class="aov-head">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                  <h4 data-i18n="adminOverviewTitle">Admin Support Inbox</h4>
+                  <p data-i18n="adminOverviewDesc">Select any visitor ticket from the side list to read, reply live, pause/close, or delete it.</p>
+                </div>
+              </div>
+              <div class="aov-stats">
+                <div class="aov-stat"><strong id="aovTotalCount">0</strong><span data-i18n="aovTotal">Total</span></div>
+                <div class="aov-stat"><strong id="aovOpenCount">0</strong><span data-i18n="aovWaiting">Active</span></div>
+                <div class="aov-stat"><strong id="aovRepliedCount">0</strong><span data-i18n="replied">Replied</span></div>
+                <div class="aov-stat"><strong id="aovClosedCount">0</strong><span data-i18n="closed">Closed</span></div>
+              </div>
+            </div>
+
+            <!-- Visitor View -->
+            <div id="visitorStartWrap">
+              <div class="support-sso-banner" id="supportSsoBanner" hidden>
+                <div class="ssb-user">
+                  <span class="ssb-avatar" id="ssbAvatar">U</span>
+                  <div class="ssb-meta">
+                    <strong id="ssbTitle">Continue as Hamza?</strong>
+                    <small id="ssbEmail">Signed in on Codev Note</small>
+                  </div>
+                </div>
+                <div class="ssb-actions">
+                  <button type="button" class="support-primary-btn small" id="ssbContinueBtn">Continue</button>
+                  <button type="button" class="support-ghost-btn small" id="ssbSwitchBtn" data-i18n="ssoUseAnother">Use another account</button>
+                </div>
+              </div>
+
+              <div class="support-lock-banner" id="supportLockBanner">
+                <i class="fa-solid fa-lock"></i>
+                <span data-i18n="loginGateNote">Sign in is required to start a conversation or send messages.</span>
+                <button type="button" class="support-primary-btn small" id="supportGateSignInBtn" data-i18n="signInBtn">Sign in</button>
+              </div>
+
+              <div class="snp-section-head">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span data-i18n="startHereTitle">Start Here</span>
+              </div>
+              <div class="support-quick-cards" id="supportQuickCards">
+                <button type="button" class="sq-card" data-topic="Website or App Request" data-topic-ar="طلب موقع أو تطبيق">
+                  <span class="sq-icon"><i class="fa-solid fa-laptop-code"></i></span>
+                  <strong data-i18n="sqWebTitle">Build Website</strong>
+                  <small data-i18n="sqWebDesc">Custom site or web app</small>
+                </button>
+                <button type="button" class="sq-card" data-topic="Codev App Support" data-topic-ar="مشكلة في تطبيقات Codev">
+                  <span class="sq-icon"><i class="fa-solid fa-cubes"></i></span>
+                  <strong data-i18n="sqAppsTitle">Codev Apps</strong>
+                  <small data-i18n="sqAppsDesc">Note, Grid, or Quran help</small>
+                </button>
+                <button type="button" class="sq-card" data-topic="Collaboration & Work" data-topic-ar="تعاون أو عمل مشترك">
+                  <span class="sq-icon"><i class="fa-regular fa-handshake"></i></span>
+                  <strong data-i18n="sqCollabTitle">Collaborate</strong>
+                  <small data-i18n="sqCollabDesc">Work or team project</small>
+                </button>
+                <button type="button" class="sq-card" data-topic="Suggestion or Feedback" data-topic-ar="سؤال أو اقتراح">
+                  <span class="sq-icon"><i class="fa-regular fa-lightbulb"></i></span>
+                  <strong data-i18n="sqIdeaTitle">Suggestion</strong>
+                  <small data-i18n="sqIdeaDesc">Idea to improve a project</small>
+                </button>
+              </div>
+
+              <div class="snp-fields" id="supportNewFields">
+                <input type="text" id="ticketSubjectInput" placeholder="Topic / Project (e.g. Website Request, Bug, Question)" maxlength="120" />
+                <div class="chat-composer-wrap">
+                  <div class="chat-composer-pill" id="newComposerPill">
+                    <div class="composer-plus-wrap">
+                      <button type="button" class="composer-plus-btn" id="newPlusBtn" aria-label="Attach"><i class="fa-solid fa-plus"></i></button>
+                      <div class="composer-attach-menu" id="newAttachMenu" hidden>
+                        <label class="cam-item">
+                          <i class="fa-regular fa-image"></i>
+                          <span data-i18n="attachPhoto">Add photo / screenshot</span>
+                          <input type="file" id="newTicketImageInput" accept="image/*" hidden />
+                        </label>
+                        <label class="cam-item">
+                          <i class="fa-solid fa-paperclip"></i>
+                          <span data-i18n="attachFile">Attach file</span>
+                          <input type="file" id="newTicketFileInput" hidden />
+                        </label>
+                      </div>
+                    </div>
+                    <input type="text" id="ticketFirstMessage" class="composer-text-input" placeholder="Write your message here..." autocomplete="off" />
+                    <div class="composer-right-actions">
+                      <button type="button" class="composer-voice-btn" id="newVoiceBtn" title="Record voice"><i class="fa-solid fa-microphone"></i></button>
+                      <button type="button" class="composer-send-btn" id="createTicketSubmitBtn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
+                    </div>
+                  </div>
+                  <div class="voice-rec-bar" id="newVoiceRecBar" hidden>
+                    <span class="vrb-dot"></span>
+                    <span id="newVoiceTimer">0:00</span>
+                    <button type="button" class="vrb-stop" id="newVoiceStopBtn" data-i18n="voiceStop">Done</button>
+                    <button type="button" class="vrb-cancel" id="newVoiceCancelBtn">&times;</button>
+                  </div>
+                  <div class="composer-pending-row" id="newPendingRow" hidden>
+                    <div class="support-img-preview" id="newTicketImgPreview" hidden>
+                      <img id="newTicketPreviewThumb" alt="" />
+                      <button type="button" id="clearNewTicketImgBtn">&times;</button>
+                    </div>
+                    <div class="pending-chip" id="newTicketFileChip" hidden>
+                      <i class="fa-solid fa-file"></i>
+                      <span id="newTicketFileName"></span>
+                      <button type="button" id="clearNewTicketFileBtn">&times;</button>
+                    </div>
+                    <div class="pending-chip voice" id="newTicketVoiceChip" hidden>
+                      <i class="fa-solid fa-waveform-lines"></i>
+                      <span data-i18n="voiceReady">Voice message ready</span>
+                      <button type="button" id="clearNewTicketVoiceBtn">&times;</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FAQ Accordion at Bottom of Card -->
+            <div class="faq-bottom-wrap" id="supportFaqSection">
+              <div class="snp-section-head faq-head">
+                <i class="fa-regular fa-circle-question"></i>
+                <span data-i18n="faqTitle">Frequently Asked Questions</span>
+              </div>
+              <div class="hg-faq-list" id="supportFaqList"></div>
+            </div>
+          </div>
+
+          <!-- Live Messages Stream (active ticket ONLY) -->
+          <div class="support-messages-wrap" id="supportMessagesWrap" hidden>
+            <div class="support-messages-list" id="supportMessagesList"></div>
+
+            <div class="support-closed-banner" id="supportClosedBanner" hidden>
+              <span><i class="fa-solid fa-lock"></i> <span data-i18n="ticketClosedMsg">Ticket closed — conversation resolved</span></span>
+              <button type="button" class="support-primary-btn small" id="reopenOrNewBtn" data-i18n="openNewBtn">+ Open New Ticket</button>
+            </div>
+
+            <form class="support-reply-bar" id="supportReplyForm">
+              <div class="chat-composer-wrap" style="width:100%;">
+                <div class="chat-composer-pill" id="replyComposerPill">
+                  <div class="composer-plus-wrap">
+                    <button type="button" class="composer-plus-btn" id="replyPlusBtn" aria-label="Attach"><i class="fa-solid fa-plus"></i></button>
+                    <div class="composer-attach-menu" id="replyAttachMenu" hidden>
+                      <label class="cam-item">
+                        <i class="fa-regular fa-image"></i>
+                        <span data-i18n="attachPhoto">Add photo / screenshot</span>
+                        <input type="file" id="replyImageInput" accept="image/*" hidden />
+                      </label>
+                      <label class="cam-item">
+                        <i class="fa-solid fa-paperclip"></i>
+                        <span data-i18n="attachFile">Attach file</span>
+                        <input type="file" id="replyFileInput" hidden />
+                      </label>
+                    </div>
+                  </div>
+                  <input type="text" id="replyMessageInput" class="composer-text-input" placeholder="Write a reply..." autocomplete="off" />
+                  <div class="composer-right-actions">
+                    <button type="button" class="composer-voice-btn" id="replyVoiceBtn" title="Record voice"><i class="fa-solid fa-microphone"></i></button>
+                    <button type="submit" class="composer-send-btn" id="replySendBtn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
+                  </div>
+                </div>
+                <div class="voice-rec-bar" id="replyVoiceRecBar" hidden>
+                  <span class="vrb-dot"></span>
+                  <span id="replyVoiceTimer">0:00</span>
+                  <button type="button" class="vrb-stop" id="replyVoiceStopBtn" data-i18n="voiceStop">Done</button>
+                  <button type="button" class="vrb-cancel" id="replyVoiceCancelBtn">&times;</button>
+                </div>
+                <div class="composer-pending-row" id="replyPendingRow" hidden>
+                  <div class="support-img-preview" id="replyImgPreview" hidden>
+                    <img id="replyPreviewThumb" alt="" />
+                    <button type="button" id="clearReplyImgBtn">&times;</button>
+                  </div>
+                  <div class="pending-chip" id="replyFileChip" hidden>
+                    <i class="fa-solid fa-file"></i>
+                    <span id="replyFileName"></span>
+                    <button type="button" id="clearReplyFileBtn">&times;</button>
+                  </div>
+                  <div class="pending-chip voice" id="replyVoiceChip" hidden>
+                    <i class="fa-solid fa-waveform-lines"></i>
+                    <span data-i18n="voiceReady">Voice message ready</span>
+                    <button type="button" id="clearReplyVoiceBtn">&times;</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
         </div>
-        <span class="inputs-group">
-          <input
-            class="al-input"
-            required
-            type="text"
-            name="username"
-            minlength="2"
-            placeholder="Name"
-          />
-          <input
-            name="email"
-            minlength="3"
-            type="email"
-            required
-            placeholder="Email"
-          />
-        </span>
 
-        <textarea
-          required
-          minlength="5"
-          placeholder="Your Message"
-          name="Message"
-        ></textarea>
-        <br />
-
-        <div class="btn-form">
-          <button type="submit">
-            <span class="IconBtnForm">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="lucide lucide-send mr-2 h-4 w-4"
-              >
-                <path
-                  d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
-                ></path>
-                <path d="m21.854 2.147-10.94 10.939"></path>
-              </svg>
-            </span>
-            Send Message
+        <!-- Right Tickets Sidebar -->
+        <aside class="support-tickets-pane">
+          <button type="button" class="support-primary-btn full" id="openNewTicketBtn">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="newTicketBtn">New Ticket</span>
           </button>
+          <div class="support-search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="supportSearchInput" placeholder="Search conversations..." />
+          </div>
+          <div class="support-filter-tabs" id="supportFilterTabs">
+            <button type="button" class="sft-btn active" data-filter="all" data-i18n="allFilter">All</button>
+            <button type="button" class="sft-btn" data-filter="open" data-i18n="openFilter">Open</button>
+            <button type="button" class="sft-btn" data-filter="closed" data-i18n="closedFilter">Closed</button>
+          </div>
+          <div class="support-tickets-list" id="supportTicketsList">
+            <div class="support-empty-list" data-i18n="signinToViewTickets">Sign in to view your tickets and chat live.</div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Account / Profile Modal (Exact Note Profile replica) -->
+      <div class="hg-auth-backdrop" id="hgAccountModal" hidden>
+        <div class="hg-note-modal" role="dialog" aria-modal="true">
+          <button type="button" class="hg-note-close" id="closeAccountModalBtn">&times;</button>
+          <div class="hg-profile-top-head">
+            <h3 data-i18n="profileTitle">Profile</h3>
+            <p data-i18n="profileSub">Manage your account details.</p>
+          </div>
+          <div class="hg-profile-user-row">
+            <div class="hg-acc-avatar purple" id="hgAccountAvatar">H</div>
+            <div class="hg-acc-meta">
+              <strong id="hgAccountDisplayHeader">Hamza Gamal</strong>
+              <span class="hg-acc-provider-pill" id="hgAccountProviderBadge">Google</span>
+            </div>
+          </div>
+          <div class="hg-note-divider"></div>
+          <form id="hgAccountForm" class="hg-note-form">
+            <label class="hg-note-label" data-i18n="emailLabel">Email</label>
+            <input type="text" id="hgAccountEmailInput" class="hg-note-input" readonly />
+            <label class="hg-note-label" data-i18n="nameInAppLabel">Name in the site</label>
+            <input type="text" id="hgAccountNameInput" class="hg-note-input" required minlength="2" maxlength="60" />
+            <div class="hg-profile-footer-btns">
+              <button type="button" class="hg-btn-cancel" id="cancelAccountModalBtn" data-i18n="cancelBtn">Cancel</button>
+              <button type="submit" class="hg-btn-save" data-i18n="saveNameBtn">Save name</button>
+            </div>
+          </form>
         </div>
-      </form>
+      </div>
+
+      <!-- Settings Modal (Language pill EN/AR + Sign Out — Dark mode only) -->
+      <div class="hg-auth-backdrop" id="hgSettingsModal" hidden>
+        <div class="hg-note-modal" role="dialog" aria-modal="true">
+          <button type="button" class="hg-note-close" id="closeSettingsModalBtn">&times;</button>
+          <div class="hg-profile-top-head">
+            <h3 data-i18n="settingsTitle">Settings</h3>
+            <p data-i18n="settingsDesc">Language and account preferences synced across devices.</p>
+          </div>
+          <div class="hg-setting-row">
+            <div>
+              <strong data-i18n="langLabel">Language</strong>
+              <small data-i18n="langSub">English or Arabic interface</small>
+            </div>
+            <button type="button" class="hg-lang-pill-btn" id="settingsLangToggleBtn">
+              <i class="fa-solid fa-globe"></i>
+              <span id="settingsLangText">English</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+          </div>
+          <div class="hg-settings-footer" id="settingsSignOutWrap" hidden>
+            <button type="button" class="support-danger-btn full" id="settingsSignOutBtn">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span data-i18n="menuSignOut">Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Note-style Centered Sign-In Modal (+ Meta SSO Panel) -->
+      <div class="hg-auth-backdrop" id="supportAuthModal" hidden>
+        <div class="hg-note-modal hg-auth-center" role="dialog" aria-modal="true">
+          <button type="button" class="hg-note-close" id="closeSupportAuthBtn">&times;</button>
+
+          <div id="hgSsoPanel" hidden>
+            <div class="hg-auth-logo-squircle"><img src="images/HG.png" alt="HG" /></div>
+            <h3 id="hgSsoNameTitle" data-i18n="ssoDetectedPill">Continue with Codev Account</h3>
+            <div class="hg-sso-userbox">
+              <div class="hg-acc-avatar" id="hgSsoAvatar">H</div>
+              <div class="hg-sso-meta">
+                <strong id="hgSsoName">Hamza Gamal</strong>
+                <small id="hgSsoEmail">hamzagamaldev@gmail.com</small>
+              </div>
+            </div>
+            <p class="hg-auth-desc" data-i18n="ssoPromptDesc">You're signed in on Codev Note / Codev. Continue with the same email here to message or view your tickets.</p>
+            <button type="button" class="support-primary-btn full" id="hgSsoContinueBtn">Continue as Hamza</button>
+            <button type="button" class="hg-note-pill-btn" style="margin-top:8px;" id="hgSsoUseOtherBtn" data-i18n="ssoUseAnother">Use another account</button>
+            <button type="button" class="hg-skip-btn" id="hgSsoSkipBtn" data-i18n="ssoSkip">Browse without signing in</button>
+          </div>
+
+          <div id="supportSignedOutBox">
+            <div class="hg-auth-logo-squircle"><img src="images/HG.png" alt="HG" /></div>
+            <h3 data-i18n="authModalTitle">Sign in to Hamza Gamal</h3>
+            <p class="hg-auth-desc" data-i18n="authModalSub">Choose how you'd like to sign in or create an account.</p>
+
+            <div id="hgAuthChoiceStep">
+              <button type="button" class="hg-note-pill-btn" id="supportGoogleSignInBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+                <span data-i18n="continueGoogle">Continue with Google</span>
+              </button>
+              <div class="hg-auth-or"><span>OR</span></div>
+              <button type="button" class="hg-note-pill-btn" id="hgShowMethodsBtn">
+                <i class="fa-solid fa-user"></i>
+                <span data-i18n="usePhoneOrEmail">Use phone or email</span>
+              </button>
+            </div>
+
+            <div id="hgAuthMethodsStep" hidden>
+              <button type="button" class="hg-back-link" id="hgAuthBackBtn">
+                <i class="fa-solid fa-arrow-left"></i> <span data-i18n="backBtn">Back</span>
+              </button>
+              <div class="support-filter-tabs" style="margin-bottom:10px;">
+                <button type="button" class="sft-btn active" id="hgEmailTabBtn" data-i18n="emailTab">Email</button>
+                <button type="button" class="sft-btn" id="hgPhoneTabBtn" data-i18n="phoneTab">Phone</button>
+              </div>
+              <form id="supportEmailLoginForm" class="hg-note-form">
+                <input type="text" id="supportLoginName" class="hg-note-input" placeholder="Full Name" hidden />
+                <input type="email" id="supportLoginEmail" class="hg-note-input" placeholder="Email" required />
+                <input type="password" id="supportLoginPwd" class="hg-note-input" placeholder="Password" minlength="6" required />
+                <button type="submit" class="support-primary-btn full" id="supportEmailSubmitBtn">Sign In</button>
+                <button type="button" class="hg-skip-btn" id="hgToggleSignupBtn" data-i18n="createAccountLink">Need an account? Create one</button>
+              </form>
+              <div id="hgPhoneFormPane" class="hg-note-form" hidden>
+                <input type="tel" id="hgPhoneInput" class="hg-note-input" placeholder="+20 10 1234 5678" />
+                <div id="hgPhoneRecaptcha"></div>
+                <button type="button" class="support-primary-btn full" id="hgSendPhoneCodeBtn" data-i18n="sendCodeBtn">Send verification code</button>
+                <div id="hgPhoneCodeBox" class="hg-note-form" hidden>
+                  <input type="text" id="hgPhoneCodeInput" class="hg-note-input" inputmode="numeric" maxlength="6" placeholder="6-digit code" />
+                  <button type="button" class="support-primary-btn full" id="hgVerifyPhoneBtn" data-i18n="verifyCodeBtn">Verify &amp; Continue</button>
+                </div>
+              </div>
+            </div>
+
+            <p class="hg-auth-err" id="supportAuthErr" hidden></p>
+          </div>
+        </div>
+      </div>
 
       <!-- Contactme -->
 
@@ -741,6 +1064,10 @@
       <!-- <i class="fa-notdog-duo fa-solid fa-arrow-up"></i> -->
     </a>
     <div id="toast"></div>
-    <script src="script.js?v=35"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-chat.js?v=39"></script>
+    <script src="script.js?v=39"></script>
   </body>
 </html>
