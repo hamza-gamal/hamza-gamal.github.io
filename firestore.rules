@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isPortfolioAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'thehamzagamal@gmail.com';
+    }
+
+    // Preserve Codev Note, Codev Grid, Quran, and Portfolio user preferences
+    match /users/{userId}/{document=**} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Portfolio Live Support Tickets
+    match /portfolio_tickets/{ticketId} {
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isPortfolioAdmin());
+      allow update: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isPortfolioAdmin());
+      allow delete: if isPortfolioAdmin();
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn()
+          && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
+        allow create: if isSignedIn()
+          && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
+        allow delete: if isPortfolioAdmin();
+      }
+    }
+  }
+}

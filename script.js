@@ -40,16 +40,84 @@ skillExampleToggle?.addEventListener("click", () => {
   skillExampleToggle.textContent = isVisible ? "Hide Example" : "Example";
 });
 
-function showToast(message, type = "success") {
+function dismissToast(swipeDirX = 0, swipeDirY = -1) {
+  if (!toast) return;
   clearTimeout(toastTimeout);
+  toast.classList.remove("is-dragging");
+  const tx = swipeDirX ? `calc(-50% + ${swipeDirX * 140}px)` : "-50%";
+  const ty = swipeDirY < 0 && !swipeDirX ? "-36px" : "0px";
+  toast.style.transform = `translate(${tx}, ${ty}) scale(0.95)`;
+  toast.classList.remove("show");
+  setTimeout(() => {
+    toast.style.transform = "";
+    toast.style.opacity = "";
+  }, 260);
+}
 
+function showToast(message, type = "success") {
+  if (!toast) return;
+  clearTimeout(toastTimeout);
+  toast.style.transform = "";
+  toast.style.opacity = "";
   toast.textContent = message;
   toast.className = "";
   toast.classList.add(type, "show");
 
   toastTimeout = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3000);
+    dismissToast(0, -1);
+  }, 4200);
+}
+
+if (toast) {
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let curX = 0;
+  let curY = 0;
+  let isDraggingToast = false;
+
+  toast.addEventListener("pointerenter", () => clearTimeout(toastTimeout));
+  toast.addEventListener("pointerleave", () => {
+    if (toast.classList.contains("show") && !isDraggingToast) {
+      toastTimeout = setTimeout(() => dismissToast(0, -1), 2400);
+    }
+  });
+
+  toast.addEventListener("pointerdown", (e) => {
+    if (!toast.classList.contains("show")) return;
+    isDraggingToast = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    curX = 0;
+    curY = 0;
+    clearTimeout(toastTimeout);
+    toast.classList.add("is-dragging");
+    try { toast.setPointerCapture(e.pointerId); } catch {}
+  });
+
+  toast.addEventListener("pointermove", (e) => {
+    if (!isDraggingToast) return;
+    curX = e.clientX - dragStartX;
+    curY = Math.min(18, e.clientY - dragStartY);
+    toast.style.transform = `translate(calc(-50% + ${curX}px), ${curY}px)`;
+    const fade = Math.max(0.25, 1 - (Math.abs(curX) + Math.max(0, -curY)) / 140);
+    toast.style.opacity = String(fade);
+  });
+
+  const endToastDrag = (e) => {
+    if (!isDraggingToast) return;
+    isDraggingToast = false;
+    toast.classList.remove("is-dragging");
+    try { toast.releasePointerCapture(e.pointerId); } catch {}
+    if (Math.abs(curX) > 48 || curY < -22) {
+      dismissToast(curX > 20 ? 1 : curX < -20 ? -1 : 0, curY < -15 ? -1 : 0);
+    } else {
+      toast.style.transform = "";
+      toast.style.opacity = "";
+      toastTimeout = setTimeout(() => dismissToast(0, -1), 2800);
+    }
+  };
+  toast.addEventListener("pointerup", endToastDrag);
+  toast.addEventListener("pointercancel", endToastDrag);
 }
 
 function isValidEmail(email) {
@@ -256,6 +324,42 @@ function isValidEmail(email) {
   let currentLang = localStorage.getItem("portfolio-lang") === "ar" ? "ar" : "en";
   const t = (k) => I18N[currentLang]?.[k] || I18N.en[k] || k;
   const chatApi = window.PortfolioSupportChat;
+
+  function localizeError(err, fallbackEn, fallbackAr) {
+    const code = String(err?.code || "").toLowerCase();
+    const raw = String(err?.message || "").toLowerCase();
+    const isAr = currentLang === "ar";
+    if (code.includes("permission-denied") || raw.includes("insufficient permissions") || raw.includes("permission")) {
+      return isAr
+        ? "صلاحيات قاعدة البيانات (Firestore Rules) لا تسمح بالإرسال حاليًا — حدّث قواعد Firebase لمجموعة portfolio_tickets."
+        : "Firestore Rules are blocking access to portfolio_tickets. Update rules in Firebase Console.";
+    }
+    if (code.includes("network-request-failed") || raw.includes("network") || raw.includes("offline")) {
+      return isAr ? "تعذر الاتصال بالإنترنت. حاول مرة أخرى." : "Network error. Please check your connection.";
+    }
+    if (code.includes("wrong-password") || code.includes("invalid-credential") || code.includes("invalid-login-credentials")) {
+      return isAr ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : "Incorrect email or password.";
+    }
+    if (code.includes("user-not-found")) {
+      return isAr ? "لا يوجد حساب مسجل بهذا البريد." : "No account found with this email.";
+    }
+    if (code.includes("email-already-in-use")) {
+      return isAr ? "هذا البريد الإلكتروني مستخدم بالفعل." : "This email is already registered.";
+    }
+    if (code.includes("weak-password")) {
+      return isAr ? "كلمة المرور ضعيفة (يجب أن تكون 6 أحرف على الأقل)." : "Password must be at least 6 characters.";
+    }
+    if (code.includes("popup-closed-by-user")) {
+      return isAr ? "تم إغلاق نافذة تسجيل الدخول قبل إتمامها." : "Sign-in window was closed.";
+    }
+    if (code.includes("too-many-requests")) {
+      return isAr ? "محاولات كثيرة متتالية، انتظر لحظات وحاول مجددًا." : "Too many attempts. Please wait a moment.";
+    }
+    if (raw === "auth-required") {
+      return t("loginGateNote");
+    }
+    return isAr ? fallbackAr : fallbackEn;
+  }
 
   function renderFaqLists() {
     const html = (I18N[currentLang]?.faqs || I18N.en.faqs)
@@ -1173,7 +1277,7 @@ function isValidEmail(email) {
       showToast(currentLang === "ar" ? "تم إرسال رسالتك بنجاح!" : "Conversation started!");
       openTicket(created.id);
     } catch (err) {
-      showToast(err?.message || "Could not send message. Check Firestore rules.", "error");
+      showToast(localizeError(err, "Could not send message.", "تعذر إرسال الرسالة."), "error");
     } finally {
       createTicketBtn.disabled = false;
     }
@@ -1203,8 +1307,8 @@ function isValidEmail(email) {
           message: pingSummary,
         });
       }
-    } catch {
-      showToast(currentLang === "ar" ? "تعذر إرسال الرد." : "Could not send reply.", "error");
+    } catch (err) {
+      showToast(localizeError(err, "Could not send reply.", "تعذر إرسال الرد."), "error");
     }
   });
 
@@ -1213,8 +1317,8 @@ function isValidEmail(email) {
     if (btn && activeTicketId) {
       try {
         await chatApi?.updateTicketStatus(activeTicketId, btn.dataset.setStatus);
-      } catch {
-        showToast("Could not update status.", "error");
+      } catch (err) {
+        showToast(localizeError(err, "Could not update status.", "تعذر تحديث الحالة."), "error");
       }
       return;
     }
@@ -1228,8 +1332,8 @@ function isValidEmail(email) {
         await chatApi?.deleteTicket?.(deletedId);
         showNewTicketForm();
         showToast(currentLang === "ar" ? "تم حذف الطلب" : "Ticket deleted.");
-      } catch {
-        showToast("Could not delete ticket.", "error");
+      } catch (err) {
+        showToast(localizeError(err, "Could not delete ticket.", "تعذر حذف الطلب."), "error");
       }
     }
   });
@@ -1343,7 +1447,7 @@ function isValidEmail(email) {
       await chatApi?.signInWithGoogle();
       authModal.hidden = true;
     } catch (err) {
-      if (authErrEl) { authErrEl.textContent = err?.message || "Google sign-in failed."; authErrEl.hidden = false; }
+      if (authErrEl) { authErrEl.textContent = localizeError(err, "Google sign-in failed.", "فشل تسجيل الدخول بجوجل."); authErrEl.hidden = false; }
     }
   });
 
@@ -1358,7 +1462,7 @@ function isValidEmail(email) {
       else await chatApi?.signInWithEmail(email, pwd);
       authModal.hidden = true;
     } catch (err) {
-      if (authErrEl) { authErrEl.textContent = err?.message || "Authentication failed."; authErrEl.hidden = false; }
+      if (authErrEl) { authErrEl.textContent = localizeError(err, "Authentication failed.", "فشل تسجيل الدخول. تأكد من البيانات."); authErrEl.hidden = false; }
     }
   });
 
@@ -1366,7 +1470,10 @@ function isValidEmail(email) {
     if (authErrEl) authErrEl.hidden = true;
     const phone = (document.getElementById("hgPhoneInput")?.value || "").replace(/[^\d+]/g, "");
     if (!/^\+\d{8,15}$/.test(phone)) {
-      if (authErrEl) { authErrEl.textContent = "Enter phone with +country code (e.g. +201012345678)"; authErrEl.hidden = false; }
+      if (authErrEl) {
+        authErrEl.textContent = currentLang === "ar" ? "أدخل رقم الهاتف بكود الدولة مثل (+201012345678)" : "Enter phone with +country code (e.g. +201012345678)";
+        authErrEl.hidden = false;
+      }
       return;
     }
     try {
@@ -1374,7 +1481,7 @@ function isValidEmail(email) {
       document.getElementById("hgPhoneCodeBox").hidden = false;
       showToast(currentLang === "ar" ? "تم إرسال الكود لهاتفك" : "Verification code sent!");
     } catch (err) {
-      if (authErrEl) { authErrEl.textContent = err?.message || "Could not send SMS."; authErrEl.hidden = false; }
+      if (authErrEl) { authErrEl.textContent = localizeError(err, "Could not send SMS.", "تعذر إرسال رسالة التحقق."); authErrEl.hidden = false; }
     }
   });
 
@@ -1385,7 +1492,7 @@ function isValidEmail(email) {
       await chatApi?.verifyPhoneCode(code);
       authModal.hidden = true;
     } catch (err) {
-      if (authErrEl) { authErrEl.textContent = err?.message || "Invalid verification code."; authErrEl.hidden = false; }
+      if (authErrEl) { authErrEl.textContent = localizeError(err, "Invalid verification code.", "رمز التحقق غير صحيح."); authErrEl.hidden = false; }
     }
   });
 
