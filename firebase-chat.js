@@ -320,6 +320,12 @@
       emitAuthEvent();
       return user;
     },
+    async updateProfilePhoto(photoData) {
+      const user = getActivePortfolioUser();
+      if (!user) throw new Error("auth-required");
+      await savePrefs({ photoData: String(photoData || "") });
+      return user;
+    },
     async signInWithGoogle() {
       if (!auth) throw new Error("Firebase not loaded");
       const provider = new firebase.auth.GoogleAuthProvider();

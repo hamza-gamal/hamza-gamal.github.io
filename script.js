@@ -110,7 +110,7 @@ function isValidEmail(email) {
       sqAppsDesc: "Note, Grid, or Quran help",
       sqCollabTitle: "Collaborate",
       sqCollabDesc: "Work or team project",
-      sqIdeaTitle: "Suggestion",
+      sqIdeaTitle: "Question",
       sqIdeaDesc: "Idea to improve a project",
       attachPhoto: "Add photo / screenshot",
       attachFile: "Attach file",
@@ -204,7 +204,7 @@ function isValidEmail(email) {
       sqAppsDesc: "دعم Note أو Grid أو Quran",
       sqCollabTitle: "تعاون",
       sqCollabDesc: "عمل مشترك أو مشروع فريق",
-      sqIdeaTitle: "اقتراح",
+      sqIdeaTitle: "استفسار",
       sqIdeaDesc: "فكرة تخلي الموقع أحسن",
       attachPhoto: "إرفاق صورة / لقطة شاشة",
       attachFile: "إرفاق ملف",
@@ -338,13 +338,17 @@ function isValidEmail(email) {
   const settingsModal = document.getElementById("hgSettingsModal");
   const authModal = document.getElementById("supportAuthModal");
 
+  let customAvatarData = "";
+
   function setAvatarContent(el, user) {
     if (!el) return;
     if (!user) {
       el.innerHTML = '<i class="fa-solid fa-user"></i>';
       return;
     }
-    if (user.photoURL) el.innerHTML = `<img src="${user.photoURL}" alt="" />`;
+    const active = chatApi?.getUser?.();
+    const photo = (active && user.uid === active.uid && customAvatarData) || user.photoURL || "";
+    if (photo) el.innerHTML = `<img src="${photo}" alt="" />`;
     else el.textContent = (user.displayName || user.email || user.phoneNumber || "U").trim()[0].toUpperCase();
   }
 
@@ -405,6 +409,45 @@ function isValidEmail(email) {
   document.getElementById("closeAccountModalBtn")?.addEventListener("click", () => { accountModal.hidden = true; });
   document.getElementById("cancelAccountModalBtn")?.addEventListener("click", () => { accountModal.hidden = true; });
   accountModal?.addEventListener("click", (e) => { if (e.target === accountModal) accountModal.hidden = true; });
+
+  document.getElementById("hgAvatarUploadInput")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const squareData = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 220;
+            const minSide = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - minSide) / 2);
+            const sy = Math.floor((img.height - minSide) / 2);
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            canvas.getContext("2d").drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", 0.8));
+          };
+          img.onerror = () => resolve("");
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+      if (!squareData) return;
+      customAvatarData = squareData;
+      const user = chatApi?.getUser?.();
+      setAvatarContent(document.getElementById("hgAccountAvatar"), user);
+      setAvatarContent(navAvatarCircle, user);
+      await chatApi?.updateProfilePhoto?.(squareData);
+      showToast(currentLang === "ar" ? "تم تحديث الصورة الشخصية!" : "Profile photo updated!");
+    } catch {
+      showToast(currentLang === "ar" ? "تعذر حفظ الصورة." : "Could not save photo.", "error");
+    } finally {
+      e.target.value = "";
+    }
+  });
 
   document.getElementById("hgAccountForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1071,20 +1114,21 @@ function isValidEmail(email) {
     chatApi?.watchMessages?.(ticketId, renderMessages, () => {});
   }
 
-  // Quick-Start Cards
+  // Quick-Start Cards (fill topic & focus composer — never force Sign-in until sending!)
   document.getElementById("supportQuickCards")?.addEventListener("click", (e) => {
     const card = e.target.closest(".sq-card");
     if (!card) return;
+    const wasSelected = card.classList.contains("selected");
     document.querySelectorAll(".sq-card").forEach((c) => c.classList.remove("selected"));
-    card.classList.add("selected");
-    if (subjectInput) {
-      subjectInput.value = (currentLang === "ar" ? card.dataset.topicAr : card.dataset.topic) || card.dataset.topic || "";
+    if (!wasSelected) {
+      card.classList.add("selected");
+      if (subjectInput) {
+        subjectInput.value = (currentLang === "ar" ? card.dataset.topicAr : card.dataset.topic) || card.dataset.topic || "";
+      }
+    } else if (subjectInput) {
+      subjectInput.value = "";
     }
-    if (!chatApi?.getUser?.()) {
-      openAuthModal();
-    } else {
-      newComposer.textInput?.focus();
-    }
+    newComposer.textInput?.focus();
   });
 
   // Strict Login Gate to create ticket
@@ -1346,6 +1390,7 @@ function isValidEmail(email) {
   });
 
   function updateAuthUIState(user, ssoUser, isAdmin) {
+    if (!user) customAvatarData = "";
     setAvatarContent(navAvatarCircle, user);
     if (user) {
       if (npdSignedOutGroup) npdSignedOutGroup.hidden = true;
@@ -1389,6 +1434,11 @@ function isValidEmail(email) {
     if (user) {
       chatApi?.watchPrefs?.((prefs) => {
         if (prefs.lang && prefs.lang !== currentLang) applyLanguage(prefs.lang, false);
+        if (typeof prefs.photoData === "string" && prefs.photoData !== customAvatarData) {
+          customAvatarData = prefs.photoData;
+          setAvatarContent(navAvatarCircle, user);
+          setAvatarContent(document.getElementById("hgAccountAvatar"), user);
+        }
       });
       chatApi?.watchTickets?.(
         (list) => {
