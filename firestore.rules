@@ -12,14 +12,29 @@ service cloud.firestore {
         && request.auth.token.email == 'thehamzagamal@gmail.com';
     }
 
+    function isNotBanned() {
+      return !exists(/databases/$(database)/documents/banned_users/$(request.auth.uid));
+    }
+
     // Preserve Codev Note, Codev Grid, Quran, and Portfolio user preferences
     match /users/{userId}/{document=**} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
 
+    // Portfolio Ban List & Admin Settings
+    match /banned_users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isPortfolioAdmin());
+      allow write: if isPortfolioAdmin();
+    }
+
+    match /portfolio_admin_config/{docId} {
+      allow read, write: if isPortfolioAdmin();
+    }
+
     // Portfolio Live Support Tickets
     match /portfolio_tickets/{ticketId} {
       allow create: if isSignedIn()
+        && isNotBanned()
         && request.resource.data.ownerUid == request.auth.uid;
       allow read: if isSignedIn()
         && (resource.data.ownerUid == request.auth.uid || isPortfolioAdmin());
@@ -31,7 +46,7 @@ service cloud.firestore {
         allow read: if isSignedIn()
           && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
         allow create: if isSignedIn()
-          && (getAfter(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
+          && (isPortfolioAdmin() || (isNotBanned() && getAfter(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid));
         allow delete: if isPortfolioAdmin();
       }
 
@@ -39,7 +54,7 @@ service cloud.firestore {
         allow read: if isSignedIn()
           && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
         allow create: if isSignedIn()
-          && (getAfter(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
+          && (isPortfolioAdmin() || (isNotBanned() && getAfter(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid));
         allow delete: if isPortfolioAdmin();
       }
     }

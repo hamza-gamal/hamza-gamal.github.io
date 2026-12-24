@@ -155,6 +155,17 @@ function isValidEmail(email) {
       stopTicketBtn: "Close / Stop",
       reopenBtn: "Reopen",
       cancelDeleteTicketBtn: "Delete",
+      pinBtn: "Pin",
+      unpinBtn: "Unpin",
+      quickReplyBtn: "Quick Reply",
+      banUserBtn: "Ban User",
+      unbanUserBtn: "Unban User",
+      pinnedCountLabel: "Pinned",
+      visitorBannedMsg: "Your account has been restricted from sending new messages to Hamza.",
+      undoBtn: "Undo",
+      saveBtn: "Save",
+      adminEmailRelaySection: "VISITOR AUTO-EMAIL NOTIFICATION (ADMIN)",
+      adminEmailRelayDesc: "Optional Google Apps Script Web App URL to automatically email visitors from your Gmail whenever you reply.",
       signInBtn: "Sign in",
       menuAccount: "Profile",
       menuSettings: "Settings",
@@ -312,6 +323,17 @@ function isValidEmail(email) {
       reviewing: "قيد المراجعة",
       replied: "اترد عليك",
       closed: "مقفولة",
+      pinBtn: "تثبيت",
+      unpinBtn: "إلغاء التثبيت",
+      quickReplyBtn: "رد سريع",
+      banUserBtn: "حظر المستخدم",
+      unbanUserBtn: "فك الحظر",
+      pinnedCountLabel: "مثبتة",
+      visitorBannedMsg: "تم إيقاف إمكانية إرسال الرسائل لهذا الحساب.",
+      undoBtn: "تراجع",
+      saveBtn: "حفظ",
+      adminEmailRelaySection: "إشعارات الإيميل التلقائية للزوار (للمدير)",
+      adminEmailRelayDesc: "رابط Google Apps Script الاختياري لإرسال إيميل تلقائي للزائر من جيميلك عند ردك عليه حتى لو مش فاتح الموقع.",
       faqs: [
         { q: "ليه لازم أسجل دخول عشان أبعت رسالة؟", a: "تسجيل الدخول بيحفظ محادثاتك ويربطها بحسابك فتقدر تشوف ردود حمزة في أي وقت ومن أي جهاز." },
         { q: "هل أقدر أستخدم نفس حسابي في Codev Note أو Codev Grid؟", a: "أيوه! لو مسجل دخول هناك هيظهرلك اقتراح تلقائي تكمل بنفس الإيميل بضغطة واحدة زي نظام ميتا." },
@@ -358,6 +380,9 @@ function isValidEmail(email) {
     }
     if (raw === "auth-required") {
       return t("loginGateNote");
+    }
+    if (raw === "visitor-banned") {
+      return t("visitorBannedMsg");
     }
     return isAr ? fallbackAr : fallbackEn;
   }
@@ -715,27 +740,32 @@ function isValidEmail(email) {
     return `${m}:${rem}`;
   }
 
-  function getVideoDurationSec(file) {
+  function getMediaDurationSec(file, isAudio) {
     return new Promise((resolve) => {
       if (!file) { resolve(null); return; }
       const url = URL.createObjectURL(file);
-      const vid = document.createElement("video");
-      vid.preload = "metadata";
+      const el = document.createElement(isAudio ? "audio" : "video");
+      el.preload = "metadata";
       const cleanup = () => { try { URL.revokeObjectURL(url); } catch {} };
-      vid.onloadedmetadata = () => {
-        const dur = Number(vid.duration);
+      el.onloadedmetadata = () => {
+        const dur = Number(el.duration);
         cleanup();
         resolve(Number.isFinite(dur) ? dur : null);
       };
-      vid.onerror = () => {
+      el.onerror = () => {
         cleanup();
         resolve(null);
       };
-      vid.src = url;
+      el.src = url;
     });
   }
 
-  // Shared ChatGPT/Note Composer Controller (inline attach icons, photos, videos < 3m, full-width waveform voice recorder)
+  function isAudioFile(file) {
+    if (!file) return false;
+    return String(file.type || "").startsWith("audio/") || /\.(mp3|wav|m4a|ogg|aac|flac|opus|wma)$/i.test(file.name || "");
+  }
+
+  // Shared ChatGPT/Note Composer Controller (photos <=10, videos+audioFiles <=3 under 5m, live waveform voice <=3)
   function createComposerController(cfg) {
     const pill = document.getElementById(cfg.pillId);
     const textInput = document.getElementById(cfg.textInputId);
@@ -757,17 +787,17 @@ function isValidEmail(email) {
       waveBarsEl.querySelectorAll(".vwf-bar").forEach((s) => waveSpans.push(s));
     }
 
-    const MAX_IMAGES = 9; // Less than 10
-    const MAX_VIDEOS = 3;
-    const MAX_VOICES = 3;
+    const MAX_IMAGES = 10;
+    const MAX_AV_MEDIA = 3; // Shared pool for videos + attached audio files
+    const MAX_VOICES = 3;   // In-site microphone voice recordings
     const MAX_FILES = 5;
-    const MAX_VIDEO_DURATION_SEC = 180; // Under 3 minutes
-    const MAX_VIDEO_BYTES = 14 * 1024 * 1024;
-    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const MAX_MEDIA_DURATION_SEC = 300; // Strictly under 5 minutes
+    const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
+    const MAX_FILE_BYTES = 8 * 1024 * 1024;
     const REMOVE_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
     const VOICE_WAVE_SVG = '<svg class="voice-chip-wave" viewBox="0 0 20 16" width="16" height="14" aria-hidden="true"><rect x="1.5" y="5" width="2.2" height="6" rx="1.1" fill="currentColor"></rect><rect x="5.2" y="2" width="2.2" height="12" rx="1.1" fill="currentColor"></rect><rect x="8.9" y="4" width="2.2" height="8" rx="1.1" fill="currentColor"></rect><rect x="12.6" y="1.5" width="2.2" height="13" rx="1.1" fill="currentColor"></rect><rect x="16.3" y="4.5" width="2.2" height="7" rx="1.1" fill="currentColor"></rect></svg>';
 
-    const state = { images: [], videos: [], files: [], audios: [] };
+    const state = { images: [], videos: [], audioFiles: [], files: [], audios: [] };
     let mediaRecorder = null;
     let recStream = null;
     let audioCtx = null;
@@ -780,7 +810,11 @@ function isValidEmail(email) {
     let autoSendAfterStop = false;
 
     function getTotalCount() {
-      return state.images.length + state.videos.length + state.files.length + state.audios.length;
+      return state.images.length + state.videos.length + state.audioFiles.length + state.files.length + state.audios.length;
+    }
+
+    function getAvUsed() {
+      return state.videos.length + state.audioFiles.length;
     }
 
     function renderPendingItems() {
@@ -808,18 +842,29 @@ function isValidEmail(email) {
         lines.push(`<div class="pending-subrow pending-media-line">${mediaCards.join("")}</div>`);
       }
 
-      // 2) General Files row
-      if (state.files.length) {
-        const fileCards = state.files.map((f, i) => `
-          <div class="pending-chip">
-            <i class="fa-solid fa-file"></i>
-            <span>${escapeHtml(f.name || "File")}</span>
-            <button type="button" data-remove-kind="file" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
-          </div>`);
+      // 2) General Files & Attached Audio Files row
+      if (state.files.length || state.audioFiles.length) {
+        const fileCards = [];
+        state.audioFiles.forEach((af, i) => {
+          fileCards.push(`
+            <div class="pending-chip">
+              <i class="fa-solid fa-file-audio"></i>
+              <span>${escapeHtml(af.name || "Audio")} (${escapeHtml(formatDurationShort(af.duration))})</span>
+              <button type="button" data-remove-kind="audioFile" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
+            </div>`);
+        });
+        state.files.forEach((f, i) => {
+          fileCards.push(`
+            <div class="pending-chip">
+              <i class="fa-solid fa-file"></i>
+              <span>${escapeHtml(f.name || "File")}</span>
+              <button type="button" data-remove-kind="file" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
+            </div>`);
+        });
         lines.push(`<div class="pending-subrow pending-files-line">${fileCards.join("")}</div>`);
       }
 
-      // 3) Voice Notes ALWAYS underneath images/videos/files
+      // 3) Recorded Voice Notes ALWAYS underneath images/videos/files
       if (state.audios.length) {
         const voiceCards = state.audios.map((_aud, i) => {
           const label = state.audios.length > 1 ? `${t("voiceReady")} (${i + 1})` : t("voiceReady");
@@ -852,6 +897,7 @@ function isValidEmail(email) {
       state.videos.forEach((v) => { try { if (v.previewUrl) URL.revokeObjectURL(v.previewUrl); } catch {} });
       state.images = [];
       state.videos = [];
+      state.audioFiles = [];
       state.files = [];
       state.audios = [];
       syncUI();
@@ -867,7 +913,8 @@ function isValidEmail(email) {
       else if (kind === "video") {
         const [removed] = state.videos.splice(idx, 1);
         try { if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl); } catch {}
-      } else if (kind === "file") state.files.splice(idx, 1);
+      } else if (kind === "audioFile") state.audioFiles.splice(idx, 1);
+      else if (kind === "file") state.files.splice(idx, 1);
       else if (kind === "audio") state.audios.splice(idx, 1);
       syncUI();
     });
@@ -920,26 +967,26 @@ function isValidEmail(email) {
       for (const file of selected) {
         if (String(file.type || "").startsWith("image/")) {
           if (state.images.length >= MAX_IMAGES) {
-            showToast(currentLang === "ar" ? "الحد الأقصى 9 صور في الرسالة (أقل من 10)" : "Maximum 9 images per message (less than 10).", "error");
+            showToast(currentLang === "ar" ? "الحد الأقصى 10 صور في الرسالة الواحدة" : "Maximum 10 images per message.", "error");
             break;
           }
           const compressed = await compressImage(file);
           if (compressed) state.images.push(compressed);
         } else if (isVideoFile(file)) {
-          if (state.videos.length >= MAX_VIDEOS) {
-            showToast(currentLang === "ar" ? "الحد الأقصى 3 فيديوهات في الرسالة" : "Maximum 3 videos per message.", "error");
+          if (getAvUsed() >= MAX_AV_MEDIA) {
+            showToast(currentLang === "ar" ? "الحد الأقصى للفيديوهات والملفات الصوتية معًا هو 3" : "Videos & audio files combined limit is 3.", "error");
             break;
           }
-          if (file.size > MAX_VIDEO_BYTES) {
-            showToast(currentLang === "ar" ? "حجم الفيديو كبير جدًا للمزامنة (الحد 14 م.ب)" : "Video file too large to sync (max 14 MB).", "error");
+          if (file.size > MAX_MEDIA_BYTES) {
+            showToast(currentLang === "ar" ? "حجم الفيديو كبير جدًا للمزامنة (الحد 25 م.ب)" : "Video file too large to sync (max 25 MB).", "error");
             continue;
           }
-          const dur = await getVideoDurationSec(file);
-          if (dur === null || dur >= MAX_VIDEO_DURATION_SEC) {
-            showToast(currentLang === "ar" ? "يجب أن يكون طول الفيديو أقل من 3 دقائق" : "Video must be under 3 minutes.", "error");
+          const dur = await getMediaDurationSec(file, false);
+          if (dur === null || dur >= MAX_MEDIA_DURATION_SEC) {
+            showToast(currentLang === "ar" ? "يجب أن يكون طول الفيديو أقل من 5 دقائق" : "Video must be under 5 minutes.", "error");
             continue;
           }
-          const dataUrl = await readFileAsDataUrl(file, MAX_VIDEO_BYTES);
+          const dataUrl = await readFileAsDataUrl(file, MAX_MEDIA_BYTES);
           if (!dataUrl) continue;
           state.videos.push({
             data: dataUrl,
@@ -948,13 +995,35 @@ function isValidEmail(email) {
             duration: dur,
             previewUrl: URL.createObjectURL(file)
           });
+        } else if (isAudioFile(file)) {
+          if (getAvUsed() >= MAX_AV_MEDIA) {
+            showToast(currentLang === "ar" ? "الحد الأقصى للفيديوهات والملفات الصوتية معًا هو 3" : "Videos & audio files combined limit is 3.", "error");
+            break;
+          }
+          if (file.size > MAX_MEDIA_BYTES) {
+            showToast(currentLang === "ar" ? "حجم الملف الصوتي كبير جدًا للمزامنة (الحد 25 م.ب)" : "Audio file too large to sync (max 25 MB).", "error");
+            continue;
+          }
+          const dur = await getMediaDurationSec(file, true);
+          if (dur === null || dur >= MAX_MEDIA_DURATION_SEC) {
+            showToast(currentLang === "ar" ? "يجب أن يكون الملف الصوتي أقل من 5 دقائق" : "Audio file must be under 5 minutes.", "error");
+            continue;
+          }
+          const dataUrl = await readFileAsDataUrl(file, MAX_MEDIA_BYTES);
+          if (!dataUrl) continue;
+          state.audioFiles.push({
+            data: dataUrl,
+            name: file.name || "audio.mp3",
+            mime: file.type || "audio/mpeg",
+            duration: dur
+          });
         } else {
           if (state.files.length >= MAX_FILES) {
             showToast(currentLang === "ar" ? "الحد الأقصى 5 ملفات في الرسالة" : "Maximum 5 files per message.", "error");
             break;
           }
           if (file.size > MAX_FILE_BYTES) {
-            showToast(currentLang === "ar" ? "أقصى حجم للملف الواحد 5 ميجابايت" : "Max size per file is 5 MB.", "error");
+            showToast(currentLang === "ar" ? "أقصى حجم للملف الواحد 8 ميجابايت" : "Max size per file is 8 MB.", "error");
             continue;
           }
           const dataUrl = await readFileAsDataUrl(file, MAX_FILE_BYTES);
@@ -1078,6 +1147,7 @@ function isValidEmail(email) {
         text: (textInput?.value || "").trim(),
         images: state.images.slice(),
         videos: state.videos.map((v) => ({ data: v.data, name: v.name, mime: v.mime, duration: v.duration })),
+        audioFiles: state.audioFiles.map((a) => ({ data: a.data, name: a.name, mime: a.mime, duration: a.duration })),
         files: state.files.slice(),
         audios: state.audios.slice(),
         imageData: state.images[0] || "",
@@ -1135,27 +1205,143 @@ function isValidEmail(email) {
     }
   });
 
+  let visitorRelayUrl = "";
+  chatApi?.getAdminEmailRelayUrl?.().then((u) => { if (u) visitorRelayUrl = u; }).catch(() => {});
+
+  const relayInput = document.getElementById("adminEmailRelayInput");
+  document.getElementById("saveEmailRelayBtn")?.addEventListener("click", async () => {
+    const val = (relayInput?.value || "").trim();
+    try {
+      await chatApi?.saveAdminEmailRelayUrl?.(val);
+      visitorRelayUrl = val;
+      showToast(currentLang === "ar" ? "تم حفظ رابط الإشعارات بنجاح!" : "Email relay saved!");
+    } catch {
+      showToast(currentLang === "ar" ? "تعذر حفظ الرابط." : "Could not save relay URL.", "error");
+    }
+  });
+
   function sendWeb3FormsEmailPing(payload) {
+    const extra = payload.visitorPhone ? ` | Phone: ${payload.visitorPhone}` : "";
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         access_key: "3cbe602f-2327-4ea0-8960-9be57369fb09",
-        subject: `[Portfolio Support #${payload.ticketNumber || ""}] ${payload.title}`,
-        username: payload.visitorName || "Visitor",
-        email: payload.visitorEmail || "hamzagamaldev@gmail.com",
-        Message: `${payload.message}\n\nReply at: https://hamza-gamal.github.io/#Contact`,
+        subject: `[Portfolio #${payload.ticketNumber || ""}] ${payload.title}`,
+        username: `${payload.visitorName || "Visitor"}${extra}`,
+        email: payload.visitorEmail || "visitor@hamza-gamal.github.io",
+        Message: `${payload.message}\n\nFrom: ${payload.visitorName || "Visitor"} (${payload.visitorEmail || "No Email"}${extra})\nReply directly in Portfolio: https://hamza-gamal.github.io/#Contact`,
       }),
     }).catch(() => {});
   }
 
+  function sendVisitorReplyNotification(tk, replyText) {
+    if (!visitorRelayUrl || !tk?.visitorEmail || !tk.visitorEmail.includes("@")) return;
+    fetch(visitorRelayUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        to: tk.visitorEmail,
+        visitorName: tk.visitorName || "",
+        ticketNumber: tk.ticketNumber || "",
+        title: tk.title || "Support Reply",
+        reply: replyText,
+        link: "https://hamza-gamal.github.io/#Contact"
+      })
+    }).catch(() => {});
+  }
+
+  // In-site Confirm Modal helper (replaces browser confirm dialog)
+  const confirmModalEl = document.getElementById("hgConfirmModal");
+  const confirmTitleEl = document.getElementById("hgConfirmTitle");
+  const confirmMsgEl = document.getElementById("hgConfirmMessage");
+  const confirmOkBtn = document.getElementById("hgConfirmOkBtn");
+  const confirmCancelBtn = document.getElementById("hgConfirmCancelBtn");
+  let activeConfirmResolve = null;
+
+  function showInSiteConfirm({ title, message, okLabel }) {
+    return new Promise((resolve) => {
+      if (!confirmModalEl) { resolve(true); return; }
+      activeConfirmResolve = resolve;
+      if (confirmTitleEl) confirmTitleEl.textContent = title || (currentLang === "ar" ? "تأكيد" : "Confirm");
+      if (confirmMsgEl) confirmMsgEl.textContent = message || "";
+      if (confirmCancelBtn) confirmCancelBtn.textContent = t("cancelBtn");
+      if (confirmOkBtn) confirmOkBtn.textContent = okLabel || (currentLang === "ar" ? "تأكيد" : "Confirm");
+      confirmModalEl.hidden = false;
+    });
+  }
+  function closeInSiteConfirm(result) {
+    if (confirmModalEl) confirmModalEl.hidden = true;
+    const fn = activeConfirmResolve;
+    activeConfirmResolve = null;
+    if (fn) fn(Boolean(result));
+  }
+  confirmOkBtn?.addEventListener("click", () => closeInSiteConfirm(true));
+  confirmCancelBtn?.addEventListener("click", () => closeInSiteConfirm(false));
+  confirmModalEl?.addEventListener("click", (e) => {
+    if (e.target === confirmModalEl) closeInSiteConfirm(false);
+  });
+
+  // Note-style Floating Bottom Undo Bar for Ticket Deletion
+  const undoBarEl = document.getElementById("hgUndoBar");
+  const undoLabelEl = document.getElementById("hgUndoLabel");
+  const undoActionBtn = document.getElementById("hgUndoActionBtn");
+  const pendingDeleteIds = new Set();
+  let undoTimer = null;
+  let pendingDeleteTicketId = null;
+
+  async function flushPendingDelete() {
+    if (!pendingDeleteTicketId) return;
+    const targetId = pendingDeleteTicketId;
+    pendingDeleteTicketId = null;
+    clearTimeout(undoTimer);
+    undoTimer = null;
+    if (undoBarEl) undoBarEl.hidden = true;
+    try {
+      await chatApi?.deleteTicket?.(targetId);
+    } catch {}
+    pendingDeleteIds.delete(targetId);
+  }
+
+  function scheduleTicketDeleteWithUndo(ticketId) {
+    if (!ticketId) return;
+    if (pendingDeleteTicketId && pendingDeleteTicketId !== ticketId) {
+      flushPendingDelete();
+    }
+    pendingDeleteIds.add(ticketId);
+    pendingDeleteTicketId = ticketId;
+    renderTicketsList();
+    showNewTicketForm();
+    if (undoLabelEl) undoLabelEl.textContent = currentLang === "ar" ? "تم حذف المحادثة" : "Conversation deleted";
+    if (undoBarEl) undoBarEl.hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { flushPendingDelete(); }, 6500);
+  }
+
+  undoActionBtn?.addEventListener("click", () => {
+    if (!pendingDeleteTicketId) return;
+    const restoredId = pendingDeleteTicketId;
+    pendingDeleteTicketId = null;
+    clearTimeout(undoTimer);
+    undoTimer = null;
+    pendingDeleteIds.delete(restoredId);
+    if (undoBarEl) undoBarEl.hidden = true;
+    renderTicketsList();
+    openTicket(restoredId);
+    showToast(currentLang === "ar" ? "تم استرجاع المحادثة" : "Conversation restored!");
+  });
+
+  window.addEventListener("beforeunload", () => { flushPendingDelete(); });
+
   function updateStepper(status) {
     if (!stepperEl) return;
-    const order = ["opened", "reviewing", "replied", "closed"];
-    const idx = Math.max(0, order.indexOf(status || "opened"));
+    const order = ["opened", "reviewing", "replied"];
+    const norm = status === "closed" ? "replied" : (status || "opened");
+    const idx = Math.max(0, order.indexOf(norm));
     stepperEl.querySelectorAll(".step-node").forEach((n, i) => {
-      n.classList.toggle("done", i < idx || (i === idx && status === "closed"));
-      n.classList.toggle("active", i === idx && status !== "closed");
+      n.classList.toggle("done", i < idx || (i === idx && norm === "replied"));
+      n.classList.toggle("active", i === idx);
     });
     stepperEl.querySelectorAll(".step-line").forEach((l, i) => {
       l.classList.toggle("done", i < idx);
@@ -1163,18 +1349,19 @@ function isValidEmail(email) {
   }
 
   function updateAdminOverviewCounts() {
-    const total = tickets.length;
-    const active = tickets.filter((x) => x.status === "opened" || x.status === "reviewing").length;
-    const replied = tickets.filter((x) => x.status === "replied").length;
-    const closed = tickets.filter((x) => x.status === "closed").length;
+    const visible = tickets.filter((x) => !pendingDeleteIds.has(x.id));
+    const total = visible.length;
+    const active = visible.filter((x) => x.status === "opened" || x.status === "reviewing").length;
+    const replied = visible.filter((x) => x.status === "replied").length;
+    const pinnedCount = visible.filter((x) => x.pinned).length;
     const elTotal = document.getElementById("aovTotalCount");
     const elOpen = document.getElementById("aovOpenCount");
     const elReplied = document.getElementById("aovRepliedCount");
-    const elClosed = document.getElementById("aovClosedCount");
+    const elPinned = document.getElementById("aovPinnedCount");
     if (elTotal) elTotal.textContent = String(total);
     if (elOpen) elOpen.textContent = String(active);
     if (elReplied) elReplied.textContent = String(replied);
-    if (elClosed) elClosed.textContent = String(closed);
+    if (elPinned) elPinned.textContent = String(pinnedCount);
   }
 
   function updateStarterHeaderText() {
@@ -1215,11 +1402,10 @@ function isValidEmail(email) {
     const isAdmin = Boolean(chatApi?.isAdmin?.());
     const q = (searchInput?.value || "").trim().toLowerCase();
     const filtered = tickets.filter((tk) => {
+      if (pendingDeleteIds.has(tk.id)) return false;
       const st = tk.status || "opened";
-      if (currentFilter === "open" && st === "closed") return false;
       if (currentFilter === "unanswered" && st !== "opened" && st !== "reviewing") return false;
       if (currentFilter === "replied" && st !== "replied") return false;
-      if (currentFilter === "closed" && st !== "closed") return false;
       if (q) {
         const hay = `${tk.title || ""} ${tk.visitorName || ""} ${tk.visitorEmail || ""} ${tk.lastMessage || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -1237,12 +1423,14 @@ function isValidEmail(email) {
         const active = tk.id === activeTicketId ? "active" : "";
         const prefix = isAdmin && tk.visitorName ? `${tk.visitorName}: ` : "";
         const st = tk.status || "opened";
-        const dotCls = st === "closed" ? "is-closed" : st === "replied" ? "is-replied" : "is-unanswered";
+        const dotCls = st === "replied" ? "is-replied" : "is-unanswered";
         const dotHtml = isAdmin ? `<span class="sti-dot ${dotCls}" title="${escapeHtml(t(st))}"></span>` : "";
+        const pinHtml = tk.pinned ? `<i class="fa-solid fa-thumbtack sti-pin-tag"></i>` : "";
         return `
           <button type="button" class="support-ticket-item ${active}" data-ticket-id="${escapeHtml(tk.id)}">
             <div class="sti-top">
               ${dotHtml}
+              ${pinHtml}
               <strong>${escapeHtml(tk.title || "Support Chat")}</strong>
               <span class="sti-time">${escapeHtml(formatRelativeTime(tk.updatedAt))}</span>
             </div>
@@ -1276,12 +1464,18 @@ function isValidEmail(email) {
     });
   }
 
+  const SINGLE_TICK_SVG = '<svg width="14" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.5 6.5 6.2 10 13.5 2.5"/></svg>';
+  const DOUBLE_TICK_SVG = '<svg width="17" height="11" viewBox="0 0 21 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1.8 6.5 5.4 10 12.2 2.5"/><polyline points="7.5 6.5 11.1 10 18.5 2.5"/></svg>';
+
   function renderMessages(msgs) {
     if (!messagesListEl) return;
     if (!msgs || !msgs.length) {
       messagesListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(t("noConvEmpty"))}</div>`;
       return;
     }
+    const activeTk = tickets.find((x) => x.id === activeTicketId);
+    const tkSeen = Boolean(activeTk?.seenByAdmin || activeTk?.status === "replied");
+    const tkSeenAt = Number(activeTk?.seenByAdminAt || 0);
     messagesListEl.innerHTML = msgs
       .map((m) => {
         const isAdminMsg = m.senderRole === "admin";
@@ -1292,6 +1486,7 @@ function isValidEmail(email) {
         const textHtml = m.text ? `<div>${escapeHtml(m.text).replace(/\n/g, "<br>")}</div>` : "";
         const imgs = Array.isArray(m.images) && m.images.length ? m.images : (m.imageData ? [m.imageData] : []);
         const videos = Array.isArray(m.videos) ? m.videos : [];
+        const audioFiles = Array.isArray(m.audioFiles) ? m.audioFiles : [];
         const audios = Array.isArray(m.audios) && m.audios.length ? m.audios : (m.audioData ? [m.audioData] : []);
         const files = Array.isArray(m.files) && m.files.length ? m.files : (m.fileData ? [{ data: m.fileData, name: m.fileName || "File" }] : []);
         const imgHtml = imgs.length
@@ -1302,6 +1497,13 @@ function isValidEmail(email) {
             v.chunked && v.mediaId
               ? `<div class="chat-media-loading" data-hydrate-media="${escapeHtml(v.mediaId)}" data-hydrate-kind="video" data-hydrate-name="${escapeHtml(v.name || "video.mp4")}"><i class="fa-solid fa-spinner fa-spin"></i><span>${escapeHtml(v.name || (currentLang === "ar" ? "جاري تحميل الفيديو..." : "Loading video..."))}</span></div>`
               : `<video class="chat-video-player" controls playsinline src="${escapeHtml(v.data || "")}"></video>`
+          )
+          .join("");
+        const audioFileHtml = audioFiles
+          .map((af) =>
+            af.chunked && af.mediaId
+              ? `<div class="chat-media-loading" data-hydrate-media="${escapeHtml(af.mediaId)}" data-hydrate-kind="audio" data-hydrate-name="${escapeHtml(af.name || "audio")}"><i class="fa-solid fa-spinner fa-spin"></i><span>${escapeHtml(af.name || (currentLang === "ar" ? "جاري تحميل الصوت..." : "Loading audio..."))}</span></div>`
+              : `<audio class="chat-audio-player" controls src="${escapeHtml(af.data || "")}"></audio>`
           )
           .join("");
         const audioHtml = audios
@@ -1318,15 +1520,27 @@ function isValidEmail(email) {
               : `<a class="chat-file-link" href="${escapeHtml(f.data)}" download="${escapeHtml(f.name || "attachment")}"><i class="fa-solid fa-file-arrow-down"></i><span>${escapeHtml(f.name || "File")}</span></a>`
           )
           .join("");
+
+        let ticksHtml = "";
+        if (!isAdminMsg) {
+          const isDelivered = m.delivered !== false && activeTk?.status !== "opened";
+          const isMsgSeen = isDelivered && tkSeen && (!tkSeenAt || Number(m.createdAt || 0) <= tkSeenAt);
+          if (!isDelivered) {
+            ticksHtml = `<span class="chat-ticks">${SINGLE_TICK_SVG}</span>`;
+          } else {
+            ticksHtml = `<span class="chat-ticks ${isMsgSeen ? "is-seen" : ""}">${DOUBLE_TICK_SVG}</span>`;
+          }
+        }
         return `
           <div class="chat-bubble ${cls}">
             ${senderHtml}
             ${textHtml}
             ${imgHtml}
             ${videoHtml}
+            ${audioFileHtml}
             ${audioHtml}
             ${fileHtml}
-            <div class="chat-time">${escapeHtml(formatClock(m.createdAt))} ${!isAdminMsg ? '<i class="fa-solid fa-check-double"></i>' : ""}</div>
+            <div class="chat-time">${escapeHtml(formatClock(m.createdAt))} ${ticksHtml}</div>
           </div>`;
       })
       .join("");
@@ -1356,8 +1570,37 @@ function isValidEmail(email) {
     if (newPanel) newPanel.hidden = false;
   }
 
+  function syncBanGateUI() {
+    const banned = Boolean(chatApi?.isBanned?.()) && !chatApi?.isAdmin?.();
+    const banWelcomeBox = document.getElementById("visitorBannedBox");
+    const newFieldsBox = document.getElementById("supportNewFields");
+    if (banWelcomeBox) banWelcomeBox.hidden = !banned;
+    if (newFieldsBox) newFieldsBox.hidden = banned;
+    if (closedBannerEl) closedBannerEl.hidden = !banned;
+    if (replyForm) replyForm.hidden = banned;
+  }
+
+  function renderAdminQuickReplies() {
+    const row = document.getElementById("adminQuickReplyRow");
+    if (!row) return;
+    const replies = currentLang === "ar"
+      ? [
+          "تم استلام طلبك وجاري المراجعة حاليًا 👌",
+          "ممكن تبعتلي تفاصيل أكتر أو صورة للمشكلة؟",
+          "تم التنفيذ والتحديث! جرب دلوقتي وقولي رأيك 🚀",
+          "أهلاً بيك يا غالي، تحت أمرك في أي وقت ❤️"
+        ]
+      : [
+          "Received your request — reviewing it right now 👌",
+          "Could you share a screenshot or more details?",
+          "All set and deployed! Take a look and let me know 🚀",
+          "Happy to help anytime!"
+        ];
+    row.innerHTML = replies.map((txt) => `<button type="button" class="aqr-chip">${escapeHtml(txt)}</button>`).join("");
+  }
+
   function openTicket(ticketId) {
-    const tk = tickets.find((x) => x.id === ticketId);
+    const tk = tickets.find((x) => x.id === ticketId && !pendingDeleteIds.has(x.id));
     if (!tk) { showNewTicketForm(); return; }
     activeTicketId = ticketId;
     setSidebarOpen(false);
@@ -1373,22 +1616,32 @@ function isValidEmail(email) {
     if (activeMetaEl) activeMetaEl.textContent = metaParts.join(" • ") || "Live Conversation";
     if (activeStatusChip) {
       activeStatusChip.hidden = false;
-      activeStatusChip.textContent = t(tk.status || "opened");
-      activeStatusChip.classList.toggle("is-closed", tk.status === "closed");
+      activeStatusChip.textContent = t(tk.status === "closed" ? "replied" : (tk.status || "opened"));
+      activeStatusChip.classList.remove("is-closed");
     }
     updateStepper(tk.status);
 
     const isAdmin = Boolean(chatApi?.isAdmin?.());
     if (adminBarEl) adminBarEl.hidden = !isAdmin;
-    if (isAdmin && tk.status === "opened" && !autoReviewedIds.has(ticketId)) {
-      autoReviewedIds.add(ticketId);
-      chatApi?.updateTicketStatus?.(ticketId, "reviewing").catch(() => {});
+    const pinBtnEl = document.getElementById("adminPinBtn");
+    if (pinBtnEl) {
+      pinBtnEl.classList.toggle("is-active", Boolean(tk.pinned));
+      const sp = pinBtnEl.querySelector("span");
+      if (sp) sp.textContent = tk.pinned ? t("unpinBtn") : t("pinBtn");
+    }
+    const banBtnEl = document.getElementById("adminBanUserBtn");
+    if (banBtnEl) {
+      banBtnEl.classList.toggle("is-active", Boolean(tk.ownerBanned));
+      const sp = banBtnEl.querySelector("span");
+      if (sp) sp.textContent = tk.ownerBanned ? t("unbanUserBtn") : t("banUserBtn");
     }
 
-    const isClosed = tk.status === "closed" && !isAdmin;
-    if (closedBannerEl) closedBannerEl.hidden = !isClosed;
-    if (replyForm) replyForm.hidden = isClosed;
+    if (isAdmin && !tk.seenByAdmin && !autoReviewedIds.has(ticketId)) {
+      autoReviewedIds.add(ticketId);
+      chatApi?.markTicketSeen?.(ticketId);
+    }
 
+    syncBanGateUI();
     chatApi?.watchMessages?.(ticketId, renderMessages, () => {});
   }
 
@@ -1420,7 +1673,7 @@ function isValidEmail(email) {
 
     const title = (subjectInput?.value || "").trim() || (currentLang === "ar" ? "استفسار من الموقع" : "Portfolio Inquiry");
     const payload = newComposer.getPayload();
-    const hasMedia = payload.images.length || payload.videos.length || payload.files.length || payload.audios.length;
+    const hasMedia = payload.images.length || payload.videos.length || payload.audioFiles.length || payload.files.length || payload.audios.length;
     if (!payload.text && !hasMedia) {
       showToast(t("msgPh"), "error");
       newComposer.textInput?.focus();
@@ -1429,33 +1682,45 @@ function isValidEmail(email) {
 
     createTicketBtn.disabled = true;
     try {
+      const hasHeavy = payload.videos.length || payload.audioFiles.length || payload.files.length;
       const created = await chatApi.createTicket({
         title,
         message: payload.text,
         images: payload.images,
         videos: payload.videos,
+        audioFiles: payload.audioFiles,
         files: payload.files,
         audios: payload.audios,
         imageData: payload.imageData,
         fileData: payload.fileData,
         fileName: payload.fileName,
         audioData: payload.audioData,
+        onProgress: hasHeavy
+          ? (pct) => {
+              if (newComposer.textInput) {
+                newComposer.textInput.placeholder = `${currentLang === "ar" ? "جاري رفع المرفقات..." : "Uploading..."} ${pct}%`;
+              }
+            }
+          : null,
       });
       const pingSummary =
         payload.text ||
-        (payload.videos.length ? `[Videos ×${payload.videos.length}]` : payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
+        (payload.videos.length ? `[Videos ×${payload.videos.length}]` : payload.audioFiles.length ? `[Audio Files ×${payload.audioFiles.length}]` : payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
       sendWeb3FormsEmailPing({
         ticketNumber: created.ticketNumber,
         title,
         visitorName: created.visitorName,
         visitorEmail: created.visitorEmail,
+        visitorPhone: created.visitorPhone,
         message: pingSummary,
       });
       if (subjectInput) subjectInput.value = "";
       newComposer.clearAll();
+      if (newComposer.textInput) newComposer.textInput.placeholder = t("msgPh");
       showToast(currentLang === "ar" ? "تم إرسال رسالتك بنجاح!" : "Conversation started!");
       openTicket(created.id);
     } catch (err) {
+      if (newComposer.textInput) newComposer.textInput.placeholder = t("msgPh");
       showToast(localizeError(err, "Could not send message.", "تعذر إرسال الرسالة."), "error");
     } finally {
       createTicketBtn.disabled = false;
@@ -1467,54 +1732,105 @@ function isValidEmail(email) {
     if (!chatApi?.getUser?.()) { openAuthModal(); return; }
     if (!activeTicketId) return;
     const payload = replyComposer.getPayload();
-    const hasMedia = payload.images.length || payload.videos.length || payload.files.length || payload.audios.length;
+    const hasMedia = payload.images.length || payload.videos.length || payload.audioFiles.length || payload.files.length || payload.audios.length;
     if (!payload.text && !hasMedia) return;
 
     const tk = tickets.find((x) => x.id === activeTicketId);
+    const hasHeavy = payload.videos.length || payload.audioFiles.length || payload.files.length;
     replyComposer.clearAll();
 
     try {
-      await chatApi.sendMessage(activeTicketId, payload);
-      if (!chatApi.isAdmin()) {
-        const pingSummary =
-          payload.text ||
-          (payload.videos.length ? `[Videos ×${payload.videos.length}]` : payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
+      await chatApi.sendMessage(activeTicketId, {
+        ...payload,
+        onProgress: hasHeavy
+          ? (pct) => {
+              if (replyComposer.textInput) {
+                replyComposer.textInput.placeholder = `${currentLang === "ar" ? "جاري رفع المرفقات..." : "Uploading..."} ${pct}%`;
+              }
+            }
+          : null,
+      });
+      if (replyComposer.textInput) replyComposer.textInput.placeholder = t("replyPh");
+      const pingSummary =
+        payload.text ||
+        (payload.videos.length ? `[Videos ×${payload.videos.length}]` : payload.audioFiles.length ? `[Audio Files ×${payload.audioFiles.length}]` : payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
+      if (chatApi.isAdmin()) {
+        sendVisitorReplyNotification(tk, pingSummary);
+      } else {
         sendWeb3FormsEmailPing({
           ticketNumber: tk?.ticketNumber,
           title: tk?.title || "Reply",
           visitorName: tk?.visitorName,
           visitorEmail: tk?.visitorEmail,
+          visitorPhone: tk?.visitorPhone,
           message: pingSummary,
         });
       }
     } catch (err) {
+      if (replyComposer.textInput) replyComposer.textInput.placeholder = t("replyPh");
       showToast(localizeError(err, "Could not send reply.", "تعذر إرسال الرد."), "error");
     }
   });
 
+  const quickReplyRowEl = document.getElementById("adminQuickReplyRow");
+  quickReplyRowEl?.addEventListener("click", (e) => {
+    const chip = e.target.closest(".aqr-chip");
+    if (!chip || !replyComposer.textInput) return;
+    replyComposer.textInput.value = chip.textContent || "";
+    replyComposer.syncUI();
+    replyComposer.textInput.focus();
+    quickReplyRowEl.hidden = true;
+  });
+
   adminBarEl?.addEventListener("click", async (e) => {
-    const btn = e.target.closest("[data-set-status]");
-    if (btn && activeTicketId) {
+    if (!activeTicketId) return;
+    const tk = tickets.find((x) => x.id === activeTicketId);
+    if (!tk) return;
+
+    if (e.target.closest("#adminPinBtn")) {
       try {
-        await chatApi?.updateTicketStatus(activeTicketId, btn.dataset.setStatus);
-      } catch (err) {
-        showToast(localizeError(err, "Could not update status.", "تعذر تحديث الحالة."), "error");
+        await chatApi?.setTicketPinned?.(activeTicketId, !tk.pinned);
+      } catch {
+        showToast(currentLang === "ar" ? "تعذر تثبيت المحادثة" : "Could not pin ticket", "error");
       }
       return;
     }
-    if (e.target.closest("#adminDeleteTicketBtn") && activeTicketId) {
-      const ok = window.confirm(
-        currentLang === "ar" ? "هل تريد حذف هذه المحادثة نهائيًا؟" : "Delete this ticket permanently?"
-      );
-      if (!ok) return;
-      try {
-        const deletedId = activeTicketId;
-        await chatApi?.deleteTicket?.(deletedId);
-        showNewTicketForm();
-        showToast(currentLang === "ar" ? "تم حذف الطلب" : "Ticket deleted.");
-      } catch (err) {
-        showToast(localizeError(err, "Could not delete ticket.", "تعذر حذف الطلب."), "error");
+
+    if (e.target.closest("#adminQuickReplyBtn")) {
+      if (quickReplyRowEl) {
+        renderAdminQuickReplies();
+        quickReplyRowEl.hidden = !quickReplyRowEl.hidden;
       }
+      return;
+    }
+
+    if (e.target.closest("#adminBanUserBtn")) {
+      const nextBan = !tk.ownerBanned;
+      const confirmed = await showInSiteConfirm({
+        title: nextBan ? (currentLang === "ar" ? "حظر المستخدم" : "Ban User") : (currentLang === "ar" ? "إلغاء حظر المستخدم" : "Unban User"),
+        message: nextBan
+          ? (currentLang === "ar" ? `هل تريد منع ${tk.visitorName || "هذا المستخدم"} من مراسلتك نهائيًا؟` : `Prevent ${tk.visitorName || "this user"} from sending new messages to you?`)
+          : (currentLang === "ar" ? `هل تريد السماح لـ ${tk.visitorName || "هذا المستخدم"} بمراسلتك مجددًا؟` : `Allow ${tk.visitorName || "this user"} to message you again?`),
+        okLabel: nextBan ? t("banUserBtn") : t("unbanUserBtn"),
+      });
+      if (!confirmed) return;
+      try {
+        await chatApi?.setUserBanned?.(tk.ownerUid, { email: tk.visitorEmail, name: tk.visitorName, ticketId: tk.id }, nextBan);
+        showToast(nextBan ? (currentLang === "ar" ? "تم حظر المستخدم" : "User banned.") : (currentLang === "ar" ? "تم إلغاء الحظر" : "User unbanned."));
+      } catch (err) {
+        showToast(localizeError(err, "Action failed.", "تعذر تنفيذ الإجراء."), "error");
+      }
+      return;
+    }
+
+    if (e.target.closest("#adminDeleteTicketBtn")) {
+      const confirmed = await showInSiteConfirm({
+        title: currentLang === "ar" ? "حذف المحادثة" : "Delete Conversation",
+        message: currentLang === "ar" ? "سيتم حذف هذه المحادثة بالكامل (يمكنك التراجع فور الحذف)." : "This conversation will be removed (you can undo right after).",
+        okLabel: t("cancelDeleteTicketBtn"),
+      });
+      if (!confirmed) return;
+      scheduleTicketDeleteWithUndo(activeTicketId);
     }
   });
 
@@ -1707,8 +2023,19 @@ function isValidEmail(email) {
       }
     }
     if (adminBadgeEl) adminBadgeEl.hidden = !isAdmin;
+    const relayWrap = document.getElementById("adminEmailRelayWrap");
+    if (relayWrap) relayWrap.hidden = !isAdmin;
+    if (isAdmin) {
+      chatApi?.getAdminEmailRelayUrl?.().then((u) => {
+        if (u) {
+          visitorRelayUrl = u;
+          if (relayInput) relayInput.value = u;
+        }
+      }).catch(() => {});
+    }
     syncFilterTabsForRole(isAdmin);
     syncRoleStarterVisibility();
+    syncBanGateUI();
     if (!activeTicketId) updateStarterHeaderText();
   }
 
@@ -1719,6 +2046,7 @@ function isValidEmail(email) {
     updateAuthUIState(user, ssoUser, isAdmin);
 
     if (user) {
+      chatApi?.watchBanStatus?.(() => { syncBanGateUI(); });
       chatApi?.watchPrefs?.((prefs) => {
         if (prefs.lang && prefs.lang !== currentLang) applyLanguage(prefs.lang, false);
         if (typeof prefs.photoData === "string" && prefs.photoData !== customAvatarData) {
@@ -1740,6 +2068,8 @@ function isValidEmail(email) {
       chatApi?.stopTicketsWatch?.();
       chatApi?.stopMessagesWatch?.();
       chatApi?.stopPrefsWatch?.();
+      chatApi?.stopBanWatch?.();
+      syncBanGateUI();
       showNewTicketForm();
     }
   });

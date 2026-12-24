@@ -49,6 +49,8 @@
   let ticketsUnsub = null;
   let messagesUnsub = null;
   let prefsUnsub = null;
+  let banUnsub = null;
+  let currentBanInfo = null;
   let phoneConfirmation = null;
   let phoneRecaptchaVerifier = null;
 
@@ -97,6 +99,80 @@
   function stopPrefsWatch() {
     if (prefsUnsub) { try { prefsUnsub(); } catch {} prefsUnsub = null; }
   }
+  function stopBanWatch() {
+    if (banUnsub) { try { banUnsub(); } catch {} banUnsub = null; }
+    currentBanInfo = null;
+  }
+
+  function watchBanStatus(onBanChange) {
+    stopBanWatch();
+    const user = getActivePortfolioUser();
+    if (!user || !db || isAdminUser(user)) {
+      currentBanInfo = null;
+      onBanChange?.(null);
+      return;
+    }
+    banUnsub = db.collection("banned_users").doc(user.uid).onSnapshot((snap) => {
+      currentBanInfo = snap.exists ? (snap.data() || { banned: true }) : null;
+      onBanChange?.(currentBanInfo);
+    }, () => {});
+  }
+
+  async function setUserBanned(uid, info = {}, shouldBan = true) {
+    const user = getActivePortfolioUser();
+    if (!user || !isAdminUser(user) || !db || !uid) throw new Error("admin-required");
+    const banRef = db.collection("banned_users").doc(uid);
+    if (shouldBan) {
+      await banRef.set({
+        banned: true,
+        email: String(info.email || ""),
+        name: String(info.name || ""),
+        bannedAt: Date.now()
+      });
+    } else {
+      await banRef.delete();
+    }
+    if (info.ticketId && ticketsRef()) {
+      await ticketsRef().doc(info.ticketId).update({ ownerBanned: Boolean(shouldBan) }).catch(() => {});
+    }
+  }
+
+  async function setTicketPinned(ticketId, pinned) {
+    const user = getActivePortfolioUser();
+    if (!user || !isAdminUser(user)) throw new Error("admin-required");
+    const ref = ticketsRef();
+    if (!ref || !ticketId) return;
+    await ref.doc(ticketId).update({ pinned: Boolean(pinned) });
+  }
+
+  async function markTicketSeen(ticketId) {
+    const user = getActivePortfolioUser();
+    if (!user || !isAdminUser(user)) return;
+    const ref = ticketsRef();
+    if (!ref || !ticketId) return;
+    await ref.doc(ticketId).update({
+      seenByAdmin: true,
+      seenByAdminAt: Date.now()
+    }).catch(() => {});
+  }
+
+  async function getAdminEmailRelayUrl() {
+    const user = getActivePortfolioUser();
+    if (!user || !isAdminUser(user) || !db) return "";
+    try {
+      const snap = await db.collection("portfolio_admin_config").doc("email_relay").get();
+      return snap.exists ? String(snap.data()?.url || "") : "";
+    } catch { return ""; }
+  }
+
+  async function saveAdminEmailRelayUrl(url) {
+    const user = getActivePortfolioUser();
+    if (!user || !isAdminUser(user) || !db) throw new Error("admin-required");
+    await db.collection("portfolio_admin_config").doc("email_relay").set({
+      url: String(url || "").trim(),
+      updatedAt: Date.now()
+    });
+  }
 
   function watchPrefs(onPrefs) {
     stopPrefsWatch();
@@ -134,7 +210,10 @@
       (snap) => {
         const list = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+          .sort((a, b) => {
+            if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+            return Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
+          });
         onData(list);
       },
       (err) => onError?.(err)
@@ -162,7 +241,7 @@
   const CHUNK_CHAR_LIMIT = 520 * 1024;
   const resolvedMediaCache = new Map();
 
-  function normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files, videos } = {}) {
+  function normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files, videos, audioFiles } = {}) {
     const imgList = Array.isArray(images) && images.length
       ? images.filter(Boolean)
       : (imageData ? [imageData] : []);
@@ -172,17 +251,22 @@
     const vidList = Array.isArray(videos)
       ? videos.filter((v) => v && (v.data || v.mediaId))
       : [];
+    const afList = Array.isArray(audioFiles)
+      ? audioFiles.filter((a) => a && (a.data || a.mediaId))
+      : [];
     const fileList = Array.isArray(files) && files.length
       ? files.filter((f) => f && (f.data || f.mediaId))
       : (fileData ? [{ data: fileData, name: fileName || "Attachment" }] : []);
-    return { imgList, audList, vidList, fileList };
+    return { imgList, audList, vidList, afList, fileList };
   }
 
   function previewText(text, media = {}) {
     if (text) return text.slice(0, 160);
-    const { imgList, audList, vidList, fileList } = normalizeMediaPayload(media);
+    const { imgList, audList, vidList, afList, fileList } = normalizeMediaPayload(media);
     if (vidList.length > 1) return `[${vidList.length} Videos]`;
     if (vidList.length === 1) return "[Video]";
+    if (afList.length > 1) return `[${afList.length} Audio Files]`;
+    if (afList.length === 1) return `[Audio: ${afList[0].name || "Audio"}]`;
     if (audList.length > 1) return `[${audList.length} Voice Messages]`;
     if (audList.length === 1) return "[Voice Message]";
     if (imgList.length > 1) return `[${imgList.length} Images]`;
@@ -192,9 +276,10 @@
     return "";
   }
 
-  async function storeItemForSync(docRef, item, kind) {
+  async function storeItemForSync(docRef, item, kind, onStep) {
     const data = String(item?.data || "");
     if (!data || data.length <= 280 * 1024) {
+      onStep?.(1, 1);
       return kind === "audio"
         ? { data }
         : { data, name: item?.name || kind, duration: Number(item?.duration || 0), mime: item?.mime || "" };
@@ -210,6 +295,7 @@
         data: slice,
         createdAt: Date.now()
       });
+      onStep?.(i + 1, totalChunks);
     }
     return {
       chunked: true,
@@ -221,23 +307,45 @@
     };
   }
 
-  async function prepareSyncedMedia(docRef, rawMedia) {
+  async function prepareSyncedMedia(docRef, rawMedia, onProgress) {
+    const allJobs = [
+      ...rawMedia.vidList.map((item) => ({ item })),
+      ...rawMedia.afList.map((item) => ({ item })),
+      ...rawMedia.fileList.map((item) => ({ item })),
+      ...rawMedia.audList.map((item) => ({ item: { data: item } }))
+    ];
+    let totalSteps = 0;
+    allJobs.forEach((j) => {
+      const len = String(j.item?.data || "").length;
+      totalSteps += len > 280 * 1024 ? Math.ceil(len / CHUNK_CHAR_LIMIT) : 1;
+    });
+    let doneSteps = 0;
+    const bump = () => {
+      doneSteps += 1;
+      if (totalSteps > 0) onProgress?.(Math.min(99, Math.round((doneSteps / totalSteps) * 100)));
+    };
+
     const syncedVideos = [];
     for (const v of rawMedia.vidList) {
-      syncedVideos.push(await storeItemForSync(docRef, v, "video"));
+      syncedVideos.push(await storeItemForSync(docRef, v, "video", bump));
+    }
+    const syncedAudioFiles = [];
+    for (const af of rawMedia.afList) {
+      syncedAudioFiles.push(await storeItemForSync(docRef, af, "audioFile", bump));
     }
     const syncedFiles = [];
     for (const f of rawMedia.fileList) {
-      syncedFiles.push(await storeItemForSync(docRef, f, "file"));
+      syncedFiles.push(await storeItemForSync(docRef, f, "file", bump));
     }
     const syncedAudios = [];
     for (const a of rawMedia.audList) {
-      const stored = await storeItemForSync(docRef, { data: a }, "audio");
+      const stored = await storeItemForSync(docRef, { data: a }, "audio", bump);
       syncedAudios.push(stored.chunked ? stored : stored.data);
     }
     return {
       imgList: rawMedia.imgList,
       vidList: syncedVideos,
+      afList: syncedAudioFiles,
       fileList: syncedFiles,
       audList: syncedAudios,
     };
@@ -259,9 +367,10 @@
     return joined;
   }
 
-  async function createTicket({ title, category, message, imageData, audioData, fileData, fileName, images, audios, files, videos }) {
+  async function createTicket({ title, category, message, imageData, audioData, fileData, fileName, images, audios, files, videos, audioFiles, onProgress }) {
     const user = getActivePortfolioUser();
     if (!user) throw new Error("auth-required");
+    if (currentBanInfo && !isAdminUser(user)) throw new Error("visitor-banned");
     const ref = ticketsRef();
     if (!ref) throw new Error("Firebase unavailable");
 
@@ -271,8 +380,8 @@
     const senderName = (user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User").trim();
     const senderEmail = (user.email || user.phoneNumber || "").trim();
     const cleanText = String(message || "").trim();
-    const rawMedia = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files, videos });
-    if (!cleanText && !rawMedia.imgList.length && !rawMedia.audList.length && !rawMedia.fileList.length && !rawMedia.vidList.length) {
+    const rawMedia = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files, videos, audioFiles });
+    if (!cleanText && !rawMedia.imgList.length && !rawMedia.audList.length && !rawMedia.fileList.length && !rawMedia.vidList.length && !rawMedia.afList.length) {
       throw new Error("Empty message");
     }
 
@@ -280,60 +389,71 @@
       images: rawMedia.imgList,
       audios: rawMedia.audList,
       videos: rawMedia.vidList,
+      audioFiles: rawMedia.afList,
       files: rawMedia.fileList
     });
+    const admin = isAdminUser(user);
 
     const ticketData = {
       ticketNumber: ticketNum,
       title: String(title || "General Inquiry").trim().slice(0, 120),
       category: String(category || "General").trim().slice(0, 40),
       status: "opened",
+      seenByAdmin: admin,
+      seenByAdminAt: admin ? now : 0,
       ownerUid: user.uid,
       visitorName: senderName,
       visitorEmail: senderEmail,
+      visitorPhone: String(user.phoneNumber || ""),
       visitorPhoto: user.photoURL || "",
       lastMessage: summary,
-      lastSenderRole: isAdminUser(user) ? "admin" : "visitor",
+      lastSenderRole: admin ? "admin" : "visitor",
       createdAt: now,
       updatedAt: now
     };
 
-    // Create parent ticket first so media/messages subcollection security rules pass cleanly
+    // Opened (1 check) -> upload media -> Delivered/Reviewing (2 white checks automatically)
     await docRef.set(ticketData);
-    const synced = await prepareSyncedMedia(docRef, rawMedia);
+    const synced = await prepareSyncedMedia(docRef, rawMedia, onProgress);
 
     const msgRef = docRef.collection("messages").doc();
+    const deliveredAt = Date.now();
     const msgData = {
-      senderRole: isAdminUser(user) ? "admin" : "visitor",
+      senderRole: admin ? "admin" : "visitor",
       senderName,
       senderUid: user.uid,
       text: cleanText,
       images: synced.imgList,
       videos: synced.vidList,
+      audioFiles: synced.afList,
       audios: synced.audList,
       files: synced.fileList,
       imageData: synced.imgList[0] || "",
       audioData: typeof synced.audList[0] === "string" ? synced.audList[0] : "",
       fileData: synced.fileList[0] && !synced.fileList[0].chunked ? synced.fileList[0].data : "",
       fileName: synced.fileList[0]?.name || "",
+      delivered: true,
       createdAt: now
     };
 
     await msgRef.set(msgData);
-    return { id: docRef.id, ...ticketData };
+    const autoNextStatus = admin ? "replied" : "reviewing";
+    await docRef.update({ status: autoNextStatus, updatedAt: deliveredAt });
+    return { id: docRef.id, ...ticketData, status: autoNextStatus };
   }
 
-  async function sendMessage(ticketId, { text, imageData, audioData, fileData, fileName, images, audios, files, videos }) {
+  async function sendMessage(ticketId, { text, imageData, audioData, fileData, fileName, images, audios, files, videos, audioFiles, onProgress }) {
     const user = getActivePortfolioUser();
     if (!user) throw new Error("auth-required");
+    if (currentBanInfo && !isAdminUser(user)) throw new Error("visitor-banned");
     const ref = ticketsRef();
     if (!ref || !ticketId) throw new Error("Missing ticket");
 
     const admin = isAdminUser(user);
     const now = Date.now();
     const cleanText = String(text || "").trim();
-    const rawMedia = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files, videos });
-    if (!cleanText && !rawMedia.imgList.length && !rawMedia.audList.length && !rawMedia.fileList.length && !rawMedia.vidList.length) return;
+    const rawMedia = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files, videos, audioFiles });
+    if (!cleanText && !rawMedia.imgList.length && !rawMedia.audList.length && !rawMedia.fileList.length && !rawMedia.vidList.length && !rawMedia.afList.length) return;
 
     const senderRole = admin ? "admin" : "visitor";
     const senderName = admin
@@ -343,11 +463,12 @@
       images: rawMedia.imgList,
       audios: rawMedia.audList,
       videos: rawMedia.vidList,
+      audioFiles: rawMedia.afList,
       files: rawMedia.fileList
     });
 
     const docRef = ref.doc(ticketId);
-    const synced = await prepareSyncedMedia(docRef, rawMedia);
+    const synced = await prepareSyncedMedia(docRef, rawMedia, onProgress);
     const msgRef = docRef.collection("messages").doc();
     const batch = db.batch();
     batch.set(msgRef, {
@@ -357,20 +478,29 @@
       text: cleanText,
       images: synced.imgList,
       videos: synced.vidList,
+      audioFiles: synced.afList,
       audios: synced.audList,
       files: synced.fileList,
       imageData: synced.imgList[0] || "",
       audioData: typeof synced.audList[0] === "string" ? synced.audList[0] : "",
       fileData: synced.fileList[0] && !synced.fileList[0].chunked ? synced.fileList[0].data : "",
       fileName: synced.fileList[0]?.name || "",
+      delivered: true,
       createdAt: now
     });
-    batch.update(docRef, {
+    const ticketPatch = {
       lastMessage: summary,
       lastSenderRole: senderRole,
-      status: admin ? "replied" : "opened",
+      status: admin ? "replied" : "reviewing",
       updatedAt: now
-    });
+    };
+    if (admin) {
+      ticketPatch.seenByAdmin = true;
+      ticketPatch.seenByAdminAt = now;
+    } else {
+      ticketPatch.seenByAdmin = false;
+    }
+    batch.update(docRef, ticketPatch);
     await batch.commit();
   }
 
@@ -391,11 +521,17 @@
     const ref = ticketsRef();
     if (!ref || !ticketId) return;
     const docRef = ref.doc(ticketId);
-    const msgs = await docRef.collection("messages").get();
-    const batch = db.batch();
-    msgs.docs.forEach((d) => batch.delete(d.ref));
-    batch.delete(docRef);
-    await batch.commit();
+    const [msgs, mediaDocs] = await Promise.all([
+      docRef.collection("messages").get(),
+      docRef.collection("media").get()
+    ]);
+    const allRefs = [...msgs.docs.map((d) => d.ref), ...mediaDocs.docs.map((d) => d.ref)];
+    for (let i = 0; i < allRefs.length; i += 400) {
+      const batch = db.batch();
+      allRefs.slice(i, i + 400).forEach((r) => batch.delete(r));
+      await batch.commit();
+    }
+    await docRef.delete();
   }
 
   if (auth) {
@@ -426,6 +562,15 @@
     watchMessages,
     stopMessagesWatch,
     watchPrefs,
+    stopPrefsWatch,
+    watchBanStatus,
+    stopBanWatch,
+    isBanned: () => Boolean(currentBanInfo),
+    setUserBanned,
+    setTicketPinned,
+    markTicketSeen,
+    getAdminEmailRelayUrl,
+    saveAdminEmailRelayUrl,
     savePrefs,
     createTicket,
     sendMessage,
@@ -518,6 +663,7 @@
       stopTicketsWatch();
       stopMessagesWatch();
       stopPrefsWatch();
+      stopBanWatch();
       emitAuthEvent();
     }
   };

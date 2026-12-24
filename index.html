@@ -52,7 +52,7 @@
     <!-- Styles & Icons -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#0d1117" />
-    <link rel="stylesheet" href="style.css?v=48" />
+    <link rel="stylesheet" href="style.css?v=49" />
     <link rel="icon" href="images/HG.png" type="image/png" />
     <link rel="apple-touch-icon" href="images/HG.png" />
 
@@ -576,10 +576,8 @@
           </div>
           <div class="support-filter-tabs" id="supportFilterTabs">
             <button type="button" class="sft-btn active" data-filter="all" data-role="both" data-i18n="allFilter">All</button>
-            <button type="button" class="sft-btn" data-filter="unanswered" data-role="admin" data-i18n="unansweredFilter" hidden>Unanswered</button>
-            <button type="button" class="sft-btn" data-filter="replied" data-role="admin" data-i18n="replied" hidden>Replied</button>
-            <button type="button" class="sft-btn" data-filter="open" data-role="visitor" data-i18n="openFilter">Open</button>
-            <button type="button" class="sft-btn" data-filter="closed" data-role="both" data-i18n="closedFilter">Closed</button>
+            <button type="button" class="sft-btn" data-filter="unanswered" data-role="both" data-i18n="reviewing">Reviewing</button>
+            <button type="button" class="sft-btn" data-filter="replied" data-role="both" data-i18n="replied">Replied</button>
           </div>
           <div class="support-tickets-list" id="supportTicketsList">
             <div class="support-empty-list" data-i18n="signinToViewTickets">Sign in to view your tickets and chat live.</div>
@@ -607,7 +605,7 @@
             </div>
           </div>
 
-          <!-- 4-Step Live Status Stepper (Active Ticket Only) -->
+          <!-- 3-Step Automatic Status Stepper (Active Ticket Only) -->
           <div class="support-stepper" id="supportStepper" hidden>
             <div class="step-node" data-step="opened">
               <span class="step-dot"><i class="fa-solid fa-check"></i></span>
@@ -623,22 +621,17 @@
               <span class="step-dot"><i class="fa-solid fa-reply"></i></span>
               <span class="step-label" data-i18n="replied">Replied</span>
             </div>
-            <span class="step-line"></span>
-            <div class="step-node" data-step="closed">
-              <span class="step-dot"><i class="fa-solid fa-lock"></i></span>
-              <span class="step-label" data-i18n="closed">Closed</span>
-            </div>
           </div>
 
-          <!-- Admin Quick Controls (Admin + Active Ticket Only) -->
+          <!-- Admin Smart Controls (Auto Statuses + Pin + Quick Replies + Ban + Delete) -->
           <div class="support-admin-bar" id="supportAdminBar" hidden>
             <span data-i18n="adminControlsLabel">Manage:</span>
-            <button type="button" class="admin-status-btn" data-set-status="reviewing" data-i18n="reviewing">Reviewing</button>
-            <button type="button" class="admin-status-btn" data-set-status="replied" data-i18n="replied">Replied</button>
-            <button type="button" class="admin-status-btn" data-set-status="closed" data-i18n="stopTicketBtn">Close / Stop</button>
-            <button type="button" class="admin-status-btn" data-set-status="opened" data-i18n="reopenBtn">Reopen</button>
-            <button type="button" class="admin-status-btn danger" id="adminDeleteTicketBtn" data-i18n="cancelDeleteTicketBtn">Delete</button>
+            <button type="button" class="admin-status-btn" id="adminPinBtn"><i class="fa-solid fa-thumbtack"></i> <span data-i18n="pinBtn">Pin</span></button>
+            <button type="button" class="admin-status-btn" id="adminQuickReplyBtn"><i class="fa-solid fa-bolt"></i> <span data-i18n="quickReplyBtn">Quick Reply</span></button>
+            <button type="button" class="admin-status-btn warn" id="adminBanUserBtn"><i class="fa-solid fa-ban"></i> <span data-i18n="banUserBtn">Ban User</span></button>
+            <button type="button" class="admin-status-btn danger" id="adminDeleteTicketBtn"><i class="fa-regular fa-trash-can"></i> <span data-i18n="cancelDeleteTicketBtn">Delete</span></button>
           </div>
+          <div class="admin-quick-replies" id="adminQuickReplyRow" hidden></div>
 
           <!-- Compact Scrollable Start View (NO FAQ here — moved to Settings!) -->
           <div class="support-new-panel" id="supportNewPanel">
@@ -653,10 +646,15 @@
               </div>
               <div class="aov-stats">
                 <div class="aov-stat"><strong id="aovTotalCount">0</strong><span data-i18n="aovTotal">Total</span></div>
-                <div class="aov-stat"><strong id="aovOpenCount">0</strong><span data-i18n="unansweredFilter">Unanswered</span></div>
+                <div class="aov-stat"><strong id="aovOpenCount">0</strong><span data-i18n="reviewing">Reviewing</span></div>
                 <div class="aov-stat"><strong id="aovRepliedCount">0</strong><span data-i18n="replied">Replied</span></div>
-                <div class="aov-stat"><strong id="aovClosedCount">0</strong><span data-i18n="closed">Closed</span></div>
+                <div class="aov-stat"><strong id="aovPinnedCount">0</strong><span data-i18n="pinnedCountLabel">Pinned</span></div>
               </div>
+            </div>
+
+            <div class="support-banned-box" id="visitorBannedBox" hidden>
+              <i class="fa-solid fa-ban"></i>
+              <span data-i18n="visitorBannedMsg">Your account has been restricted from sending new messages to Hamza.</span>
             </div>
 
             <!-- Visitor Clean Welcome & Compose View -->
@@ -702,7 +700,7 @@
                             <circle cx="9" cy="10" r="1.5"/>
                             <path d="M4 17l5-5 4 4 3-3 5 4"/>
                           </svg>
-                          <input type="file" id="newTicketImageInput" accept="image/*,video/*" multiple hidden />
+                          <input type="file" id="newTicketImageInput" accept="image/*,video/*,audio/*" multiple hidden />
                         </label>
                       </div>
                       <input type="text" id="ticketFirstMessage" class="composer-text-input" placeholder="Write your message here..." autocomplete="off" />
@@ -732,8 +730,7 @@
             <div class="support-messages-list" id="supportMessagesList"></div>
 
             <div class="support-closed-banner" id="supportClosedBanner" hidden>
-              <span><i class="fa-solid fa-lock"></i> <span data-i18n="ticketClosedMsg">Ticket closed — conversation resolved</span></span>
-              <button type="button" class="support-primary-btn small" id="reopenOrNewBtn" data-i18n="openNewBtn">+ Open New Ticket</button>
+              <span><i class="fa-solid fa-ban"></i> <span data-i18n="visitorBannedMsg">Your account has been restricted from sending new messages to Hamza.</span></span>
             </div>
 
             <form class="support-reply-bar" id="supportReplyForm">
@@ -752,7 +749,7 @@
                           <circle cx="9" cy="10" r="1.5"/>
                           <path d="M4 17l5-5 4 4 3-3 5 4"/>
                         </svg>
-                        <input type="file" id="replyImageInput" accept="image/*,video/*" multiple hidden />
+                        <input type="file" id="replyImageInput" accept="image/*,video/*,audio/*" multiple hidden />
                       </label>
                     </div>
                     <input type="text" id="replyMessageInput" class="composer-text-input" placeholder="Write a reply..." autocomplete="off" />
@@ -843,6 +840,18 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                 <span id="settingsLangText">English</span>
               </button>
+            </div>
+
+            <div id="adminEmailRelayWrap" hidden>
+              <div class="hg-note-divider"></div>
+              <div class="hg-settings-section-kicker" data-i18n="adminEmailRelaySection">VISITOR AUTO-EMAIL NOTIFICATION (ADMIN)</div>
+              <div class="hg-relay-box">
+                <p data-i18n="adminEmailRelayDesc">Optional Google Apps Script Web App URL to automatically email visitors from your Gmail whenever you reply.</p>
+                <div class="hg-relay-row">
+                  <input type="url" id="adminEmailRelayInput" class="hg-note-input" placeholder="https://script.google.com/macros/s/.../exec" />
+                  <button type="button" class="hg-btn-save" id="saveEmailRelayBtn" data-i18n="saveBtn">Save</button>
+                </div>
+              </div>
             </div>
 
             <div class="hg-note-divider"></div>
@@ -1039,11 +1048,30 @@
       </div>
     </footer>
     <a href="#" class="btn-back-to-top">↑</a>
+    <!-- In-site Confirmation Modal (replaces native browser confirm dialog) -->
+    <div class="hg-auth-backdrop" id="hgConfirmModal" hidden>
+      <div class="hg-note-modal hg-confirm-card" role="alertdialog" aria-modal="true">
+        <div class="hg-confirm-icon" id="hgConfirmIcon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h3 id="hgConfirmTitle">Confirm Action</h3>
+        <p id="hgConfirmMessage">Are you sure?</p>
+        <div class="hg-profile-footer-btns">
+          <button type="button" class="hg-btn-cancel" id="hgConfirmCancelBtn">Cancel</button>
+          <button type="button" class="hg-btn-danger-solid" id="hgConfirmOkBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Note-style Floating Bottom Undo Bar -->
+    <div class="hg-undo-bar" id="hgUndoBar" hidden>
+      <span id="hgUndoLabel">Conversation deleted</span>
+      <button type="button" id="hgUndoActionBtn"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="undoBtn">Undo</span></button>
+    </div>
+
     <div id="toast"></div>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-    <script src="firebase-chat.js?v=48"></script>
-    <script src="script.js?v=48"></script>
+    <script src="firebase-chat.js?v=49"></script>
+    <script src="script.js?v=49"></script>
   </body>
 </html>
