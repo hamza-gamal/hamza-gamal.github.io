@@ -30,7 +30,7 @@ service cloud.firestore {
         allow read: if isSignedIn()
           && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
         allow create: if isSignedIn()
-          && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
+          && (getAfter(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
         allow delete: if isPortfolioAdmin();
       }
     }

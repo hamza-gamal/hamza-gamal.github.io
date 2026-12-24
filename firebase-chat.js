@@ -159,15 +159,32 @@
       );
   }
 
-  function previewText(text, imageData, audioData, fileName) {
+  function normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files } = {}) {
+    const imgList = Array.isArray(images) && images.length
+      ? images.filter(Boolean)
+      : (imageData ? [imageData] : []);
+    const audList = Array.isArray(audios) && audios.length
+      ? audios.filter(Boolean)
+      : (audioData ? [audioData] : []);
+    const fileList = Array.isArray(files) && files.length
+      ? files.filter((f) => f && f.data)
+      : (fileData ? [{ data: fileData, name: fileName || "Attachment" }] : []);
+    return { imgList, audList, fileList };
+  }
+
+  function previewText(text, media = {}) {
     if (text) return text.slice(0, 160);
-    if (audioData) return "[Voice Message]";
-    if (imageData) return "[Image]";
-    if (fileName) return `[File: ${fileName}]`;
+    const { imgList, audList, fileList } = normalizeMediaPayload(media);
+    if (audList.length > 1) return `[${audList.length} Voice Messages]`;
+    if (audList.length === 1) return "[Voice Message]";
+    if (imgList.length > 1) return `[${imgList.length} Images]`;
+    if (imgList.length === 1) return "[Image]";
+    if (fileList.length > 1) return `[${fileList.length} Files]`;
+    if (fileList.length === 1) return `[File: ${fileList[0].name}]`;
     return "";
   }
 
-  async function createTicket({ title, category, message, imageData, audioData, fileData, fileName }) {
+  async function createTicket({ title, category, message, imageData, audioData, fileData, fileName, images, audios, files }) {
     const user = getActivePortfolioUser();
     if (!user) throw new Error("auth-required");
     const ref = ticketsRef();
@@ -179,6 +196,12 @@
     const senderName = (user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User").trim();
     const senderEmail = (user.email || user.phoneNumber || "").trim();
     const cleanText = String(message || "").trim();
+    const media = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files });
+    if (!cleanText && !media.imgList.length && !media.audList.length && !media.fileList.length) {
+      throw new Error("Empty message");
+    }
+
+    const summary = previewText(cleanText, { images: media.imgList, audios: media.audList, files: media.fileList });
 
     const ticketData = {
       ticketNumber: ticketNum,
@@ -189,7 +212,7 @@
       visitorName: senderName,
       visitorEmail: senderEmail,
       visitorPhoto: user.photoURL || "",
-      lastMessage: previewText(cleanText, imageData, audioData, fileName),
+      lastMessage: summary,
       lastSenderRole: isAdminUser(user) ? "admin" : "visitor",
       createdAt: now,
       updatedAt: now
@@ -201,21 +224,23 @@
       senderName,
       senderUid: user.uid,
       text: cleanText,
-      imageData: imageData || "",
-      audioData: audioData || "",
-      fileData: fileData || "",
-      fileName: fileName || "",
+      images: media.imgList,
+      audios: media.audList,
+      files: media.fileList,
+      imageData: media.imgList[0] || "",
+      audioData: media.audList[0] || "",
+      fileData: media.fileList[0]?.data || "",
+      fileName: media.fileList[0]?.name || "",
       createdAt: now
     };
 
-    const batch = db.batch();
-    batch.set(docRef, ticketData);
-    batch.set(msgRef, msgData);
-    await batch.commit();
+    // Write ticket before initial message so Firestore security rules evaluating get() see the parent ticket doc
+    await docRef.set(ticketData);
+    await msgRef.set(msgData);
     return { id: docRef.id, ...ticketData };
   }
 
-  async function sendMessage(ticketId, { text, imageData, audioData, fileData, fileName }) {
+  async function sendMessage(ticketId, { text, imageData, audioData, fileData, fileName, images, audios, files }) {
     const user = getActivePortfolioUser();
     if (!user) throw new Error("auth-required");
     const ref = ticketsRef();
@@ -224,12 +249,14 @@
     const admin = isAdminUser(user);
     const now = Date.now();
     const cleanText = String(text || "").trim();
-    if (!cleanText && !imageData && !audioData && !fileData) return;
+    const media = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files });
+    if (!cleanText && !media.imgList.length && !media.audList.length && !media.fileList.length) return;
 
     const senderRole = admin ? "admin" : "visitor";
     const senderName = admin
       ? (user.displayName || "Hamza Gamal")
       : (user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User");
+    const summary = previewText(cleanText, { images: media.imgList, audios: media.audList, files: media.fileList });
 
     const docRef = ref.doc(ticketId);
     const msgRef = docRef.collection("messages").doc();
@@ -239,14 +266,17 @@
       senderName,
       senderUid: user.uid,
       text: cleanText,
-      imageData: imageData || "",
-      audioData: audioData || "",
-      fileData: fileData || "",
-      fileName: fileName || "",
+      images: media.imgList,
+      audios: media.audList,
+      files: media.fileList,
+      imageData: media.imgList[0] || "",
+      audioData: media.audList[0] || "",
+      fileData: media.fileList[0]?.data || "",
+      fileName: media.fileList[0]?.name || "",
       createdAt: now
     });
     batch.update(docRef, {
-      lastMessage: previewText(cleanText, imageData, audioData, fileName),
+      lastMessage: summary,
       lastSenderRole: senderRole,
       status: admin ? "replied" : "opened",
       updatedAt: now

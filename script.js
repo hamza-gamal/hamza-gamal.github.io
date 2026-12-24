@@ -673,7 +673,7 @@ function isValidEmail(email) {
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 920;
+          const maxDim = 740;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
@@ -683,7 +683,7 @@ function isValidEmail(email) {
           canvas.width = w;
           canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL("image/jpeg", 0.78));
+          resolve(canvas.toDataURL("image/jpeg", 0.68));
         };
         img.onerror = () => resolve("");
         img.src = reader.result;
@@ -717,14 +717,6 @@ function isValidEmail(email) {
     const recSendBtn = document.getElementById(cfg.recSendBtnId);
     const recCancelBtn = document.getElementById(cfg.recCancelBtnId);
     const pendingRow = document.getElementById(cfg.pendingRowId);
-    const imgPreview = document.getElementById(cfg.imgPreviewId);
-    const imgThumb = document.getElementById(cfg.imgThumbId);
-    const clearImgBtn = document.getElementById(cfg.clearImgBtnId);
-    const fileChip = document.getElementById(cfg.fileChipId);
-    const fileNameEl = document.getElementById(cfg.fileNameId);
-    const clearFileBtn = document.getElementById(cfg.clearFileBtnId);
-    const voiceChip = document.getElementById(cfg.voiceChipId);
-    const clearVoiceBtn = document.getElementById(cfg.clearVoiceBtnId);
 
     const BAR_COUNT = 34;
     const waveSpans = [];
@@ -733,7 +725,12 @@ function isValidEmail(email) {
       waveBarsEl.querySelectorAll(".vwf-bar").forEach((s) => waveSpans.push(s));
     }
 
-    const state = { imageData: "", fileData: "", fileName: "", audioData: "" };
+    const MAX_ATTACHMENTS = 8;
+    const MAX_PAYLOAD_BYTES = 780 * 1024;
+    const REMOVE_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    const VOICE_WAVE_SVG = '<svg class="voice-chip-wave" viewBox="0 0 20 16" width="16" height="14" aria-hidden="true"><rect x="1.5" y="5" width="2.2" height="6" rx="1.1" fill="currentColor"></rect><rect x="5.2" y="2" width="2.2" height="12" rx="1.1" fill="currentColor"></rect><rect x="8.9" y="4" width="2.2" height="8" rx="1.1" fill="currentColor"></rect><rect x="12.6" y="1.5" width="2.2" height="13" rx="1.1" fill="currentColor"></rect><rect x="16.3" y="4.5" width="2.2" height="7" rx="1.1" fill="currentColor"></rect></svg>';
+
+    const state = { images: [], files: [], audios: [] };
     let mediaRecorder = null;
     let recStream = null;
     let audioCtx = null;
@@ -745,29 +742,94 @@ function isValidEmail(email) {
     let recDiscarded = false;
     let autoSendAfterStop = false;
 
+    function getTotalCount() {
+      return state.images.length + state.files.length + state.audios.length;
+    }
+
+    function getEncodedBytes(extra = 0) {
+      let bytes = extra;
+      state.images.forEach((s) => { bytes += s.length; });
+      state.audios.forEach((s) => { bytes += s.length; });
+      state.files.forEach((f) => { bytes += (f.data || "").length + (f.name || "").length; });
+      return bytes;
+    }
+
+    function canAcceptAttachment(dataUrl) {
+      if (getTotalCount() >= MAX_ATTACHMENTS) {
+        showToast(currentLang === "ar" ? `الحد الأقصى ${MAX_ATTACHMENTS} مرفقات في الرسالة` : `Maximum ${MAX_ATTACHMENTS} attachments per message.`, "error");
+        return false;
+      }
+      if (getEncodedBytes(dataUrl.length) > MAX_PAYLOAD_BYTES) {
+        showToast(currentLang === "ar" ? "الحجم الإجمالي للمرفقات كبير جدًا لهذه الرسالة" : "Total attachment size is too large for one message.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    function renderPendingItems() {
+      if (!pendingRow) return;
+      const itemsHtml = [];
+      state.images.forEach((src, i) => {
+        itemsHtml.push(`
+          <div class="support-img-preview">
+            <img src="${escapeHtml(src)}" alt="" />
+            <button type="button" data-remove-kind="image" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
+          </div>`);
+      });
+      state.files.forEach((f, i) => {
+        itemsHtml.push(`
+          <div class="pending-chip">
+            <i class="fa-solid fa-file"></i>
+            <span>${escapeHtml(f.name || "File")}</span>
+            <button type="button" data-remove-kind="file" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
+          </div>`);
+      });
+      state.audios.forEach((_aud, i) => {
+        const label = state.audios.length > 1 ? `${t("voiceReady")} (${i + 1})` : t("voiceReady");
+        itemsHtml.push(`
+          <div class="pending-chip voice">
+            ${VOICE_WAVE_SVG}
+            <span>${escapeHtml(label)}</span>
+            <button type="button" data-remove-kind="audio" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
+          </div>`);
+      });
+      const count = getTotalCount();
+      if (count > 1) {
+        itemsHtml.push(`<span class="composer-pending-count">${count}/${MAX_ATTACHMENTS}</span>`);
+      }
+      pendingRow.innerHTML = itemsHtml.join("");
+    }
+
     function syncUI() {
-      const hasAnyAttachment = Boolean(state.imageData || state.fileData || state.audioData);
+      const hasAnyAttachment = getTotalCount() > 0;
       const hasContent = Boolean((textInput?.value || "").trim() || hasAnyAttachment);
       if (pill) {
         pill.classList.toggle("has-content", hasContent);
         pill.classList.toggle("has-attachment", hasAnyAttachment);
       }
       if (pendingRow) pendingRow.hidden = !hasAnyAttachment;
-      if (imgPreview) imgPreview.hidden = !state.imageData;
-      if (fileChip) fileChip.hidden = !state.fileData;
-      if (voiceChip) voiceChip.hidden = !state.audioData;
+      renderPendingItems();
     }
 
     function clearAll() {
       if (textInput) textInput.value = "";
-      state.imageData = "";
-      state.fileData = "";
-      state.fileName = "";
-      state.audioData = "";
-      if (imgThumb) imgThumb.src = "";
-      if (fileNameEl) fileNameEl.textContent = "";
+      state.images = [];
+      state.files = [];
+      state.audios = [];
       syncUI();
     }
+
+    pendingRow?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-kind]");
+      if (!btn) return;
+      const kind = btn.dataset.removeKind;
+      const idx = Number(btn.dataset.removeIdx);
+      if (!Number.isInteger(idx) || idx < 0) return;
+      if (kind === "image") state.images.splice(idx, 1);
+      else if (kind === "file") state.files.splice(idx, 1);
+      else if (kind === "audio") state.audios.splice(idx, 1);
+      syncUI();
+    });
 
     function stopRecorderUI() {
       clearInterval(recInterval);
@@ -808,46 +870,31 @@ function isValidEmail(email) {
     textInput?.addEventListener("input", syncUI);
 
     imgInput?.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      state.imageData = await compressImage(file);
-      if (state.imageData && imgThumb) imgThumb.src = state.imageData;
+      const selected = Array.from(e.target.files || []);
+      for (const file of selected) {
+        const compressed = await compressImage(file);
+        if (!compressed) continue;
+        if (!canAcceptAttachment(compressed)) break;
+        state.images.push(compressed);
+      }
       syncUI();
       e.target.value = "";
-    });
-    clearImgBtn?.addEventListener("click", () => {
-      state.imageData = "";
-      if (imgThumb) imgThumb.src = "";
-      syncUI();
     });
 
     fileInput?.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (file.size > 450 * 1024) {
-        showToast(currentLang === "ar" ? "أقصى حجم للملف 450 كيلوبايت" : "Max file size is 450 KB", "error");
-        e.target.value = "";
-        return;
-      }
-      const dataUrl = await readFileAsDataUrl(file, 450 * 1024);
-      if (dataUrl) {
-        state.fileData = dataUrl;
-        state.fileName = file.name;
-        if (fileNameEl) fileNameEl.textContent = file.name;
+      const selected = Array.from(e.target.files || []);
+      for (const file of selected) {
+        if (file.size > 450 * 1024) {
+          showToast(currentLang === "ar" ? "أقصى حجم للملف الواحد 450 كيلوبايت" : "Max size per file is 450 KB", "error");
+          continue;
+        }
+        const dataUrl = await readFileAsDataUrl(file, 450 * 1024);
+        if (!dataUrl) continue;
+        if (!canAcceptAttachment(dataUrl)) break;
+        state.files.push({ data: dataUrl, name: file.name });
       }
       syncUI();
       e.target.value = "";
-    });
-    clearFileBtn?.addEventListener("click", () => {
-      state.fileData = "";
-      state.fileName = "";
-      if (fileNameEl) fileNameEl.textContent = "";
-      syncUI();
-    });
-
-    clearVoiceBtn?.addEventListener("click", () => {
-      state.audioData = "";
-      syncUI();
     });
 
     voiceBtn?.addEventListener("click", async () => {
@@ -886,7 +933,8 @@ function isValidEmail(email) {
             showToast(currentLang === "ar" ? "المقطع الصوتي طويل جدًا (الحد 680 ك.ب)" : "Voice note too large (max 680 KB).", "error");
             return;
           }
-          state.audioData = audioUrl;
+          if (!canAcceptAttachment(audioUrl)) return;
+          state.audios.push(audioUrl);
           syncUI();
           if (autoSendAfterStop) cfg.onSendNow?.();
         };
@@ -941,10 +989,13 @@ function isValidEmail(email) {
       textInput,
       getPayload: () => ({
         text: (textInput?.value || "").trim(),
-        imageData: state.imageData,
-        fileData: state.fileData,
-        fileName: state.fileName,
-        audioData: state.audioData,
+        images: state.images.slice(),
+        files: state.files.slice(),
+        audios: state.audios.slice(),
+        imageData: state.images[0] || "",
+        fileData: state.files[0]?.data || "",
+        fileName: state.files[0]?.name || "",
+        audioData: state.audios[0] || "",
       }),
       clearAll,
       syncUI,
@@ -964,14 +1015,6 @@ function isValidEmail(email) {
     recSendBtnId: "newVoiceSendBtn",
     recCancelBtnId: "newVoiceCancelBtn",
     pendingRowId: "newPendingRow",
-    imgPreviewId: "newTicketImgPreview",
-    imgThumbId: "newTicketPreviewThumb",
-    clearImgBtnId: "clearNewTicketImgBtn",
-    fileChipId: "newTicketFileChip",
-    fileNameId: "newTicketFileName",
-    clearFileBtnId: "clearNewTicketFileBtn",
-    voiceChipId: "newTicketVoiceChip",
-    clearVoiceBtnId: "clearNewTicketVoiceBtn",
     onSendNow: () => createTicketBtn?.click(),
   });
 
@@ -988,14 +1031,6 @@ function isValidEmail(email) {
     recSendBtnId: "replyVoiceSendBtn",
     recCancelBtnId: "replyVoiceCancelBtn",
     pendingRowId: "replyPendingRow",
-    imgPreviewId: "replyImgPreview",
-    imgThumbId: "replyPreviewThumb",
-    clearImgBtnId: "clearReplyImgBtn",
-    fileChipId: "replyFileChip",
-    fileNameId: "replyFileName",
-    clearFileBtnId: "clearReplyFileBtn",
-    voiceChipId: "replyVoiceChip",
-    clearVoiceBtnId: "clearReplyVoiceBtn",
     onSendNow: () => replyForm?.requestSubmit?.() || replyForm?.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })),
   });
 
@@ -1143,13 +1178,18 @@ function isValidEmail(email) {
           ? `<div class="chat-sender"><i class="fa-solid fa-shield-halved"></i> <span>${escapeHtml(m.senderName || "Hamza Gamal")}</span></div>`
           : "";
         const textHtml = m.text ? `<div>${escapeHtml(m.text).replace(/\n/g, "<br>")}</div>` : "";
-        const imgHtml = m.imageData ? `<img src="${escapeHtml(m.imageData)}" alt="Attachment" />` : "";
-        const audioHtml = m.audioData
-          ? `<audio class="chat-audio-player" controls src="${escapeHtml(m.audioData)}"></audio>`
+        const imgs = Array.isArray(m.images) && m.images.length ? m.images : (m.imageData ? [m.imageData] : []);
+        const audios = Array.isArray(m.audios) && m.audios.length ? m.audios : (m.audioData ? [m.audioData] : []);
+        const files = Array.isArray(m.files) && m.files.length ? m.files : (m.fileData ? [{ data: m.fileData, name: m.fileName || "File" }] : []);
+        const imgHtml = imgs.length
+          ? `<div class="chat-bubble-media">${imgs.map((src) => `<img src="${escapeHtml(src)}" alt="Attachment" />`).join("")}</div>`
           : "";
-        const fileHtml = m.fileData
-          ? `<a class="chat-file-link" href="${escapeHtml(m.fileData)}" download="${escapeHtml(m.fileName || "attachment")}"><i class="fa-solid fa-file-arrow-down"></i><span>${escapeHtml(m.fileName || "File")}</span></a>`
-          : "";
+        const audioHtml = audios
+          .map((src) => `<audio class="chat-audio-player" controls src="${escapeHtml(src)}"></audio>`)
+          .join("");
+        const fileHtml = files
+          .map((f) => `<a class="chat-file-link" href="${escapeHtml(f.data)}" download="${escapeHtml(f.name || "attachment")}"><i class="fa-solid fa-file-arrow-down"></i><span>${escapeHtml(f.name || "File")}</span></a>`)
+          .join("");
         return `
           <div class="chat-bubble ${cls}">
             ${senderHtml}
@@ -1250,7 +1290,8 @@ function isValidEmail(email) {
 
     const title = (subjectInput?.value || "").trim() || (currentLang === "ar" ? "استفسار من الموقع" : "Portfolio Inquiry");
     const payload = newComposer.getPayload();
-    if (!payload.text && !payload.imageData && !payload.fileData && !payload.audioData) {
+    const hasMedia = payload.images.length || payload.files.length || payload.audios.length;
+    if (!payload.text && !hasMedia) {
       showToast(t("msgPh"), "error");
       newComposer.textInput?.focus();
       return;
@@ -1261,6 +1302,9 @@ function isValidEmail(email) {
       const created = await chatApi.createTicket({
         title,
         message: payload.text,
+        images: payload.images,
+        files: payload.files,
+        audios: payload.audios,
         imageData: payload.imageData,
         fileData: payload.fileData,
         fileName: payload.fileName,
@@ -1268,7 +1312,7 @@ function isValidEmail(email) {
       });
       const pingSummary =
         payload.text ||
-        (payload.audioData ? "[Voice Message]" : payload.fileData ? `[File: ${payload.fileName}]` : "[Screenshot Attached]");
+        (payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
       sendWeb3FormsEmailPing({
         ticketNumber: created.ticketNumber,
         title,
@@ -1292,7 +1336,8 @@ function isValidEmail(email) {
     if (!chatApi?.getUser?.()) { openAuthModal(); return; }
     if (!activeTicketId) return;
     const payload = replyComposer.getPayload();
-    if (!payload.text && !payload.imageData && !payload.fileData && !payload.audioData) return;
+    const hasMedia = payload.images.length || payload.files.length || payload.audios.length;
+    if (!payload.text && !hasMedia) return;
 
     const tk = tickets.find((x) => x.id === activeTicketId);
     replyComposer.clearAll();
@@ -1302,7 +1347,7 @@ function isValidEmail(email) {
       if (!chatApi.isAdmin()) {
         const pingSummary =
           payload.text ||
-          (payload.audioData ? "[Voice Message]" : payload.fileData ? `[File: ${payload.fileName}]` : "[Screenshot]");
+          (payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
         sendWeb3FormsEmailPing({
           ticketNumber: tk?.ticketNumber,
           title: tk?.title || "Reply",
