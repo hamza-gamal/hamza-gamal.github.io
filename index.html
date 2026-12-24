@@ -52,7 +52,7 @@
     <!-- Styles & Icons -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#0d1117" />
-    <link rel="stylesheet" href="style.css?v=40" />
+    <link rel="stylesheet" href="style.css?v=41" />
     <link rel="icon" href="images/HG.png" type="image/png" />
     <link rel="apple-touch-icon" href="images/HG.png" />
 
@@ -147,6 +147,10 @@
               </button>
               <div class="nav-profile-dropdown" id="navProfileDropdown" hidden>
                 <div id="npdSignedOutGroup">
+                  <button type="button" class="npd-sso-btn" id="npdSsoBtn" hidden>
+                    <span class="npd-sso-dot"></span>
+                    <span id="npdSsoText">Continue with Codev</span>
+                  </button>
                   <button type="button" class="npd-primary-btn" id="npdSignInBtn">
                     <i class="fa-solid fa-right-to-bracket"></i>
                     <span data-i18n="signInBtn">Sign in</span>
@@ -571,9 +575,11 @@
             <input type="search" id="supportSearchInput" placeholder="Search conversations..." />
           </div>
           <div class="support-filter-tabs" id="supportFilterTabs">
-            <button type="button" class="sft-btn active" data-filter="all" data-i18n="allFilter">All</button>
-            <button type="button" class="sft-btn" data-filter="open" data-i18n="openFilter">Open</button>
-            <button type="button" class="sft-btn" data-filter="closed" data-i18n="closedFilter">Closed</button>
+            <button type="button" class="sft-btn active" data-filter="all" data-role="both" data-i18n="allFilter">All</button>
+            <button type="button" class="sft-btn" data-filter="unanswered" data-role="admin" data-i18n="unansweredFilter" hidden>Unanswered</button>
+            <button type="button" class="sft-btn" data-filter="replied" data-role="admin" data-i18n="replied" hidden>Replied</button>
+            <button type="button" class="sft-btn" data-filter="open" data-role="visitor" data-i18n="openFilter">Open</button>
+            <button type="button" class="sft-btn" data-filter="closed" data-role="both" data-i18n="closedFilter">Closed</button>
           </div>
           <div class="support-tickets-list" id="supportTicketsList">
             <div class="support-empty-list" data-i18n="signinToViewTickets">Sign in to view your tickets and chat live.</div>
@@ -647,7 +653,7 @@
               </div>
               <div class="aov-stats">
                 <div class="aov-stat"><strong id="aovTotalCount">0</strong><span data-i18n="aovTotal">Total</span></div>
-                <div class="aov-stat"><strong id="aovOpenCount">0</strong><span data-i18n="aovWaiting">Active</span></div>
+                <div class="aov-stat"><strong id="aovOpenCount">0</strong><span data-i18n="unansweredFilter">Unanswered</span></div>
                 <div class="aov-stat"><strong id="aovRepliedCount">0</strong><span data-i18n="replied">Replied</span></div>
                 <div class="aov-stat"><strong id="aovClosedCount">0</strong><span data-i18n="closed">Closed</span></div>
               </div>
@@ -655,20 +661,6 @@
 
             <!-- Visitor Clean Welcome & Compose View -->
             <div id="visitorStartWrap" class="visitor-start-wrap">
-              <div class="support-sso-banner" id="supportSsoBanner" hidden>
-                <div class="ssb-user">
-                  <span class="ssb-avatar" id="ssbAvatar">U</span>
-                  <div class="ssb-meta">
-                    <strong id="ssbTitle">Continue as Hamza?</strong>
-                    <small id="ssbEmail">Signed in on Codev Note</small>
-                  </div>
-                </div>
-                <div class="ssb-actions">
-                  <button type="button" class="support-primary-btn small" id="ssbContinueBtn">Continue</button>
-                  <button type="button" class="support-ghost-btn small" id="ssbSwitchBtn" data-i18n="ssoUseAnother">Use another account</button>
-                </div>
-              </div>
-
               <div class="visitor-hero-greet">
                 <h4 data-i18n="welcomeAskTitle">How can Hamza help you today?</h4>
                 <p id="visitorSubNotice" data-i18n="welcomeAskSub">Choose a topic or start typing below to chat live.</p>
@@ -697,20 +689,19 @@
                 <input type="text" id="ticketSubjectInput" placeholder="Topic / Project (e.g. Website Request, Bug, Question)" maxlength="120" />
                 <div class="chat-composer-wrap">
                   <div class="chat-composer-pill" id="newComposerPill">
-                    <div class="composer-plus-wrap">
-                      <button type="button" class="composer-plus-btn" id="newPlusBtn" aria-label="Attach"><i class="fa-solid fa-plus"></i></button>
-                      <div class="composer-attach-menu" id="newAttachMenu" hidden>
-                        <label class="cam-item">
-                          <i class="fa-regular fa-image"></i>
-                          <span data-i18n="attachPhoto">Add photo / screenshot</span>
-                          <input type="file" id="newTicketImageInput" accept="image/*" hidden />
-                        </label>
-                        <label class="cam-item">
-                          <i class="fa-solid fa-paperclip"></i>
-                          <span data-i18n="attachFile">Attach file</span>
-                          <input type="file" id="newTicketFileInput" hidden />
-                        </label>
-                      </div>
+                    <div class="composer-left-actions">
+                      <label class="composer-tool-btn" id="newFileLabel" title="Attach file">
+                        <i class="fa-solid fa-paperclip"></i>
+                        <input type="file" id="newTicketFileInput" hidden />
+                      </label>
+                      <label class="composer-tool-btn" id="newImageLabel" title="Add photo">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="3" y="4" width="18" height="16" rx="4"/>
+                          <circle cx="9" cy="10" r="1.5"/>
+                          <path d="M4 17l5-5 4 4 3-3 5 4"/>
+                        </svg>
+                        <input type="file" id="newTicketImageInput" accept="image/*" hidden />
+                      </label>
                     </div>
                     <input type="text" id="ticketFirstMessage" class="composer-text-input" placeholder="Write your message here..." autocomplete="off" />
                     <div class="composer-right-actions">
@@ -761,20 +752,19 @@
             <form class="support-reply-bar" id="supportReplyForm">
               <div class="chat-composer-wrap" style="width:100%;">
                 <div class="chat-composer-pill" id="replyComposerPill">
-                  <div class="composer-plus-wrap">
-                    <button type="button" class="composer-plus-btn" id="replyPlusBtn" aria-label="Attach"><i class="fa-solid fa-plus"></i></button>
-                    <div class="composer-attach-menu" id="replyAttachMenu" hidden>
-                      <label class="cam-item">
-                        <i class="fa-regular fa-image"></i>
-                        <span data-i18n="attachPhoto">Add photo / screenshot</span>
-                        <input type="file" id="replyImageInput" accept="image/*" hidden />
-                      </label>
-                      <label class="cam-item">
-                        <i class="fa-solid fa-paperclip"></i>
-                        <span data-i18n="attachFile">Attach file</span>
-                        <input type="file" id="replyFileInput" hidden />
-                      </label>
-                    </div>
+                  <div class="composer-left-actions">
+                    <label class="composer-tool-btn" id="replyFileLabel" title="Attach file">
+                      <i class="fa-solid fa-paperclip"></i>
+                      <input type="file" id="replyFileInput" hidden />
+                    </label>
+                    <label class="composer-tool-btn" id="replyImageLabel" title="Add photo">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="4"/>
+                        <circle cx="9" cy="10" r="1.5"/>
+                        <path d="M4 17l5-5 4 4 3-3 5 4"/>
+                      </svg>
+                      <input type="file" id="replyImageInput" accept="image/*" hidden />
+                    </label>
                   </div>
                   <input type="text" id="replyMessageInput" class="composer-text-input" placeholder="Write a reply..." autocomplete="off" />
                   <div class="composer-right-actions">
@@ -851,6 +841,20 @@
             <p data-i18n="settingsDesc">Language, help, and account preferences synced across devices.</p>
           </div>
           <div class="hg-settings-scroll">
+            <div class="settings-sso-box" id="settingsSsoBox" hidden>
+              <div class="ssb-user">
+                <span class="ssb-avatar" id="ssbAvatar">U</span>
+                <div class="ssb-meta">
+                  <strong id="ssbTitle">Continue as Hamza?</strong>
+                  <small id="ssbEmail">Signed in on Codev Note</small>
+                </div>
+              </div>
+              <div class="ssb-actions">
+                <button type="button" class="support-primary-btn small" id="ssbContinueBtn">Continue</button>
+                <button type="button" class="support-ghost-btn small" id="ssbSwitchBtn" data-i18n="ssoUseAnother">Use another account</button>
+              </div>
+            </div>
+
             <div class="hg-settings-section-kicker" data-i18n="sectionLanguage">LANGUAGE</div>
             <div class="hg-setting-row">
               <div>
@@ -1061,7 +1065,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-    <script src="firebase-chat.js?v=40"></script>
-    <script src="script.js?v=40"></script>
+    <script src="firebase-chat.js?v=41"></script>
+    <script src="script.js?v=41"></script>
   </body>
 </html>

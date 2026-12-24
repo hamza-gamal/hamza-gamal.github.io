@@ -136,6 +136,7 @@ function isValidEmail(email) {
       openNewBtn: "+ Open New Ticket",
       ticketClosedMsg: "Ticket closed — conversation resolved",
       allFilter: "All",
+      unansweredFilter: "Unanswered",
       openFilter: "Open",
       closedFilter: "Closed",
       searchConvPh: "Search conversations...",
@@ -229,6 +230,7 @@ function isValidEmail(email) {
       openNewBtn: "+ فتح محادثة جديدة",
       ticketClosedMsg: "المحادثة مقفولة — تم إنهاء الطلب",
       allFilter: "الكل",
+      unansweredFilter: "متردش عليها",
       openFilter: "مفتوحة",
       closedFilter: "مقفولة",
       searchConvPh: "دوّر في محادثاتك...",
@@ -304,12 +306,7 @@ function isValidEmail(email) {
       openNewSpan.textContent = chatApi?.isAdmin?.() ? t("adminInboxBtn") : t("newTicketBtn");
     }
 
-    document.querySelectorAll("#supportFilterTabs .sft-btn").forEach((b) => {
-      if (b.dataset.filter === "all") b.textContent = t("allFilter");
-      else if (b.dataset.filter === "open") b.textContent = t("openFilter");
-      else if (b.dataset.filter === "closed") b.textContent = t("closedFilter");
-    });
-
+    syncFilterTabsForRole(Boolean(chatApi?.isAdmin?.()));
     renderFaqLists();
     renderTicketsList();
     if (activeTicketId) {
@@ -327,9 +324,6 @@ function isValidEmail(email) {
     const qBtn = e.target.closest(".hg-faq-q");
     if (qBtn) {
       qBtn.closest(".hg-faq-item")?.classList.toggle("open");
-    }
-    if (!e.target.closest(".composer-plus-wrap")) {
-      document.querySelectorAll(".composer-attach-menu").forEach((m) => { m.hidden = true; });
     }
   });
 
@@ -456,7 +450,8 @@ function isValidEmail(email) {
   const newPanel = document.getElementById("supportNewPanel");
   const adminOverviewBox = document.getElementById("adminOverviewBox");
   const visitorStartWrap = document.getElementById("visitorStartWrap");
-  const ssoBanner = document.getElementById("supportSsoBanner");
+  const settingsSsoBox = document.getElementById("settingsSsoBox");
+  const npdSsoBtn = document.getElementById("npdSsoBtn");
   const drawerScrim = document.getElementById("supportDrawerScrim");
   const subjectInput = document.getElementById("ticketSubjectInput");
   const createTicketBtn = document.getElementById("createTicketSubmitBtn");
@@ -560,11 +555,9 @@ function isValidEmail(email) {
     });
   }
 
-  // Shared ChatGPT/Note Composer Controller (+ popover, image, file, live waveform voice recorder)
+  // Shared ChatGPT/Note Composer Controller (inline attach icons, file, photo, live waveform voice recorder)
   function createComposerController(cfg) {
     const pill = document.getElementById(cfg.pillId);
-    const plusBtn = document.getElementById(cfg.plusBtnId);
-    const menu = document.getElementById(cfg.menuId);
     const textInput = document.getElementById(cfg.textInputId);
     const imgInput = document.getElementById(cfg.imgInputId);
     const fileInput = document.getElementById(cfg.fileInputId);
@@ -661,17 +654,9 @@ function isValidEmail(email) {
       waveRaf = requestAnimationFrame(tick);
     }
 
-    plusBtn?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const willOpen = menu.hidden;
-      document.querySelectorAll(".composer-attach-menu").forEach((m) => { m.hidden = true; });
-      menu.hidden = !willOpen;
-    });
-
     textInput?.addEventListener("input", syncUI);
 
     imgInput?.addEventListener("change", async (e) => {
-      if (menu) menu.hidden = true;
       const file = e.target.files?.[0];
       if (!file) return;
       state.imageData = await compressImage(file);
@@ -686,7 +671,6 @@ function isValidEmail(email) {
     });
 
     fileInput?.addEventListener("change", async (e) => {
-      if (menu) menu.hidden = true;
       const file = e.target.files?.[0];
       if (!file) return;
       if (file.size > 450 * 1024) {
@@ -818,8 +802,6 @@ function isValidEmail(email) {
 
   const newComposer = createComposerController({
     pillId: "newComposerPill",
-    plusBtnId: "newPlusBtn",
-    menuId: "newAttachMenu",
     textInputId: "ticketFirstMessage",
     imgInputId: "newTicketImageInput",
     fileInputId: "newTicketFileInput",
@@ -844,8 +826,6 @@ function isValidEmail(email) {
 
   const replyComposer = createComposerController({
     pillId: "replyComposerPill",
-    plusBtnId: "replyPlusBtn",
-    menuId: "replyAttachMenu",
     textInputId: "replyMessageInput",
     imgInputId: "replyImageInput",
     fileInputId: "replyFileInput",
@@ -933,6 +913,23 @@ function isValidEmail(email) {
     }
   }
 
+  function syncFilterTabsForRole(isAdmin) {
+    if (!filterTabs) return;
+    filterTabs.querySelectorAll(".sft-btn").forEach((btn) => {
+      const role = btn.dataset.role || "both";
+      const show = role === "both" || (isAdmin ? role === "admin" : role === "visitor");
+      btn.hidden = !show;
+    });
+    if (isAdmin && currentFilter === "open") {
+      currentFilter = "unanswered";
+    } else if (!isAdmin && (currentFilter === "unanswered" || currentFilter === "replied")) {
+      currentFilter = "all";
+    }
+    filterTabs.querySelectorAll(".sft-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.filter === currentFilter);
+    });
+  }
+
   function renderTicketsList() {
     if (!ticketsListEl) return;
     const user = chatApi?.getUser?.();
@@ -941,10 +938,14 @@ function isValidEmail(email) {
       return;
     }
     updateAdminOverviewCounts();
+    const isAdmin = Boolean(chatApi?.isAdmin?.());
     const q = (searchInput?.value || "").trim().toLowerCase();
     const filtered = tickets.filter((tk) => {
-      if (currentFilter === "open" && tk.status === "closed") return false;
-      if (currentFilter === "closed" && tk.status !== "closed") return false;
+      const st = tk.status || "opened";
+      if (currentFilter === "open" && st === "closed") return false;
+      if (currentFilter === "unanswered" && st !== "opened" && st !== "reviewing") return false;
+      if (currentFilter === "replied" && st !== "replied") return false;
+      if (currentFilter === "closed" && st !== "closed") return false;
       if (q) {
         const hay = `${tk.title || ""} ${tk.visitorName || ""} ${tk.visitorEmail || ""} ${tk.lastMessage || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -960,10 +961,14 @@ function isValidEmail(email) {
     ticketsListEl.innerHTML = filtered
       .map((tk) => {
         const active = tk.id === activeTicketId ? "active" : "";
-        const prefix = chatApi?.isAdmin?.() && tk.visitorName ? `${tk.visitorName}: ` : "";
+        const prefix = isAdmin && tk.visitorName ? `${tk.visitorName}: ` : "";
+        const st = tk.status || "opened";
+        const dotCls = st === "closed" ? "is-closed" : st === "replied" ? "is-replied" : "is-unanswered";
+        const dotHtml = isAdmin ? `<span class="sti-dot ${dotCls}" title="${escapeHtml(t(st))}"></span>` : "";
         return `
           <button type="button" class="support-ticket-item ${active}" data-ticket-id="${escapeHtml(tk.id)}">
             <div class="sti-top">
+              ${dotHtml}
               <strong>${escapeHtml(tk.title || "Support Chat")}</strong>
               <span class="sti-time">${escapeHtml(formatRelativeTime(tk.updatedAt))}</span>
             </div>
@@ -1235,9 +1240,19 @@ function isValidEmail(email) {
     chatApi?.acceptSsoUser?.();
     authModal.hidden = true;
   });
-  document.getElementById("ssbContinueBtn")?.addEventListener("click", () => { chatApi?.acceptSsoUser?.(); });
+  document.getElementById("ssbContinueBtn")?.addEventListener("click", () => {
+    chatApi?.acceptSsoUser?.();
+    if (settingsModal) settingsModal.hidden = true;
+  });
+  npdSsoBtn?.addEventListener("click", () => {
+    chatApi?.acceptSsoUser?.();
+    if (navDropdown) navDropdown.hidden = true;
+  });
   document.getElementById("hgSsoUseOtherBtn")?.addEventListener("click", () => syncAuthModalPanels(true));
-  document.getElementById("ssbSwitchBtn")?.addEventListener("click", () => openAuthModal(true));
+  document.getElementById("ssbSwitchBtn")?.addEventListener("click", () => {
+    if (settingsModal) settingsModal.hidden = true;
+    openAuthModal(true);
+  });
   document.getElementById("hgSsoSkipBtn")?.addEventListener("click", () => {
     chatApi?.declineSsoUser?.();
     authModal.hidden = true;
@@ -1335,12 +1350,21 @@ function isValidEmail(email) {
     if (user) {
       if (npdSignedOutGroup) npdSignedOutGroup.hidden = true;
       if (npdSignedInGroup) npdSignedInGroup.hidden = false;
-      if (ssoBanner) ssoBanner.hidden = true;
+      if (settingsSsoBox) settingsSsoBox.hidden = true;
+      if (npdSsoBtn) npdSsoBtn.hidden = true;
     } else {
       if (npdSignedOutGroup) npdSignedOutGroup.hidden = false;
       if (npdSignedInGroup) npdSignedInGroup.hidden = true;
-      if (ssoBanner) {
-        ssoBanner.hidden = !ssoUser;
+      if (npdSsoBtn) {
+        npdSsoBtn.hidden = !ssoUser;
+        if (ssoUser) {
+          const name = ssoUser.displayName || ssoUser.email?.split("@")[0] || "Account";
+          const txt = document.getElementById("npdSsoText");
+          if (txt) txt.textContent = currentLang === "ar" ? `المتابعة باسم ${name}` : `Continue as ${name}`;
+        }
+      }
+      if (settingsSsoBox) {
+        settingsSsoBox.hidden = !ssoUser;
         if (ssoUser) {
           setAvatarContent(document.getElementById("ssbAvatar"), ssoUser);
           const name = ssoUser.displayName || ssoUser.email?.split("@")[0] || "Account";
@@ -1351,6 +1375,7 @@ function isValidEmail(email) {
       }
     }
     if (adminBadgeEl) adminBadgeEl.hidden = !isAdmin;
+    syncFilterTabsForRole(isAdmin);
     syncRoleStarterVisibility();
     if (!activeTicketId) updateStarterHeaderText();
   }
