@@ -329,10 +329,11 @@ function isValidEmail(email) {
     const code = String(err?.code || "").toLowerCase();
     const raw = String(err?.message || "").toLowerCase();
     const isAr = currentLang === "ar";
+    if (err) console.warn("Support Chat operation error:", code || err?.message);
     if (code.includes("permission-denied") || raw.includes("insufficient permissions") || raw.includes("permission")) {
       return isAr
-        ? "صلاحيات قاعدة البيانات (Firestore Rules) لا تسمح بالإرسال حاليًا — حدّث قواعد Firebase لمجموعة portfolio_tickets."
-        : "Firestore Rules are blocking access to portfolio_tickets. Update rules in Firebase Console.";
+        ? "تعذر إرسال الرسالة حاليًا، يرجى المحاولة مرة أخرى لاحقًا."
+        : "Failed to send message right now. Please try again later.";
     }
     if (code.includes("network-request-failed") || raw.includes("network") || raw.includes("offline")) {
       return isAr ? "تعذر الاتصال بالإنترنت. حاول مرة أخرى." : "Network error. Please check your connection.";
@@ -747,7 +748,10 @@ function isValidEmail(email) {
     function syncUI() {
       const hasAnyAttachment = Boolean(state.imageData || state.fileData || state.audioData);
       const hasContent = Boolean((textInput?.value || "").trim() || hasAnyAttachment);
-      if (pill) pill.classList.toggle("has-content", hasContent);
+      if (pill) {
+        pill.classList.toggle("has-content", hasContent);
+        pill.classList.toggle("has-attachment", hasAnyAttachment);
+      }
       if (pendingRow) pendingRow.hidden = !hasAnyAttachment;
       if (imgPreview) imgPreview.hidden = !state.imageData;
       if (fileChip) fileChip.hidden = !state.fileData;
