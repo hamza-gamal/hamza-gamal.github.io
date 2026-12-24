@@ -8,6 +8,7 @@ service cloud.firestore {
 
     function isPortfolioAdmin() {
       return isSignedIn()
+        && ('email' in request.auth.token)
         && request.auth.token.email == 'thehamzagamal@gmail.com';
     }
 
@@ -27,6 +28,14 @@ service cloud.firestore {
       allow delete: if isPortfolioAdmin();
 
       match /messages/{messageId} {
+        allow read: if isSignedIn()
+          && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
+        allow create: if isSignedIn()
+          && (getAfter(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
+        allow delete: if isPortfolioAdmin();
+      }
+
+      match /media/{mediaId} {
         allow read: if isSignedIn()
           && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
         allow create: if isSignedIn()

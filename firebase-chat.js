@@ -159,22 +159,30 @@
       );
   }
 
-  function normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files } = {}) {
+  const CHUNK_CHAR_LIMIT = 520 * 1024;
+  const resolvedMediaCache = new Map();
+
+  function normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files, videos } = {}) {
     const imgList = Array.isArray(images) && images.length
       ? images.filter(Boolean)
       : (imageData ? [imageData] : []);
     const audList = Array.isArray(audios) && audios.length
       ? audios.filter(Boolean)
       : (audioData ? [audioData] : []);
+    const vidList = Array.isArray(videos)
+      ? videos.filter((v) => v && (v.data || v.mediaId))
+      : [];
     const fileList = Array.isArray(files) && files.length
-      ? files.filter((f) => f && f.data)
+      ? files.filter((f) => f && (f.data || f.mediaId))
       : (fileData ? [{ data: fileData, name: fileName || "Attachment" }] : []);
-    return { imgList, audList, fileList };
+    return { imgList, audList, vidList, fileList };
   }
 
   function previewText(text, media = {}) {
     if (text) return text.slice(0, 160);
-    const { imgList, audList, fileList } = normalizeMediaPayload(media);
+    const { imgList, audList, vidList, fileList } = normalizeMediaPayload(media);
+    if (vidList.length > 1) return `[${vidList.length} Videos]`;
+    if (vidList.length === 1) return "[Video]";
     if (audList.length > 1) return `[${audList.length} Voice Messages]`;
     if (audList.length === 1) return "[Voice Message]";
     if (imgList.length > 1) return `[${imgList.length} Images]`;
@@ -184,7 +192,74 @@
     return "";
   }
 
-  async function createTicket({ title, category, message, imageData, audioData, fileData, fileName, images, audios, files }) {
+  async function storeItemForSync(docRef, item, kind) {
+    const data = String(item?.data || "");
+    if (!data || data.length <= 280 * 1024) {
+      return kind === "audio"
+        ? { data }
+        : { data, name: item?.name || kind, duration: Number(item?.duration || 0), mime: item?.mime || "" };
+    }
+    const mediaId = `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    const totalChunks = Math.ceil(data.length / CHUNK_CHAR_LIMIT);
+    const mediaCol = docRef.collection("media");
+    for (let i = 0; i < totalChunks; i += 1) {
+      const slice = data.slice(i * CHUNK_CHAR_LIMIT, (i + 1) * CHUNK_CHAR_LIMIT);
+      await mediaCol.doc(`${mediaId}_${i}`).set({
+        mediaId,
+        index: i,
+        data: slice,
+        createdAt: Date.now()
+      });
+    }
+    return {
+      chunked: true,
+      mediaId,
+      chunkCount: totalChunks,
+      name: item?.name || kind,
+      duration: Number(item?.duration || 0),
+      mime: item?.mime || ""
+    };
+  }
+
+  async function prepareSyncedMedia(docRef, rawMedia) {
+    const syncedVideos = [];
+    for (const v of rawMedia.vidList) {
+      syncedVideos.push(await storeItemForSync(docRef, v, "video"));
+    }
+    const syncedFiles = [];
+    for (const f of rawMedia.fileList) {
+      syncedFiles.push(await storeItemForSync(docRef, f, "file"));
+    }
+    const syncedAudios = [];
+    for (const a of rawMedia.audList) {
+      const stored = await storeItemForSync(docRef, { data: a }, "audio");
+      syncedAudios.push(stored.chunked ? stored : stored.data);
+    }
+    return {
+      imgList: rawMedia.imgList,
+      vidList: syncedVideos,
+      fileList: syncedFiles,
+      audList: syncedAudios,
+    };
+  }
+
+  async function loadChunkedMedia(ticketId, mediaId) {
+    if (!ticketId || !mediaId) return "";
+    const cacheKey = `${ticketId}:${mediaId}`;
+    if (resolvedMediaCache.has(cacheKey)) return resolvedMediaCache.get(cacheKey);
+    const ref = ticketsRef();
+    if (!ref) return "";
+    const snap = await ref.doc(ticketId).collection("media").where("mediaId", "==", mediaId).get();
+    const parts = snap.docs
+      .map((d) => d.data())
+      .sort((a, b) => Number(a.index || 0) - Number(b.index || 0))
+      .map((d) => d.data || "");
+    const joined = parts.join("");
+    if (joined) resolvedMediaCache.set(cacheKey, joined);
+    return joined;
+  }
+
+  async function createTicket({ title, category, message, imageData, audioData, fileData, fileName, images, audios, files, videos }) {
     const user = getActivePortfolioUser();
     if (!user) throw new Error("auth-required");
     const ref = ticketsRef();
@@ -196,12 +271,17 @@
     const senderName = (user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User").trim();
     const senderEmail = (user.email || user.phoneNumber || "").trim();
     const cleanText = String(message || "").trim();
-    const media = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files });
-    if (!cleanText && !media.imgList.length && !media.audList.length && !media.fileList.length) {
+    const rawMedia = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files, videos });
+    if (!cleanText && !rawMedia.imgList.length && !rawMedia.audList.length && !rawMedia.fileList.length && !rawMedia.vidList.length) {
       throw new Error("Empty message");
     }
 
-    const summary = previewText(cleanText, { images: media.imgList, audios: media.audList, files: media.fileList });
+    const summary = previewText(cleanText, {
+      images: rawMedia.imgList,
+      audios: rawMedia.audList,
+      videos: rawMedia.vidList,
+      files: rawMedia.fileList
+    });
 
     const ticketData = {
       ticketNumber: ticketNum,
@@ -218,29 +298,32 @@
       updatedAt: now
     };
 
+    // Create parent ticket first so media/messages subcollection security rules pass cleanly
+    await docRef.set(ticketData);
+    const synced = await prepareSyncedMedia(docRef, rawMedia);
+
     const msgRef = docRef.collection("messages").doc();
     const msgData = {
       senderRole: isAdminUser(user) ? "admin" : "visitor",
       senderName,
       senderUid: user.uid,
       text: cleanText,
-      images: media.imgList,
-      audios: media.audList,
-      files: media.fileList,
-      imageData: media.imgList[0] || "",
-      audioData: media.audList[0] || "",
-      fileData: media.fileList[0]?.data || "",
-      fileName: media.fileList[0]?.name || "",
+      images: synced.imgList,
+      videos: synced.vidList,
+      audios: synced.audList,
+      files: synced.fileList,
+      imageData: synced.imgList[0] || "",
+      audioData: typeof synced.audList[0] === "string" ? synced.audList[0] : "",
+      fileData: synced.fileList[0] && !synced.fileList[0].chunked ? synced.fileList[0].data : "",
+      fileName: synced.fileList[0]?.name || "",
       createdAt: now
     };
 
-    // Write ticket before initial message so Firestore security rules evaluating get() see the parent ticket doc
-    await docRef.set(ticketData);
     await msgRef.set(msgData);
     return { id: docRef.id, ...ticketData };
   }
 
-  async function sendMessage(ticketId, { text, imageData, audioData, fileData, fileName, images, audios, files }) {
+  async function sendMessage(ticketId, { text, imageData, audioData, fileData, fileName, images, audios, files, videos }) {
     const user = getActivePortfolioUser();
     if (!user) throw new Error("auth-required");
     const ref = ticketsRef();
@@ -249,16 +332,22 @@
     const admin = isAdminUser(user);
     const now = Date.now();
     const cleanText = String(text || "").trim();
-    const media = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files });
-    if (!cleanText && !media.imgList.length && !media.audList.length && !media.fileList.length) return;
+    const rawMedia = normalizeMediaPayload({ imageData, audioData, fileData, fileName, images, audios, files, videos });
+    if (!cleanText && !rawMedia.imgList.length && !rawMedia.audList.length && !rawMedia.fileList.length && !rawMedia.vidList.length) return;
 
     const senderRole = admin ? "admin" : "visitor";
     const senderName = admin
       ? (user.displayName || "Hamza Gamal")
       : (user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User");
-    const summary = previewText(cleanText, { images: media.imgList, audios: media.audList, files: media.fileList });
+    const summary = previewText(cleanText, {
+      images: rawMedia.imgList,
+      audios: rawMedia.audList,
+      videos: rawMedia.vidList,
+      files: rawMedia.fileList
+    });
 
     const docRef = ref.doc(ticketId);
+    const synced = await prepareSyncedMedia(docRef, rawMedia);
     const msgRef = docRef.collection("messages").doc();
     const batch = db.batch();
     batch.set(msgRef, {
@@ -266,13 +355,14 @@
       senderName,
       senderUid: user.uid,
       text: cleanText,
-      images: media.imgList,
-      audios: media.audList,
-      files: media.fileList,
-      imageData: media.imgList[0] || "",
-      audioData: media.audList[0] || "",
-      fileData: media.fileList[0]?.data || "",
-      fileName: media.fileList[0]?.name || "",
+      images: synced.imgList,
+      videos: synced.vidList,
+      audios: synced.audList,
+      files: synced.fileList,
+      imageData: synced.imgList[0] || "",
+      audioData: typeof synced.audList[0] === "string" ? synced.audList[0] : "",
+      fileData: synced.fileList[0] && !synced.fileList[0].chunked ? synced.fileList[0].data : "",
+      fileName: synced.fileList[0]?.name || "",
       createdAt: now
     });
     batch.update(docRef, {
@@ -339,6 +429,7 @@
     savePrefs,
     createTicket,
     sendMessage,
+    loadChunkedMedia,
     updateTicketStatus,
     deleteTicket,
     async updateDisplayName(nextName) {

@@ -703,7 +703,39 @@ function isValidEmail(email) {
     });
   }
 
-  // Shared ChatGPT/Note Composer Controller (inline attach icons, file, photo, live waveform voice recorder)
+  function isVideoFile(file) {
+    if (!file) return false;
+    return String(file.type || "").startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv|avi)$/i.test(file.name || "");
+  }
+
+  function formatDurationShort(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const rem = String(s % 60).padStart(2, "0");
+    return `${m}:${rem}`;
+  }
+
+  function getVideoDurationSec(file) {
+    return new Promise((resolve) => {
+      if (!file) { resolve(null); return; }
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement("video");
+      vid.preload = "metadata";
+      const cleanup = () => { try { URL.revokeObjectURL(url); } catch {} };
+      vid.onloadedmetadata = () => {
+        const dur = Number(vid.duration);
+        cleanup();
+        resolve(Number.isFinite(dur) ? dur : null);
+      };
+      vid.onerror = () => {
+        cleanup();
+        resolve(null);
+      };
+      vid.src = url;
+    });
+  }
+
+  // Shared ChatGPT/Note Composer Controller (inline attach icons, photos, videos < 3m, full-width waveform voice recorder)
   function createComposerController(cfg) {
     const pill = document.getElementById(cfg.pillId);
     const textInput = document.getElementById(cfg.textInputId);
@@ -718,19 +750,24 @@ function isValidEmail(email) {
     const recCancelBtn = document.getElementById(cfg.recCancelBtnId);
     const pendingRow = document.getElementById(cfg.pendingRowId);
 
-    const BAR_COUNT = 34;
+    const BAR_COUNT = 62;
     const waveSpans = [];
     if (waveBarsEl) {
       waveBarsEl.innerHTML = Array.from({ length: BAR_COUNT }, () => '<span class="vwf-bar"></span>').join("");
       waveBarsEl.querySelectorAll(".vwf-bar").forEach((s) => waveSpans.push(s));
     }
 
-    const MAX_ATTACHMENTS = 8;
-    const MAX_PAYLOAD_BYTES = 780 * 1024;
+    const MAX_IMAGES = 9; // Less than 10
+    const MAX_VIDEOS = 3;
+    const MAX_VOICES = 3;
+    const MAX_FILES = 5;
+    const MAX_VIDEO_DURATION_SEC = 180; // Under 3 minutes
+    const MAX_VIDEO_BYTES = 14 * 1024 * 1024;
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
     const REMOVE_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
     const VOICE_WAVE_SVG = '<svg class="voice-chip-wave" viewBox="0 0 20 16" width="16" height="14" aria-hidden="true"><rect x="1.5" y="5" width="2.2" height="6" rx="1.1" fill="currentColor"></rect><rect x="5.2" y="2" width="2.2" height="12" rx="1.1" fill="currentColor"></rect><rect x="8.9" y="4" width="2.2" height="8" rx="1.1" fill="currentColor"></rect><rect x="12.6" y="1.5" width="2.2" height="13" rx="1.1" fill="currentColor"></rect><rect x="16.3" y="4.5" width="2.2" height="7" rx="1.1" fill="currentColor"></rect></svg>';
 
-    const state = { images: [], files: [], audios: [] };
+    const state = { images: [], videos: [], files: [], audios: [] };
     let mediaRecorder = null;
     let recStream = null;
     let audioCtx = null;
@@ -743,61 +780,60 @@ function isValidEmail(email) {
     let autoSendAfterStop = false;
 
     function getTotalCount() {
-      return state.images.length + state.files.length + state.audios.length;
-    }
-
-    function getEncodedBytes(extra = 0) {
-      let bytes = extra;
-      state.images.forEach((s) => { bytes += s.length; });
-      state.audios.forEach((s) => { bytes += s.length; });
-      state.files.forEach((f) => { bytes += (f.data || "").length + (f.name || "").length; });
-      return bytes;
-    }
-
-    function canAcceptAttachment(dataUrl) {
-      if (getTotalCount() >= MAX_ATTACHMENTS) {
-        showToast(currentLang === "ar" ? `الحد الأقصى ${MAX_ATTACHMENTS} مرفقات في الرسالة` : `Maximum ${MAX_ATTACHMENTS} attachments per message.`, "error");
-        return false;
-      }
-      if (getEncodedBytes(dataUrl.length) > MAX_PAYLOAD_BYTES) {
-        showToast(currentLang === "ar" ? "الحجم الإجمالي للمرفقات كبير جدًا لهذه الرسالة" : "Total attachment size is too large for one message.", "error");
-        return false;
-      }
-      return true;
+      return state.images.length + state.videos.length + state.files.length + state.audios.length;
     }
 
     function renderPendingItems() {
       if (!pendingRow) return;
-      const itemsHtml = [];
-      state.images.forEach((src, i) => {
-        itemsHtml.push(`
-          <div class="support-img-preview">
-            <img src="${escapeHtml(src)}" alt="" />
-            <button type="button" data-remove-kind="image" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
-          </div>`);
-      });
-      state.files.forEach((f, i) => {
-        itemsHtml.push(`
+      const lines = [];
+
+      // 1) Images & Videos row at TOP
+      if (state.images.length || state.videos.length) {
+        const mediaCards = [];
+        state.images.forEach((src, i) => {
+          mediaCards.push(`
+            <div class="support-img-preview">
+              <img src="${escapeHtml(src)}" alt="" />
+              <button type="button" data-remove-kind="image" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
+            </div>`);
+        });
+        state.videos.forEach((v, i) => {
+          mediaCards.push(`
+            <div class="support-vid-preview">
+              <video src="${escapeHtml(v.previewUrl)}" muted playsinline preload="metadata"></video>
+              <span class="support-vid-badge"><i class="fa-solid fa-play"></i>${escapeHtml(formatDurationShort(v.duration))}</span>
+              <button type="button" data-remove-kind="video" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
+            </div>`);
+        });
+        lines.push(`<div class="pending-subrow pending-media-line">${mediaCards.join("")}</div>`);
+      }
+
+      // 2) General Files row
+      if (state.files.length) {
+        const fileCards = state.files.map((f, i) => `
           <div class="pending-chip">
             <i class="fa-solid fa-file"></i>
             <span>${escapeHtml(f.name || "File")}</span>
             <button type="button" data-remove-kind="file" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
           </div>`);
-      });
-      state.audios.forEach((_aud, i) => {
-        const label = state.audios.length > 1 ? `${t("voiceReady")} (${i + 1})` : t("voiceReady");
-        itemsHtml.push(`
-          <div class="pending-chip voice">
-            ${VOICE_WAVE_SVG}
-            <span>${escapeHtml(label)}</span>
-            <button type="button" data-remove-kind="audio" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
-          </div>`);
-      });
-      const count = getTotalCount();
-      if (count > 1) {
-        itemsHtml.push(`<span class="composer-pending-count">${count}/${MAX_ATTACHMENTS}</span>`);
+        lines.push(`<div class="pending-subrow pending-files-line">${fileCards.join("")}</div>`);
       }
-      pendingRow.innerHTML = itemsHtml.join("");
+
+      // 3) Voice Notes ALWAYS underneath images/videos/files
+      if (state.audios.length) {
+        const voiceCards = state.audios.map((_aud, i) => {
+          const label = state.audios.length > 1 ? `${t("voiceReady")} (${i + 1})` : t("voiceReady");
+          return `
+            <div class="pending-chip voice">
+              ${VOICE_WAVE_SVG}
+              <span>${escapeHtml(label)}</span>
+              <button type="button" data-remove-kind="audio" data-remove-idx="${i}" aria-label="Remove">${REMOVE_SVG}</button>
+            </div>`;
+        });
+        lines.push(`<div class="pending-subrow pending-voices-line">${voiceCards.join("")}</div>`);
+      }
+
+      pendingRow.innerHTML = lines.join("");
     }
 
     function syncUI() {
@@ -813,7 +849,9 @@ function isValidEmail(email) {
 
     function clearAll() {
       if (textInput) textInput.value = "";
+      state.videos.forEach((v) => { try { if (v.previewUrl) URL.revokeObjectURL(v.previewUrl); } catch {} });
       state.images = [];
+      state.videos = [];
       state.files = [];
       state.audios = [];
       syncUI();
@@ -826,7 +864,10 @@ function isValidEmail(email) {
       const idx = Number(btn.dataset.removeIdx);
       if (!Number.isInteger(idx) || idx < 0) return;
       if (kind === "image") state.images.splice(idx, 1);
-      else if (kind === "file") state.files.splice(idx, 1);
+      else if (kind === "video") {
+        const [removed] = state.videos.splice(idx, 1);
+        try { if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl); } catch {}
+      } else if (kind === "file") state.files.splice(idx, 1);
       else if (kind === "audio") state.audios.splice(idx, 1);
       syncUI();
     });
@@ -836,7 +877,10 @@ function isValidEmail(email) {
       recInterval = null;
       if (waveRaf) cancelAnimationFrame(waveRaf);
       waveRaf = null;
-      waveSpans.forEach((s) => { s.style.height = "4px"; });
+      waveSpans.forEach((s) => {
+        s.style.height = "3px";
+        s.classList.remove("hot");
+      });
       pill?.classList.remove("is-recording");
       if (waveBar) waveBar.hidden = true;
       recStream?.getTracks?.().forEach((tr) => tr.stop());
@@ -858,8 +902,12 @@ function isValidEmail(email) {
         waveSpans.forEach((bar, i) => {
           const idx = Math.min(data.length - 1, Math.floor((i * data.length) / waveSpans.length));
           const amp = data[idx] || 0;
-          const wavePulse = Math.sin(now + i * 0.45) * 2.5 + 3;
-          const h = Math.max(4, Math.min(24, Math.round((amp / 255) * 22 + wavePulse * (amp > 12 ? 0.6 : 0.4))));
+          const isHot = amp > 10;
+          bar.classList.toggle("hot", isHot);
+          const wavePulse = Math.sin(now + i * 0.35) * 1.4 + 2;
+          const h = isHot
+            ? Math.max(4, Math.min(24, Math.round((amp / 255) * 22 + wavePulse)))
+            : 3;
           bar.style.height = `${h}px`;
         });
         waveRaf = requestAnimationFrame(tick);
@@ -867,37 +915,73 @@ function isValidEmail(email) {
       waveRaf = requestAnimationFrame(tick);
     }
 
+    async function handleSelectedFiles(fileList) {
+      const selected = Array.from(fileList || []);
+      for (const file of selected) {
+        if (String(file.type || "").startsWith("image/")) {
+          if (state.images.length >= MAX_IMAGES) {
+            showToast(currentLang === "ar" ? "الحد الأقصى 9 صور في الرسالة (أقل من 10)" : "Maximum 9 images per message (less than 10).", "error");
+            break;
+          }
+          const compressed = await compressImage(file);
+          if (compressed) state.images.push(compressed);
+        } else if (isVideoFile(file)) {
+          if (state.videos.length >= MAX_VIDEOS) {
+            showToast(currentLang === "ar" ? "الحد الأقصى 3 فيديوهات في الرسالة" : "Maximum 3 videos per message.", "error");
+            break;
+          }
+          if (file.size > MAX_VIDEO_BYTES) {
+            showToast(currentLang === "ar" ? "حجم الفيديو كبير جدًا للمزامنة (الحد 14 م.ب)" : "Video file too large to sync (max 14 MB).", "error");
+            continue;
+          }
+          const dur = await getVideoDurationSec(file);
+          if (dur === null || dur >= MAX_VIDEO_DURATION_SEC) {
+            showToast(currentLang === "ar" ? "يجب أن يكون طول الفيديو أقل من 3 دقائق" : "Video must be under 3 minutes.", "error");
+            continue;
+          }
+          const dataUrl = await readFileAsDataUrl(file, MAX_VIDEO_BYTES);
+          if (!dataUrl) continue;
+          state.videos.push({
+            data: dataUrl,
+            name: file.name || "video.mp4",
+            mime: file.type || "video/mp4",
+            duration: dur,
+            previewUrl: URL.createObjectURL(file)
+          });
+        } else {
+          if (state.files.length >= MAX_FILES) {
+            showToast(currentLang === "ar" ? "الحد الأقصى 5 ملفات في الرسالة" : "Maximum 5 files per message.", "error");
+            break;
+          }
+          if (file.size > MAX_FILE_BYTES) {
+            showToast(currentLang === "ar" ? "أقصى حجم للملف الواحد 5 ميجابايت" : "Max size per file is 5 MB.", "error");
+            continue;
+          }
+          const dataUrl = await readFileAsDataUrl(file, MAX_FILE_BYTES);
+          if (!dataUrl) continue;
+          state.files.push({ data: dataUrl, name: file.name });
+        }
+      }
+      syncUI();
+    }
+
     textInput?.addEventListener("input", syncUI);
 
     imgInput?.addEventListener("change", async (e) => {
-      const selected = Array.from(e.target.files || []);
-      for (const file of selected) {
-        const compressed = await compressImage(file);
-        if (!compressed) continue;
-        if (!canAcceptAttachment(compressed)) break;
-        state.images.push(compressed);
-      }
-      syncUI();
+      await handleSelectedFiles(e.target.files);
       e.target.value = "";
     });
 
     fileInput?.addEventListener("change", async (e) => {
-      const selected = Array.from(e.target.files || []);
-      for (const file of selected) {
-        if (file.size > 450 * 1024) {
-          showToast(currentLang === "ar" ? "أقصى حجم للملف الواحد 450 كيلوبايت" : "Max size per file is 450 KB", "error");
-          continue;
-        }
-        const dataUrl = await readFileAsDataUrl(file, 450 * 1024);
-        if (!dataUrl) continue;
-        if (!canAcceptAttachment(dataUrl)) break;
-        state.files.push({ data: dataUrl, name: file.name });
-      }
-      syncUI();
+      await handleSelectedFiles(e.target.files);
       e.target.value = "";
     });
 
     voiceBtn?.addEventListener("click", async () => {
+      if (state.audios.length >= MAX_VOICES) {
+        showToast(currentLang === "ar" ? "الحد الأقصى 3 رسائل صوتية في الرسالة" : "Maximum 3 voice messages per message.", "error");
+        return;
+      }
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
         showToast(currentLang === "ar" ? "تسجيل الصوت غير مدعوم في هذا المتصفح" : "Voice recording is not supported in this browser.", "error");
         return;
@@ -928,12 +1012,15 @@ function isValidEmail(email) {
           stopRecorderUI();
           if (recDiscarded || !recChunks.length) return;
           const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          if (state.audios.length >= MAX_VOICES) {
+            showToast(currentLang === "ar" ? "الحد الأقصى 3 رسائل صوتية في الرسالة" : "Maximum 3 voice messages per message.", "error");
+            return;
+          }
           const audioUrl = await readFileAsDataUrl(blob, 680 * 1024);
           if (!audioUrl) {
             showToast(currentLang === "ar" ? "المقطع الصوتي طويل جدًا (الحد 680 ك.ب)" : "Voice note too large (max 680 KB).", "error");
             return;
           }
-          if (!canAcceptAttachment(audioUrl)) return;
           state.audios.push(audioUrl);
           syncUI();
           if (autoSendAfterStop) cfg.onSendNow?.();
@@ -990,6 +1077,7 @@ function isValidEmail(email) {
       getPayload: () => ({
         text: (textInput?.value || "").trim(),
         images: state.images.slice(),
+        videos: state.videos.map((v) => ({ data: v.data, name: v.name, mime: v.mime, duration: v.duration })),
         files: state.files.slice(),
         audios: state.audios.slice(),
         imageData: state.images[0] || "",
@@ -1164,6 +1252,30 @@ function isValidEmail(email) {
       .join("");
   }
 
+  function hydrateChunkedMediaElements() {
+    if (!messagesListEl || !activeTicketId || !chatApi?.loadChunkedMedia) return;
+    messagesListEl.querySelectorAll("[data-hydrate-media]").forEach(async (slot) => {
+      if (slot.dataset.hydrating === "1") return;
+      slot.dataset.hydrating = "1";
+      const mediaId = slot.dataset.hydrateMedia;
+      const kind = slot.dataset.hydrateKind;
+      const name = slot.dataset.hydrateName || "attachment";
+      try {
+        const dataUrl = await chatApi.loadChunkedMedia(activeTicketId, mediaId);
+        if (!dataUrl || !slot.isConnected) return;
+        if (kind === "video") {
+          slot.outerHTML = `<video class="chat-video-player" controls playsinline src="${escapeHtml(dataUrl)}"></video>`;
+        } else if (kind === "audio") {
+          slot.outerHTML = `<audio class="chat-audio-player" controls src="${escapeHtml(dataUrl)}"></audio>`;
+        } else if (kind === "file") {
+          slot.outerHTML = `<a class="chat-file-link" href="${escapeHtml(dataUrl)}" download="${escapeHtml(name)}"><i class="fa-solid fa-file-arrow-down"></i><span>${escapeHtml(name)}</span></a>`;
+        }
+      } catch {
+        slot.textContent = currentLang === "ar" ? "تعذر تحميل المرفق" : "Failed to load media";
+      }
+    });
+  }
+
   function renderMessages(msgs) {
     if (!messagesListEl) return;
     if (!msgs || !msgs.length) {
@@ -1179,22 +1291,39 @@ function isValidEmail(email) {
           : "";
         const textHtml = m.text ? `<div>${escapeHtml(m.text).replace(/\n/g, "<br>")}</div>` : "";
         const imgs = Array.isArray(m.images) && m.images.length ? m.images : (m.imageData ? [m.imageData] : []);
+        const videos = Array.isArray(m.videos) ? m.videos : [];
         const audios = Array.isArray(m.audios) && m.audios.length ? m.audios : (m.audioData ? [m.audioData] : []);
         const files = Array.isArray(m.files) && m.files.length ? m.files : (m.fileData ? [{ data: m.fileData, name: m.fileName || "File" }] : []);
         const imgHtml = imgs.length
           ? `<div class="chat-bubble-media">${imgs.map((src) => `<img src="${escapeHtml(src)}" alt="Attachment" />`).join("")}</div>`
           : "";
+        const videoHtml = videos
+          .map((v) =>
+            v.chunked && v.mediaId
+              ? `<div class="chat-media-loading" data-hydrate-media="${escapeHtml(v.mediaId)}" data-hydrate-kind="video" data-hydrate-name="${escapeHtml(v.name || "video.mp4")}"><i class="fa-solid fa-spinner fa-spin"></i><span>${escapeHtml(v.name || (currentLang === "ar" ? "جاري تحميل الفيديو..." : "Loading video..."))}</span></div>`
+              : `<video class="chat-video-player" controls playsinline src="${escapeHtml(v.data || "")}"></video>`
+          )
+          .join("");
         const audioHtml = audios
-          .map((src) => `<audio class="chat-audio-player" controls src="${escapeHtml(src)}"></audio>`)
+          .map((a) =>
+            typeof a === "object" && a?.chunked && a?.mediaId
+              ? `<div class="chat-media-loading" data-hydrate-media="${escapeHtml(a.mediaId)}" data-hydrate-kind="audio"><i class="fa-solid fa-spinner fa-spin"></i><span>${escapeHtml(currentLang === "ar" ? "جاري تحميل الصوت..." : "Loading voice...")}</span></div>`
+              : `<audio class="chat-audio-player" controls src="${escapeHtml(typeof a === "string" ? a : (a?.data || ""))}"></audio>`
+          )
           .join("");
         const fileHtml = files
-          .map((f) => `<a class="chat-file-link" href="${escapeHtml(f.data)}" download="${escapeHtml(f.name || "attachment")}"><i class="fa-solid fa-file-arrow-down"></i><span>${escapeHtml(f.name || "File")}</span></a>`)
+          .map((f) =>
+            f.chunked && f.mediaId
+              ? `<div class="chat-media-loading" data-hydrate-media="${escapeHtml(f.mediaId)}" data-hydrate-kind="file" data-hydrate-name="${escapeHtml(f.name || "File")}"><i class="fa-solid fa-spinner fa-spin"></i><span>${escapeHtml(f.name || "Loading...")}</span></div>`
+              : `<a class="chat-file-link" href="${escapeHtml(f.data)}" download="${escapeHtml(f.name || "attachment")}"><i class="fa-solid fa-file-arrow-down"></i><span>${escapeHtml(f.name || "File")}</span></a>`
+          )
           .join("");
         return `
           <div class="chat-bubble ${cls}">
             ${senderHtml}
             ${textHtml}
             ${imgHtml}
+            ${videoHtml}
             ${audioHtml}
             ${fileHtml}
             <div class="chat-time">${escapeHtml(formatClock(m.createdAt))} ${!isAdminMsg ? '<i class="fa-solid fa-check-double"></i>' : ""}</div>
@@ -1202,6 +1331,7 @@ function isValidEmail(email) {
       })
       .join("");
     messagesListEl.scrollTop = messagesListEl.scrollHeight;
+    hydrateChunkedMediaElements();
   }
 
   function syncRoleStarterVisibility() {
@@ -1290,7 +1420,7 @@ function isValidEmail(email) {
 
     const title = (subjectInput?.value || "").trim() || (currentLang === "ar" ? "استفسار من الموقع" : "Portfolio Inquiry");
     const payload = newComposer.getPayload();
-    const hasMedia = payload.images.length || payload.files.length || payload.audios.length;
+    const hasMedia = payload.images.length || payload.videos.length || payload.files.length || payload.audios.length;
     if (!payload.text && !hasMedia) {
       showToast(t("msgPh"), "error");
       newComposer.textInput?.focus();
@@ -1303,6 +1433,7 @@ function isValidEmail(email) {
         title,
         message: payload.text,
         images: payload.images,
+        videos: payload.videos,
         files: payload.files,
         audios: payload.audios,
         imageData: payload.imageData,
@@ -1312,7 +1443,7 @@ function isValidEmail(email) {
       });
       const pingSummary =
         payload.text ||
-        (payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
+        (payload.videos.length ? `[Videos ×${payload.videos.length}]` : payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
       sendWeb3FormsEmailPing({
         ticketNumber: created.ticketNumber,
         title,
@@ -1336,7 +1467,7 @@ function isValidEmail(email) {
     if (!chatApi?.getUser?.()) { openAuthModal(); return; }
     if (!activeTicketId) return;
     const payload = replyComposer.getPayload();
-    const hasMedia = payload.images.length || payload.files.length || payload.audios.length;
+    const hasMedia = payload.images.length || payload.videos.length || payload.files.length || payload.audios.length;
     if (!payload.text && !hasMedia) return;
 
     const tk = tickets.find((x) => x.id === activeTicketId);
@@ -1347,7 +1478,7 @@ function isValidEmail(email) {
       if (!chatApi.isAdmin()) {
         const pingSummary =
           payload.text ||
-          (payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
+          (payload.videos.length ? `[Videos ×${payload.videos.length}]` : payload.audios.length ? `[Voice ×${payload.audios.length}]` : payload.files.length ? `[Files ×${payload.files.length}]` : `[Images ×${payload.images.length}]`);
         sendWeb3FormsEmailPing({
           ticketNumber: tk?.ticketNumber,
           title: tk?.title || "Reply",
