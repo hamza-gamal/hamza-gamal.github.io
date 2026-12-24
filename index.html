@@ -52,7 +52,7 @@
     <!-- Styles & Icons -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#0d1117" />
-    <link rel="stylesheet" href="style.css?v=42" />
+    <link rel="stylesheet" href="style.css?v=43" />
     <link rel="icon" href="images/HG.png" type="image/png" />
     <link rel="apple-touch-icon" href="images/HG.png" />
 
@@ -563,7 +563,7 @@
           <div class="stp-top-row">
             <span class="stp-brand-label" data-i18n="ticketsDrawerTitle">Conversations</span>
             <button type="button" class="rail-icon-btn small" id="drawerCloseBtn" aria-label="Close Sidebar">
-              <i class="fa-solid fa-xmark"></i>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>
           <button type="button" class="support-primary-btn full" id="openNewTicketBtn">
@@ -710,7 +710,7 @@
                     </div>
                     <!-- Inline Voice Waveform (replaces bar inside SAME capsule!) -->
                     <div class="voice-inline-wave" id="newVoiceWaveBar" hidden>
-                      <button type="button" class="viw-cancel" id="newVoiceCancelBtn" aria-label="Cancel">&times;</button>
+                      <button type="button" class="viw-cancel" id="newVoiceCancelBtn" aria-label="Cancel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                       <div class="viw-bars" id="newVoiceBars"></div>
                       <span class="viw-timer" id="newVoiceTimer">0:00</span>
                       <div class="viw-end-actions">
@@ -722,17 +722,17 @@
                   <div class="composer-pending-row" id="newPendingRow" hidden>
                     <div class="support-img-preview" id="newTicketImgPreview" hidden>
                       <img id="newTicketPreviewThumb" alt="" />
-                      <button type="button" id="clearNewTicketImgBtn">&times;</button>
+                      <button type="button" id="clearNewTicketImgBtn" aria-label="Remove"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                     </div>
                     <div class="pending-chip" id="newTicketFileChip" hidden>
                       <i class="fa-solid fa-file"></i>
                       <span id="newTicketFileName"></span>
-                      <button type="button" id="clearNewTicketFileBtn">&times;</button>
+                      <button type="button" id="clearNewTicketFileBtn" aria-label="Remove"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                     </div>
                     <div class="pending-chip voice" id="newTicketVoiceChip" hidden>
                       <i class="fa-solid fa-wave-square"></i>
                       <span data-i18n="voiceReady">Voice message ready</span>
-                      <button type="button" id="clearNewTicketVoiceBtn">&times;</button>
+                      <button type="button" id="clearNewTicketVoiceBtn" aria-label="Remove"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                     </div>
                   </div>
                 </div>
@@ -772,7 +772,7 @@
                     <button type="submit" class="composer-send-btn" id="replySendBtn" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
                   </div>
                   <div class="voice-inline-wave" id="replyVoiceWaveBar" hidden>
-                    <button type="button" class="viw-cancel" id="replyVoiceCancelBtn" aria-label="Cancel">&times;</button>
+                    <button type="button" class="viw-cancel" id="replyVoiceCancelBtn" aria-label="Cancel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                     <div class="viw-bars" id="replyVoiceBars"></div>
                     <span class="viw-timer" id="replyVoiceTimer">0:00</span>
                     <div class="viw-end-actions">
@@ -784,17 +784,17 @@
                 <div class="composer-pending-row" id="replyPendingRow" hidden>
                   <div class="support-img-preview" id="replyImgPreview" hidden>
                     <img id="replyPreviewThumb" alt="" />
-                    <button type="button" id="clearReplyImgBtn">&times;</button>
+                    <button type="button" id="clearReplyImgBtn" aria-label="Remove"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                   </div>
                   <div class="pending-chip" id="replyFileChip" hidden>
                     <i class="fa-solid fa-file"></i>
                     <span id="replyFileName"></span>
-                    <button type="button" id="clearReplyFileBtn">&times;</button>
+                    <button type="button" id="clearReplyFileBtn" aria-label="Remove"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                   </div>
                   <div class="pending-chip voice" id="replyVoiceChip" hidden>
                     <i class="fa-solid fa-wave-square"></i>
                     <span data-i18n="voiceReady">Voice message ready</span>
-                    <button type="button" id="clearReplyVoiceBtn">&times;</button>
+                    <button type="button" id="clearReplyVoiceBtn" aria-label="Remove"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                   </div>
                 </div>
               </div>
@@ -806,7 +806,7 @@
       <!-- Account / Profile Modal (Exact Note Profile replica) -->
       <div class="hg-auth-backdrop" id="hgAccountModal" hidden>
         <div class="hg-note-modal" role="dialog" aria-modal="true">
-          <button type="button" class="hg-note-close" id="closeAccountModalBtn">&times;</button>
+          <button type="button" class="hg-note-close" id="closeAccountModalBtn" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
           <div class="hg-profile-top-head">
             <h3 data-i18n="profileTitle">Profile</h3>
             <p data-i18n="profileSub">Manage your account details.</p>
@@ -839,7 +839,7 @@
       <!-- Settings Modal (Codev Note Replica: Language + FAQ Accordion + Sign Out) -->
       <div class="hg-auth-backdrop" id="hgSettingsModal" hidden>
         <div class="hg-note-modal hg-settings-modal" role="dialog" aria-modal="true">
-          <button type="button" class="hg-note-close" id="closeSettingsModalBtn">&times;</button>
+          <button type="button" class="hg-note-close" id="closeSettingsModalBtn" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
           <div class="hg-profile-top-head">
             <h3 data-i18n="settingsTitle">Settings</h3>
             <p data-i18n="settingsDesc">Language, help, and account preferences synced across devices.</p>
@@ -866,7 +866,7 @@
                 <small data-i18n="langSub">Choose English or Arabic. Layout direction updates automatically.</small>
               </div>
               <button type="button" class="hg-lang-pill-btn" id="settingsLangToggleBtn">
-                <i class="fa-solid fa-language"></i>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                 <span id="settingsLangText">English</span>
               </button>
             </div>
@@ -887,7 +887,7 @@
       <!-- Note-style Centered Sign-In Modal (+ Meta SSO Panel) -->
       <div class="hg-auth-backdrop" id="supportAuthModal" hidden>
         <div class="hg-note-modal hg-auth-center" role="dialog" aria-modal="true">
-          <button type="button" class="hg-note-close" id="closeSupportAuthBtn">&times;</button>
+          <button type="button" class="hg-note-close" id="closeSupportAuthBtn" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
 
           <div id="hgSsoPanel" hidden>
             <div class="hg-auth-logo-squircle"><img src="images/HG.png" alt="HG" /></div>
@@ -1069,7 +1069,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-    <script src="firebase-chat.js?v=42"></script>
-    <script src="script.js?v=42"></script>
+    <script src="firebase-chat.js?v=43"></script>
+    <script src="script.js?v=43"></script>
   </body>
 </html>

@@ -154,7 +154,7 @@ function isValidEmail(email) {
         { q: "Why do I need to sign in to send a message?", a: "Signing in keeps your support conversations synced privately across all your devices so you never lose Hamza's replies." },
         { q: "Can I use my Codev Note or Codev Grid account?", a: "Yes! If you're already signed in on Codev Note, Codev Grid, or Quran, you'll get a 1-click prompt to continue with the same account here." },
         { q: "How fast will Hamza reply?", a: "Every new ticket sends an instant notification to Hamza so he can review and reply directly inside this chat." },
-        { q: "Can I send voice notes, files, or website requests?", a: "Yes — click the + button to attach photos or files, or press the mic icon to record a voice message directly." }
+        { q: "Can I send voice notes, files, or website requests?", a: "Yes — click the paperclip or photo icon to attach files/screenshots, or press the mic icon to record a voice message." }
       ]
     },
     ar: {
@@ -248,7 +248,7 @@ function isValidEmail(email) {
         { q: "ليه لازم أسجل دخول عشان أبعت رسالة؟", a: "تسجيل الدخول بيحفظ محادثاتك ويربطها بحسابك فتقدر تشوف ردود حمزة في أي وقت ومن أي جهاز." },
         { q: "هل أقدر أستخدم نفس حسابي في Codev Note أو Codev Grid؟", a: "أيوه! لو مسجل دخول هناك هيظهرلك اقتراح تلقائي تكمل بنفس الإيميل بضغطة واحدة زي نظام ميتا." },
         { q: "إمتى هيتم الرد على رسالتي؟", a: "أول ما تفتح محادثة بيوصل تنبيه فوري لحمزة ويتم متابعة حالتك (اتفتحت ← قيد المراجعة ← اترد عليك)." },
-        { q: "ينفع أبعت رسالة صوتية أو ملفات أو طلب تصميم موقع؟", a: "أكيد — اضغط علامة + لإرفاق صورة أو ملف، أو علامة المايك لتسجيل رسالة صوتية مباشرة." }
+        { q: "ينفع أبعت رسالة صوتية أو ملفات أو طلب تصميم موقع؟", a: "أكيد — اضغط أيقونة الملف أو الصورة مباشرة داخل الشريط، أو علامة المايك لتسجيل رسالة صوتية حية." }
       ]
     }
   };
@@ -264,7 +264,7 @@ function isValidEmail(email) {
       <div class="hg-faq-item">
         <button type="button" class="hg-faq-q">
           <span>${item.q}</span>
-          <i class="fa-solid fa-chevron-right"></i>
+          <svg class="hg-faq-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="hg-faq-a">${item.a}</div>
       </div>`

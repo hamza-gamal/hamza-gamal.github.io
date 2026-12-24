@@ -9,7 +9,7 @@
     appId: "1:592566520210:web:57bf5c0c38aa05c9b5194b"
   };
 
-  const ADMIN_EMAILS = ["thehamzagamal@gmail.com", "hamzagamaldev@gmail.com"];
+  const ADMIN_EMAILS = ["thehamzagamal@gmail.com"];
   const ACCEPTED_KEY = "hg_portfolio_auth_accepted_uid";
   const DECLINED_KEY = "hg_portfolio_sso_declined_uid";
 
