@@ -90,7 +90,7 @@ service cloud.firestore {
           && (get(/databases/$(database)/documents/codev_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isCodevStaff());
         allow create: if isSignedIn()
           && (isCodevStaff() || (isNotBanned() && getAfter(/databases/$(database)/documents/codev_tickets/$(ticketId)).data.ownerUid == request.auth.uid));
-        allow update, delete: if isCodevStaff()
+        allow update, delete: if isPortfolioAdmin()
           || (isSignedIn() && isNotBanned() && resource.data.senderUid == request.auth.uid);
       }
 

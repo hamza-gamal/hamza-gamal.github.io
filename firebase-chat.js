@@ -153,6 +153,15 @@
     await ref.doc(ticketId).update({ pinned: Boolean(pinned) });
   }
 
+  async function renameTicket(ticketId, nextTitle) {
+    const user = getActivePortfolioUser();
+    if (!user || !isAdminUser(user)) throw new Error("admin-required");
+    const ref = ticketsRef();
+    const clean = String(nextTitle || "").trim().slice(0, 120);
+    if (!ref || !ticketId || !clean) return;
+    await ref.doc(ticketId).update({ title: clean, updatedAt: Date.now() });
+  }
+
   async function markTicketSeen(ticketId) {
     const user = getActivePortfolioUser();
     if (!user || !isAdminUser(user)) return;
@@ -605,6 +614,7 @@
     isBanned: () => Boolean(currentBanInfo),
     setUserBanned,
     setTicketPinned,
+    renameTicket,
     markTicketSeen,
     getAdminEmailRelayUrl,
     saveAdminEmailRelayUrl,

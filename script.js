@@ -40,9 +40,24 @@ skillExampleToggle?.addEventListener("click", () => {
   skillExampleToggle.textContent = isVisible ? "Hide Example" : "Example";
 });
 
+let toastHovered = false;
+let toastRemain = 4200;
+let toastStartedAt = 0;
+
+function scheduleToastDismiss(delay) {
+  clearTimeout(toastTimeout);
+  toastRemain = Math.max(400, delay);
+  toastStartedAt = Date.now();
+  toastTimeout = setTimeout(() => {
+    if (toastHovered || toast?.matches?.(":hover")) return;
+    dismissToast(0, 1);
+  }, toastRemain);
+}
+
 function dismissToast(swipeDirX = 0, swipeDirY = 1) {
   if (!toast) return;
   clearTimeout(toastTimeout);
+  toastHovered = false;
   toast.classList.remove("is-dragging");
   const tx = swipeDirX ? `${swipeDirX * 140}px` : "0px";
   const ty = swipeDirY > 0 && !swipeDirX ? "36px" : "0px";
@@ -57,6 +72,7 @@ function dismissToast(swipeDirX = 0, swipeDirY = 1) {
 function showToast(message, type = "success") {
   if (!toast) return;
   clearTimeout(toastTimeout);
+  toastHovered = false;
   toast.style.transform = "";
   toast.style.opacity = "";
   toast.textContent = message;
@@ -65,9 +81,7 @@ function showToast(message, type = "success") {
   void toast.offsetWidth;
   toast.classList.add("show");
 
-  toastTimeout = setTimeout(() => {
-    dismissToast(0, 1);
-  }, 4200);
+  scheduleToastDismiss(4200);
 }
 
 if (toast) {
@@ -77,12 +91,23 @@ if (toast) {
   let curY = 0;
   let isDraggingToast = false;
 
-  toast.addEventListener("pointerenter", () => clearTimeout(toastTimeout));
-  toast.addEventListener("pointerleave", () => {
+  const pauseToastTimer = () => {
+    if (!toast.classList.contains("show") || toastHovered) return;
+    toastHovered = true;
+    clearTimeout(toastTimeout);
+    toastRemain = Math.max(400, toastRemain - (Date.now() - toastStartedAt));
+  };
+  const resumeToastTimer = () => {
+    if (!toastHovered) return;
+    toastHovered = false;
     if (toast.classList.contains("show") && !isDraggingToast) {
-      toastTimeout = setTimeout(() => dismissToast(0, 1), 2400);
+      scheduleToastDismiss(toastRemain);
     }
-  });
+  };
+  toast.addEventListener("mouseenter", pauseToastTimer);
+  toast.addEventListener("pointerenter", pauseToastTimer);
+  toast.addEventListener("mouseleave", resumeToastTimer);
+  toast.addEventListener("pointerleave", resumeToastTimer);
 
   toast.addEventListener("pointerdown", (e) => {
     if (!toast.classList.contains("show")) return;
@@ -148,10 +173,10 @@ function isValidEmail(email) {
       welcomeAskTitle: "How can Hamza help you today?",
       welcomeAskSub: "Choose a topic or type your message below to chat live.",
       sectionLanguage: "LANGUAGE",
-      adminBadge: "Admin",
+      adminBadge: "Management",
       adminControlsLabel: "Manage:",
-      adminOverviewTitle: "Admin Support Inbox",
-      adminOverviewDesc: "Select any visitor ticket from the side list to read, reply live, pause/close, or delete it.",
+      adminOverviewTitle: "Support Management Console",
+      adminOverviewDesc: "Select any client conversation from the menu or recent list to respond and manage its status.",
       aovTotal: "Total",
       aovWaiting: "Active",
       stopTicketBtn: "Close / Stop",
@@ -255,10 +280,10 @@ function isValidEmail(email) {
       welcomeAskTitle: "أهلاً بك، كيف أقدر أساعدك النهاردة؟",
       welcomeAskSub: "اختر موضوعًا أو اكتب رسالتك مباشرة للتواصل مع حمزة.",
       sectionLanguage: "اللغة",
-      adminBadge: "المدير",
+      adminBadge: "الإدارة",
       adminControlsLabel: "إدارة:",
-      adminOverviewTitle: "صندوق رسائل المدير",
-      adminOverviewDesc: "اختر أي محادثة من القائمة الجانبية لقراءتها أو الرد المباشر أو إيقاف الطلب أو حذفه.",
+      adminOverviewTitle: "لوحة إدارة الدعم الفني",
+      adminOverviewDesc: "اختر أي محادثة من القائمة الجانبية أو الأخيرة للرد المباشر وتحديث حالة الطلب.",
       aovTotal: "الإجمالي",
       aovWaiting: "نشطة",
       stopTicketBtn: "إيقاف / إغلاق",
@@ -1328,20 +1353,40 @@ function isValidEmail(email) {
   let undoTimer = null;
   let undoBanContext = null;
 
+  let undoHovered = false;
+  let undoRemain = 6500;
+  let undoStartedAt = 0;
+  function scheduleUndoHide(delay) {
+    clearTimeout(undoTimer);
+    undoRemain = Math.max(500, delay);
+    undoStartedAt = Date.now();
+    undoTimer = setTimeout(() => {
+      if (undoHovered || undoBarEl?.matches?.(":hover")) return;
+      if (undoBarEl) undoBarEl.hidden = true;
+      undoBanContext = null;
+    }, undoRemain);
+  }
+  undoBarEl?.addEventListener("mouseenter", () => {
+    undoHovered = true;
+    clearTimeout(undoTimer);
+    undoRemain = Math.max(500, undoRemain - (Date.now() - undoStartedAt));
+  });
+  undoBarEl?.addEventListener("mouseleave", () => {
+    undoHovered = false;
+    if (undoBarEl && !undoBarEl.hidden && undoBanContext) scheduleUndoHide(undoRemain);
+  });
+
   function showBanUndoBar(uid, info, revertedToBanned) {
     if (!undoBarEl) return;
     undoBanContext = { uid, info, revertBan: revertedToBanned };
+    undoHovered = false;
     if (undoLabelEl) {
       undoLabelEl.textContent = revertedToBanned
         ? (currentLang === "ar" ? "تم فك الحظر عن المستخدم" : "User unbanned")
         : (currentLang === "ar" ? "تم حظر المستخدم" : "User banned");
     }
     undoBarEl.hidden = false;
-    clearTimeout(undoTimer);
-    undoTimer = setTimeout(() => {
-      undoBarEl.hidden = true;
-      undoBanContext = null;
-    }, 6500);
+    scheduleUndoHide(6500);
   }
 
   undoActionBtn?.addEventListener("click", async () => {
@@ -1752,6 +1797,8 @@ function isValidEmail(email) {
     if (activeStatusChip) activeStatusChip.hidden = true;
     if (stepperEl) stepperEl.hidden = true;
     if (adminBarEl) adminBarEl.hidden = true;
+    const renameBtn = document.getElementById("adminRenameTicketBtn");
+    if (renameBtn) renameBtn.hidden = true;
     if (closedBannerEl) closedBannerEl.hidden = true;
     if (messagesWrap) messagesWrap.hidden = true;
     if (newPanel) newPanel.hidden = false;
@@ -1811,6 +1858,8 @@ function isValidEmail(email) {
 
     const isAdmin = Boolean(chatApi?.isAdmin?.());
     if (adminBarEl) adminBarEl.hidden = !isAdmin;
+    const renameBtnEl = document.getElementById("adminRenameTicketBtn");
+    if (renameBtnEl) renameBtnEl.hidden = !isAdmin;
     const pinBtnEl = document.getElementById("adminPinBtn");
     if (pinBtnEl) {
       pinBtnEl.classList.toggle("is-active", Boolean(tk.pinned));
@@ -2053,6 +2102,44 @@ function isValidEmail(email) {
         if (ev.key === "Escape") { ev.preventDefault(); cancelEdit(); }
       });
     }
+  });
+
+  const renameTicketBtnEl = document.getElementById("adminRenameTicketBtn");
+  renameTicketBtnEl?.addEventListener("click", () => {
+    if (!activeTicketId || !chatApi?.isAdmin?.() || !activeTitleEl) return;
+    const tk = tickets.find((x) => x.id === activeTicketId);
+    if (!tk || activeTitleEl.parentElement?.querySelector(".sch-rename-input")) return;
+    const oldTitle = tk.title || activeTitleEl.textContent || "";
+    activeTitleEl.hidden = true;
+    renameTicketBtnEl.hidden = true;
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "sch-rename-input";
+    inp.value = oldTitle;
+    inp.maxLength = 120;
+    activeTitleEl.before(inp);
+    inp.focus();
+    inp.select();
+    const finish = async (save) => {
+      const next = (inp.value || "").trim();
+      inp.remove();
+      activeTitleEl.hidden = false;
+      renameTicketBtnEl.hidden = false;
+      if (save && next && next !== oldTitle) {
+        try {
+          await chatApi?.renameTicket?.(activeTicketId, next);
+          activeTitleEl.textContent = next;
+          showToast(currentLang === "ar" ? "تم تغيير عنوان المحادثة" : "Conversation renamed");
+        } catch {
+          showToast(currentLang === "ar" ? "تعذر تغيير العنوان" : "Could not rename", "error");
+        }
+      }
+    };
+    inp.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") { ev.preventDefault(); finish(true); }
+      if (ev.key === "Escape") { ev.preventDefault(); finish(false); }
+    });
+    inp.addEventListener("blur", () => finish(true), { once: true });
   });
 
   adminBarEl?.addEventListener("click", async (e) => {
