@@ -12,6 +12,14 @@ service cloud.firestore {
         && request.auth.token.email == 'thehamzagamal@gmail.com';
     }
 
+    function isCodevStaff() {
+      return isPortfolioAdmin() || (
+        isSignedIn()
+        && ('email' in request.auth.token)
+        && exists(/databases/$(database)/documents/codev_staff/$(request.auth.token.email))
+      );
+    }
+
     function isNotBanned() {
       return !exists(/databases/$(database)/documents/banned_users/$(request.auth.uid));
     }
@@ -55,6 +63,40 @@ service cloud.firestore {
           && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
         allow create: if isSignedIn()
           && (isPortfolioAdmin() || (isNotBanned() && getAfter(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid));
+        allow delete: if isPortfolioAdmin();
+      }
+    }
+
+    // CODEV Team Members Directory (only Hamza adds/removes staff)
+    match /codev_staff/{emailKey} {
+      allow read: if isSignedIn();
+      allow write: if isPortfolioAdmin();
+    }
+
+    // CODEV Studio Live Team Support Tickets (Team Staff & Hamza reply to visitors)
+    match /codev_tickets/{ticketId} {
+      allow create: if isSignedIn()
+        && isNotBanned()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isCodevStaff());
+      allow update: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isCodevStaff());
+      allow delete: if isPortfolioAdmin();
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn()
+          && (get(/databases/$(database)/documents/codev_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isCodevStaff());
+        allow create: if isSignedIn()
+          && (isCodevStaff() || (isNotBanned() && getAfter(/databases/$(database)/documents/codev_tickets/$(ticketId)).data.ownerUid == request.auth.uid));
+        allow delete: if isPortfolioAdmin();
+      }
+
+      match /media/{mediaId} {
+        allow read: if isSignedIn()
+          && (get(/databases/$(database)/documents/codev_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isCodevStaff());
+        allow create: if isSignedIn()
+          && (isCodevStaff() || (isNotBanned() && getAfter(/databases/$(database)/documents/codev_tickets/$(ticketId)).data.ownerUid == request.auth.uid));
         allow delete: if isPortfolioAdmin();
       }
     }

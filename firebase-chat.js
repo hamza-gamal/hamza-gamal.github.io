@@ -401,6 +401,7 @@
       files: rawMedia.fileList
     });
     const admin = isAdminUser(user);
+    const senderPhoto = admin ? "images/HG.png" : String(arguments[0]?.senderPhoto || user.photoURL || "");
 
     const ticketData = {
       ticketNumber: ticketNum,
@@ -413,7 +414,7 @@
       visitorName: senderName,
       visitorEmail: senderEmail,
       visitorPhone: String(user.phoneNumber || ""),
-      visitorPhoto: user.photoURL || "",
+      visitorPhoto: senderPhoto,
       lastMessage: summary,
       lastSenderRole: admin ? "admin" : "visitor",
       createdAt: now,
@@ -428,7 +429,8 @@
     const deliveredAt = Date.now();
     const msgData = {
       senderRole: admin ? "admin" : "visitor",
-      senderName,
+      senderName: admin ? "Hamza Gamal" : senderName,
+      senderPhoto,
       senderUid: user.uid,
       text: cleanText,
       images: synced.imgList,
@@ -465,8 +467,9 @@
 
     const senderRole = admin ? "admin" : "visitor";
     const senderName = admin
-      ? (user.displayName || "Hamza Gamal")
+      ? "Hamza Gamal"
       : (user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User");
+    const senderPhoto = admin ? "images/HG.png" : String(arguments[1]?.senderPhoto || user.photoURL || "");
     const summary = previewText(cleanText, {
       images: rawMedia.imgList,
       audios: rawMedia.audList,
@@ -482,6 +485,7 @@
     batch.set(msgRef, {
       senderRole,
       senderName,
+      senderPhoto,
       senderUid: user.uid,
       text: cleanText,
       images: synced.imgList,

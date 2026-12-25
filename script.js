@@ -40,12 +40,12 @@ skillExampleToggle?.addEventListener("click", () => {
   skillExampleToggle.textContent = isVisible ? "Hide Example" : "Example";
 });
 
-function dismissToast(swipeDirX = 0, swipeDirY = -1) {
+function dismissToast(swipeDirX = 0, swipeDirY = 1) {
   if (!toast) return;
   clearTimeout(toastTimeout);
   toast.classList.remove("is-dragging");
-  const tx = swipeDirX ? `calc(-50% + ${swipeDirX * 140}px)` : "-50%";
-  const ty = swipeDirY < 0 && !swipeDirX ? "-36px" : "0px";
+  const tx = swipeDirX ? `${swipeDirX * 140}px` : "0px";
+  const ty = swipeDirY > 0 && !swipeDirX ? "36px" : "0px";
   toast.style.transform = `translate(${tx}, ${ty}) scale(0.95)`;
   toast.classList.remove("show");
   setTimeout(() => {
@@ -61,10 +61,12 @@ function showToast(message, type = "success") {
   toast.style.opacity = "";
   toast.textContent = message;
   toast.className = "";
-  toast.classList.add(type, "show");
+  toast.classList.add(type);
+  void toast.offsetWidth;
+  toast.classList.add("show");
 
   toastTimeout = setTimeout(() => {
-    dismissToast(0, -1);
+    dismissToast(0, 1);
   }, 4200);
 }
 
@@ -78,7 +80,7 @@ if (toast) {
   toast.addEventListener("pointerenter", () => clearTimeout(toastTimeout));
   toast.addEventListener("pointerleave", () => {
     if (toast.classList.contains("show") && !isDraggingToast) {
-      toastTimeout = setTimeout(() => dismissToast(0, -1), 2400);
+      toastTimeout = setTimeout(() => dismissToast(0, 1), 2400);
     }
   });
 
@@ -96,10 +98,10 @@ if (toast) {
 
   toast.addEventListener("pointermove", (e) => {
     if (!isDraggingToast) return;
-    curX = e.clientX - dragStartX;
-    curY = Math.min(18, e.clientY - dragStartY);
-    toast.style.transform = `translate(calc(-50% + ${curX}px), ${curY}px)`;
-    const fade = Math.max(0.25, 1 - (Math.abs(curX) + Math.max(0, -curY)) / 140);
+    curX = Math.min(24, e.clientX - dragStartX);
+    curY = Math.max(-12, e.clientY - dragStartY);
+    toast.style.transform = `translate(${curX}px, ${curY}px)`;
+    const fade = Math.max(0.25, 1 - (Math.abs(curX) + Math.max(0, curY)) / 140);
     toast.style.opacity = String(fade);
   });
 
@@ -108,12 +110,12 @@ if (toast) {
     isDraggingToast = false;
     toast.classList.remove("is-dragging");
     try { toast.releasePointerCapture(e.pointerId); } catch {}
-    if (Math.abs(curX) > 48 || curY < -22) {
-      dismissToast(curX > 20 ? 1 : curX < -20 ? -1 : 0, curY < -15 ? -1 : 0);
+    if (curX < -42 || curY > 22) {
+      dismissToast(curX < -20 ? -1 : 0, curY > 15 ? 1 : 0);
     } else {
       toast.style.transform = "";
       toast.style.opacity = "";
-      toastTimeout = setTimeout(() => dismissToast(0, -1), 2800);
+      toastTimeout = setTimeout(() => dismissToast(0, 1), 2800);
     }
   };
   toast.addEventListener("pointerup", endToastDrag);
@@ -1577,6 +1579,25 @@ function isValidEmail(email) {
   const SINGLE_TICK_SVG = '<svg width="14" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.5 6.5 6.2 10 13.5 2.5"/></svg>';
   const DOUBLE_TICK_SVG = '<svg width="17" height="11" viewBox="0 0 21 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1.8 6.5 5.4 10 12.2 2.5"/><polyline points="7.5 6.5 11.1 10 18.5 2.5"/></svg>';
 
+  const VERIFY_BADGE_SVG = '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8.5 6.5 12 13 4.5"/></svg>';
+  function renderSenderRow(m, activeTk) {
+    const isAdminMsg = m.senderRole === "admin";
+    if (isAdminMsg) {
+      return `
+        <div class="chat-sender is-admin-id">
+          <img class="chat-sender-avatar is-hg-logo" src="images/HG.png" alt="HG" />
+          <span>${escapeHtml(m.senderName || "Hamza Gamal")}</span>
+          <span class="chat-verify-badge is-red" title="Verified Admin">${VERIFY_BADGE_SVG}</span>
+        </div>`;
+    }
+    const name = m.senderName || activeTk?.visitorName || "User";
+    const photo = m.senderPhoto || activeTk?.visitorPhoto || "";
+    const avHtml = photo
+      ? `<img class="chat-sender-avatar" src="${escapeHtml(photo)}" alt="" />`
+      : `<span class="chat-sender-avatar">${escapeHtml(String(name).trim()[0]?.toUpperCase() || "U")}</span>`;
+    return `<div class="chat-sender">${avHtml}<span>${escapeHtml(name)}</span></div>`;
+  }
+
   function renderMessages(msgs) {
     if (!messagesListEl) return;
     if (!msgs || !msgs.length) {
@@ -1590,9 +1611,7 @@ function isValidEmail(email) {
       .map((m) => {
         const isAdminMsg = m.senderRole === "admin";
         const cls = isAdminMsg ? "from-admin" : "from-visitor";
-        const senderHtml = isAdminMsg
-          ? `<div class="chat-sender"><i class="fa-solid fa-shield-halved"></i> <span>${escapeHtml(m.senderName || "Hamza Gamal")}</span></div>`
-          : "";
+        const senderHtml = renderSenderRow(m, activeTk);
         const textHtml = m.text ? `<div>${escapeHtml(m.text).replace(/\n/g, "<br>")}</div>` : "";
         const imgs = Array.isArray(m.images) && m.images.length ? m.images : (m.imageData ? [m.imageData] : []);
         const videos = Array.isArray(m.videos) ? m.videos : [];
@@ -1798,6 +1817,7 @@ function isValidEmail(email) {
       const created = await chatApi.createTicket({
         title,
         message: payload.text,
+        senderPhoto: customAvatarData || user?.photoURL || "",
         images: payload.images,
         videos: payload.videos,
         audioFiles: payload.audioFiles,
@@ -1852,8 +1872,10 @@ function isValidEmail(email) {
     replyComposer.clearAll();
 
     try {
+      const replyUsr = chatApi?.getUser?.();
       await chatApi.sendMessage(activeTicketId, {
         ...payload,
+        senderPhoto: customAvatarData || replyUsr?.photoURL || "",
         onProgress: hasHeavy
           ? (pct) => {
               if (replyComposer.textInput) {
