@@ -17,9 +17,11 @@
   let auth = null;
   let db = null;
 
+  const ACCEPT_APP_NAME = "hg_support_hub";
+
   if (typeof firebase !== "undefined") {
     try {
-      app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      app = firebase.apps.find((a) => a.name === ACCEPT_APP_NAME) || firebase.initializeApp(firebaseConfig, ACCEPT_APP_NAME);
       auth = app.auth();
       db = app.firestore();
       try {

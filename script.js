@@ -740,13 +740,13 @@ function isValidEmail(email) {
     ["npdSavedAccountsBox", "npdSavedAccountsBoxOut"].forEach((id) => {
       const box = document.getElementById(id);
       if (!box) return;
-      if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
+      if (list.length < 2) { box.hidden = true; box.innerHTML = ""; return; }
       box.hidden = false;
       box.innerHTML = `<div class="npd-saved-kicker">${hdr}</div>${buildRows(false)}`;
     });
     const setBox = document.getElementById("settingsSavedAccountsBox");
     if (setBox) {
-      if (!list.length) { setBox.hidden = true; setBox.innerHTML = ""; }
+      if (list.length < 2) { setBox.hidden = true; setBox.innerHTML = ""; }
       else {
         setBox.hidden = false;
         setBox.innerHTML = `<div class="hg-settings-section-kicker">${isArLang ? "الحسابات المسجلة" : "ACCOUNTS"}</div><div class="hg-set-acc-list">${buildRows(true)}</div>`;
