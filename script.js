@@ -546,6 +546,20 @@ function isValidEmail(email) {
     if (navDropdown) navDropdown.hidden = true;
     openAuthModal(false);
   });
+  document.getElementById("mobNavAccountLink")?.addEventListener("click", () => {
+    document.querySelector(".nav-phone")?.classList.remove("is-open");
+    if (chatApi?.getUser?.()) openAccountModal();
+    else openAuthModal(false);
+  });
+  document.getElementById("mobNavSettingsLink")?.addEventListener("click", () => {
+    document.querySelector(".nav-phone")?.classList.remove("is-open");
+    openSettingsModal();
+  });
+  document.getElementById("mobNavSignOutLink")?.addEventListener("click", () => {
+    document.querySelector(".nav-phone")?.classList.remove("is-open");
+    chatApi?.signOut?.();
+    showToast(currentLang === "ar" ? "تم تسجيل الخروج" : "Signed out.");
+  });
   document.getElementById("closeSettingsModalBtn")?.addEventListener("click", () => { settingsModal.hidden = true; });
   settingsModal?.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.hidden = true; });
 
@@ -1407,31 +1421,46 @@ function isValidEmail(email) {
   }
 
   function renderRecentsStrip() {
-    const wrap = document.getElementById("visitorRecentsWrap");
-    const listEl = document.getElementById("visitorRecentsList");
-    if (!wrap || !listEl) return;
+    const railWrap = document.getElementById("railRecentsWrap");
+    const railList = document.getElementById("railRecentsList");
+    const bossWrap = document.getElementById("adminBossRecentsWrap");
+    const bossList = document.getElementById("adminBossRecentsList");
     const isAdmin = Boolean(chatApi?.isAdmin?.());
     const user = chatApi?.getUser?.();
-    if (!user || isAdmin || !tickets.length) {
-      wrap.hidden = true;
-      listEl.innerHTML = "";
-      return;
+    const visibleSlice = user ? tickets.filter((x) => !pendingDeleteIds.has(x.id)) : [];
+
+    if (railWrap && railList) {
+      if (!user || !visibleSlice.length) {
+        railWrap.hidden = true;
+        railList.innerHTML = "";
+      } else {
+        railWrap.hidden = false;
+        railList.innerHTML = visibleSlice.slice(0, 8)
+          .map((tk) => `
+            <button type="button" class="rrp-item" data-recent-ticket="${escapeHtml(tk.id)}">
+              <span class="sti-dot ${tk.status === "replied" ? "is-replied" : "is-unanswered"}"></span>
+              <strong>${escapeHtml(tk.title || tk.visitorName || "Chat")}</strong>
+            </button>`)
+          .join("");
+      }
     }
-    const recentSlice = tickets.filter((x) => !pendingDeleteIds.has(x.id)).slice(0, 3);
-    if (!recentSlice.length) {
-      wrap.hidden = true;
-      listEl.innerHTML = "";
-      return;
+
+    if (bossWrap && bossList) {
+      if (!user || !isAdmin || !visibleSlice.length) {
+        bossWrap.hidden = true;
+        bossList.innerHTML = "";
+      } else {
+        bossWrap.hidden = false;
+        bossList.innerHTML = visibleSlice.slice(0, 4)
+          .map((tk) => `
+            <button type="button" class="vrw-item" data-recent-ticket="${escapeHtml(tk.id)}">
+              <span class="sti-dot ${tk.status === "replied" ? "is-replied" : "is-unanswered"}"></span>
+              <strong>${escapeHtml((tk.visitorName ? `${tk.visitorName}: ` : "") + (tk.title || "Chat"))}</strong>
+              <span>${escapeHtml(formatRelativeTime(tk.updatedAt))}</span>
+            </button>`)
+          .join("");
+      }
     }
-    wrap.hidden = false;
-    listEl.innerHTML = recentSlice
-      .map((tk) => `
-        <button type="button" class="vrw-item" data-recent-ticket="${escapeHtml(tk.id)}">
-          <span class="sti-dot ${tk.status === "replied" ? "is-replied" : "is-unanswered"}"></span>
-          <strong>${escapeHtml(tk.title || "Chat")}</strong>
-          <span>${escapeHtml(formatRelativeTime(tk.updatedAt))}</span>
-        </button>`)
-      .join("");
   }
 
   function renderTicketsList() {
@@ -1589,22 +1618,27 @@ function isValidEmail(email) {
   const DOUBLE_TICK_SVG = '<svg width="17" height="11" viewBox="0 0 21 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1.8 6.5 5.4 10 12.2 2.5"/><polyline points="7.5 6.5 11.1 10 18.5 2.5"/></svg>';
 
   const VERIFY_BADGE_SVG = '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 8.5 6.5 12 13 4.5"/></svg>';
+  function getMsgOuterAvatar(m, activeTk) {
+    if (m.senderRole === "admin") {
+      return '<img class="chat-outer-av is-hg-logo" src="images/HG.png" alt="HG" />';
+    }
+    const name = m.senderName || activeTk?.visitorName || "User";
+    const photo = m.senderPhoto || activeTk?.visitorPhoto || "";
+    return photo
+      ? `<img class="chat-outer-av" src="${escapeHtml(photo)}" alt="" />`
+      : `<span class="chat-outer-av">${escapeHtml(String(name).trim()[0]?.toUpperCase() || "U")}</span>`;
+  }
   function renderSenderRow(m, activeTk) {
     const isAdminMsg = m.senderRole === "admin";
     if (isAdminMsg) {
       return `
         <div class="chat-sender is-admin-id">
-          <img class="chat-sender-avatar is-hg-logo" src="images/HG.png" alt="HG" />
-          <span>${escapeHtml(m.senderName || "Hamza Gamal")}</span>
           <span class="chat-verify-badge is-red" title="Verified Admin">${VERIFY_BADGE_SVG}</span>
+          <span>${escapeHtml(m.senderName || "Hamza Gamal")}</span>
         </div>`;
     }
     const name = m.senderName || activeTk?.visitorName || "User";
-    const photo = m.senderPhoto || activeTk?.visitorPhoto || "";
-    const avHtml = photo
-      ? `<img class="chat-sender-avatar" src="${escapeHtml(photo)}" alt="" />`
-      : `<span class="chat-sender-avatar">${escapeHtml(String(name).trim()[0]?.toUpperCase() || "U")}</span>`;
-    return `<div class="chat-sender">${avHtml}<span>${escapeHtml(name)}</span></div>`;
+    return `<div class="chat-sender"><span>${escapeHtml(name)}</span></div>`;
   }
 
   function renderMessages(msgs) {
@@ -1677,16 +1711,22 @@ function isValidEmail(email) {
             ticksHtml = `<span class="chat-ticks ${isMsgSeen ? "is-seen" : ""}">${DOUBLE_TICK_SVG}</span>`;
           }
         }
+        const rowCls = isAdminMsg ? "row-admin" : "row-visitor";
+        const outerAv = getMsgOuterAvatar(m, activeTk);
         return `
-          <div class="chat-bubble ${cls}" data-msg-id="${escapeHtml(m.id || "")}">
-            <div class="chat-msg-head-row">${senderHtml}${actsHtml}</div>
-            ${textHtml}
-            ${imgHtml}
-            ${videoHtml}
-            ${audioFileHtml}
-            ${audioHtml}
-            ${fileHtml}
-            <div class="chat-time">${editedHtml}${escapeHtml(formatClock(m.createdAt))} ${ticksHtml}</div>
+          <div class="chat-msg-row ${rowCls}">
+            ${outerAv}
+            <div class="chat-bubble ${cls}" data-msg-id="${escapeHtml(m.id || "")}">
+              ${senderHtml}
+              ${textHtml}
+              ${imgHtml}
+              ${videoHtml}
+              ${audioFileHtml}
+              ${audioHtml}
+              ${fileHtml}
+              <div class="chat-time">${editedHtml}${escapeHtml(formatClock(m.createdAt))} ${ticksHtml}</div>
+            </div>
+            ${actsHtml}
           </div>`;
       })
       .join("");
@@ -1933,10 +1973,31 @@ function isValidEmail(email) {
     quickReplyRowEl.hidden = true;
   });
 
+  const railRecentsBtn = document.getElementById("railRecentsBtn");
+  const railRecentsPopover = document.getElementById("railRecentsPopover");
+  railRecentsBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (railRecentsPopover) railRecentsPopover.hidden = !railRecentsPopover.hidden;
+  });
+
   document.addEventListener("click", (e) => {
     if (quickReplyRowEl && !quickReplyRowEl.hidden && !e.target.closest(".sch-quick-wrap")) {
       quickReplyRowEl.hidden = true;
     }
+    if (railRecentsPopover && !railRecentsPopover.hidden && !e.target.closest("#railRecentsWrap")) {
+      railRecentsPopover.hidden = true;
+    }
+  });
+
+  document.getElementById("railRecentsList")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-recent-ticket]");
+    if (!btn) return;
+    if (railRecentsPopover) railRecentsPopover.hidden = true;
+    openTicket(btn.dataset.recentTicket);
+  });
+  document.getElementById("adminBossRecentsList")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-recent-ticket]");
+    if (btn) openTicket(btn.dataset.recentTicket);
   });
 
   messagesListEl?.addEventListener("click", async (e) => {
@@ -1960,7 +2021,7 @@ function isValidEmail(email) {
 
     const editBtn = e.target.closest("[data-msg-edit]");
     if (editBtn && activeTicketId) {
-      const bubble = editBtn.closest(".chat-bubble");
+      const bubble = editBtn.closest(".chat-msg-row")?.querySelector(".chat-bubble") || editBtn.closest(".chat-bubble");
       const textEl = bubble?.querySelector(".chat-msg-text");
       const msgId = editBtn.dataset.msgEdit;
       if (!bubble || !textEl || bubble.querySelector(".chat-inline-edit")) return;
@@ -2230,17 +2291,16 @@ function isValidEmail(email) {
         }
       }
     }
-    if (adminBadgeEl) adminBadgeEl.hidden = !isAdmin;
-    const relayWrap = document.getElementById("adminEmailRelayWrap");
-    if (relayWrap) relayWrap.hidden = !isAdmin;
-    if (isAdmin) {
-      chatApi?.getAdminEmailRelayUrl?.().then((u) => {
-        if (u) {
-          visitorRelayUrl = u;
-          if (relayInput) relayInput.value = u;
-        }
-      }).catch(() => {});
+    const mobAccTxt = document.getElementById("mobNavAccountText");
+    const mobSignOutLi = document.getElementById("mobNavSignOutLi");
+    if (mobAccTxt) {
+      mobAccTxt.textContent = user
+        ? (user.displayName || user.email?.split("@")[0] || t("menuAccount"))
+        : t("signInBtn");
     }
+    if (mobSignOutLi) mobSignOutLi.hidden = !user;
+
+    if (adminBadgeEl) adminBadgeEl.hidden = !isAdmin;
     syncFilterTabsForRole(isAdmin);
     syncRoleStarterVisibility();
     syncBanGateUI();

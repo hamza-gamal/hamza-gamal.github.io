@@ -52,7 +52,7 @@
     <!-- Styles & Icons -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#0d1117" />
-    <link rel="stylesheet" href="style.css?v=52" />
+    <link rel="stylesheet" href="style.css?v=53" />
     <link rel="icon" href="images/HG.png" type="image/png" />
     <link rel="apple-touch-icon" href="images/HG.png" />
 
@@ -125,13 +125,16 @@
                 <span></span>
               </span>
 
-              <ul class="nav-links-phone">
+              <ul class="nav-links-phone" id="navLinksPhone">
                 <li><a href="#home" data-i18n="navHome">Home</a></li>
                 <li><a href="#about" data-i18n="navAbout">About</a></li>
                 <li><a href="#Services" data-i18n="navServices">Services</a></li>
                 <li><a href="#Projects" data-i18n="navProjects">Projects</a></li>
                 <li><a href="#Skills" data-i18n="navSkills">Skills</a></li>
                 <li><a href="#Contact" data-i18n="navContact">Contact</a></li>
+                <li class="mob-nav-account-li"><a href="javascript:void(0)" id="mobNavAccountLink"><i class="fa-solid fa-user"></i> <span id="mobNavAccountText" data-i18n="signInBtn">Sign in</span></a></li>
+                <li class="mob-nav-account-li"><a href="javascript:void(0)" id="mobNavSettingsLink"><i class="fa-solid fa-gear"></i> <span data-i18n="menuSettings">Settings</span></a></li>
+                <li class="mob-nav-account-li" id="mobNavSignOutLi" hidden><a href="javascript:void(0)" id="mobNavSignOutLink"><i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="menuSignOut">Sign Out</span></a></li>
               </ul>
             </div>
 
@@ -556,6 +559,15 @@
           <button type="button" class="rail-icon-btn" id="railSearchBtn" title="Search" aria-label="Search Tickets">
             <i class="fa-solid fa-magnifying-glass"></i>
           </button>
+          <div class="rail-recents-wrap" id="railRecentsWrap" hidden>
+            <button type="button" class="rail-icon-btn" id="railRecentsBtn" title="Recents" aria-label="Recents">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </button>
+            <div class="rail-recents-popover" id="railRecentsPopover" hidden>
+              <div class="rrp-head" data-i18n="recentsTitle">Recents</div>
+              <div class="rrp-list" id="railRecentsList"></div>
+            </div>
+          </div>
         </div>
 
         <!-- Drawer Backdrop (for overlay dismiss) -->
@@ -671,6 +683,13 @@
                 <div class="aov-stat"><strong id="aovRepliedCount">0</strong><span data-i18n="replied">Replied</span></div>
                 <div class="aov-stat"><strong id="aovPinnedCount">0</strong><span data-i18n="pinnedCountLabel">Pinned</span></div>
               </div>
+              <div class="visitor-recents-wrap boss-recents-wrap" id="adminBossRecentsWrap" hidden>
+                <div class="vrw-head">
+                  <i class="fa-solid fa-clock-rotate-left"></i>
+                  <span data-i18n="recentsTitle">Recents</span>
+                </div>
+                <div class="vrw-list" id="adminBossRecentsList"></div>
+              </div>
             </div>
 
             <div class="support-banned-box" id="visitorBannedBox" hidden>
@@ -702,15 +721,6 @@
                   <span class="sq-icon"><i class="fa-regular fa-lightbulb"></i></span>
                   <strong data-i18n="sqIdeaTitle">Question</strong>
                 </button>
-              </div>
-
-              <!-- Recents (Visitor's Latest Conversations right after topic box) -->
-              <div class="visitor-recents-wrap" id="visitorRecentsWrap" hidden>
-                <div class="vrw-head">
-                  <i class="fa-solid fa-clock-rotate-left"></i>
-                  <span data-i18n="recentsTitle">Recents</span>
-                </div>
-                <div class="vrw-list" id="visitorRecentsList"></div>
               </div>
 
               <div class="composer-banned-lock" id="newBannedLockBar" hidden>
@@ -1098,7 +1108,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-    <script src="firebase-chat.js?v=52"></script>
-    <script src="script.js?v=52"></script>
+    <script src="firebase-chat.js?v=53"></script>
+    <script src="script.js?v=53"></script>
   </body>
 </html>
