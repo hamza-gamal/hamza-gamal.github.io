@@ -132,8 +132,16 @@
     } else {
       await banRef.delete();
     }
-    if (info.ticketId && ticketsRef()) {
-      await ticketsRef().doc(info.ticketId).update({ ownerBanned: Boolean(shouldBan) }).catch(() => {});
+    const ref = ticketsRef();
+    if (ref) {
+      try {
+        const snap = await ref.where("ownerUid", "==", uid).get();
+        if (!snap.empty) {
+          const batch = db.batch();
+          snap.docs.forEach((d) => batch.update(d.ref, { ownerBanned: Boolean(shouldBan) }));
+          await batch.commit();
+        }
+      } catch {}
     }
   }
 

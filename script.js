@@ -218,6 +218,8 @@ function isValidEmail(email) {
       unansweredFilter: "Unanswered",
       openFilter: "Open",
       closedFilter: "Closed",
+      bannedFilter: "Banned",
+      recentsTitle: "Recents",
       searchConvPh: "Search conversations...",
       topicPh: "Topic / Project (e.g. Website Request, Bug, Question)",
       msgPh: "Write your message here...",
@@ -312,6 +314,8 @@ function isValidEmail(email) {
       unansweredFilter: "متردش عليها",
       openFilter: "مفتوحة",
       closedFilter: "مقفولة",
+      bannedFilter: "المحظورين",
+      recentsTitle: "الأخيرة",
       searchConvPh: "دوّر في محادثاتك...",
       topicPh: "الموضوع / المشروع (مثلاً: طلب موقع، مشكلة، سؤال)",
       msgPh: "اكتب رسالتك هنا...",
@@ -421,6 +425,9 @@ function isValidEmail(email) {
 
     const langBtnText = document.getElementById("settingsLangText");
     if (langBtnText) langBtnText.textContent = currentLang === "ar" ? "العربية" : "English";
+    document.querySelectorAll("#settingsLangSeg [data-set-lang]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.setLang === currentLang);
+    });
 
     const sSearch = document.getElementById("supportSearchInput");
     const sTopic = document.getElementById("ticketSubjectInput");
@@ -533,6 +540,11 @@ function isValidEmail(email) {
 
   document.getElementById("settingsLangToggleBtn")?.addEventListener("click", () => {
     applyLanguage(currentLang === "en" ? "ar" : "en", true);
+  });
+  document.getElementById("settingsLangSeg")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-set-lang]");
+    if (!btn || btn.dataset.setLang === currentLang) return;
+    applyLanguage(btn.dataset.setLang, true);
   });
 
   document.getElementById("npdAccountBtn")?.addEventListener("click", openAccountModal);
@@ -1283,56 +1295,48 @@ function isValidEmail(email) {
     if (e.target === confirmModalEl) closeInSiteConfirm(false);
   });
 
-  // Note-style Floating Bottom Undo Bar for Ticket Deletion
+  // Top Floating Undo Bar (Ban / Unban toggle undo)
   const undoBarEl = document.getElementById("hgUndoBar");
   const undoLabelEl = document.getElementById("hgUndoLabel");
   const undoActionBtn = document.getElementById("hgUndoActionBtn");
   const pendingDeleteIds = new Set();
   let undoTimer = null;
-  let pendingDeleteTicketId = null;
+  let undoBanContext = null;
 
-  async function flushPendingDelete() {
-    if (!pendingDeleteTicketId) return;
-    const targetId = pendingDeleteTicketId;
-    pendingDeleteTicketId = null;
+  function showBanUndoBar(uid, info, revertedToBanned) {
+    if (!undoBarEl) return;
+    undoBanContext = { uid, info, revertBan: revertedToBanned };
+    if (undoLabelEl) {
+      undoLabelEl.textContent = revertedToBanned
+        ? (currentLang === "ar" ? "تم فك الحظر عن المستخدم" : "User unbanned")
+        : (currentLang === "ar" ? "تم حظر المستخدم" : "User banned");
+    }
+    undoBarEl.hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => {
+      undoBarEl.hidden = true;
+      undoBanContext = null;
+    }, 6500);
+  }
+
+  undoActionBtn?.addEventListener("click", async () => {
+    if (!undoBanContext) return;
+    const ctx = undoBanContext;
+    undoBanContext = null;
     clearTimeout(undoTimer);
     undoTimer = null;
     if (undoBarEl) undoBarEl.hidden = true;
     try {
-      await chatApi?.deleteTicket?.(targetId);
-    } catch {}
-    pendingDeleteIds.delete(targetId);
-  }
-
-  function scheduleTicketDeleteWithUndo(ticketId) {
-    if (!ticketId) return;
-    if (pendingDeleteTicketId && pendingDeleteTicketId !== ticketId) {
-      flushPendingDelete();
+      await chatApi?.setUserBanned?.(ctx.uid, ctx.info, ctx.revertBan);
+      showToast(
+        ctx.revertBan
+          ? (currentLang === "ar" ? "تم التراجع: عاد الحظر" : "Undone: user banned")
+          : (currentLang === "ar" ? "تم التراجع: فُك الحظر" : "Undone: user unbanned")
+      );
+    } catch (err) {
+      showToast(localizeError(err, "Could not undo.", "تعذر التراجع."), "error");
     }
-    pendingDeleteIds.add(ticketId);
-    pendingDeleteTicketId = ticketId;
-    renderTicketsList();
-    showNewTicketForm();
-    if (undoLabelEl) undoLabelEl.textContent = currentLang === "ar" ? "تم حذف المحادثة" : "Conversation deleted";
-    if (undoBarEl) undoBarEl.hidden = false;
-    clearTimeout(undoTimer);
-    undoTimer = setTimeout(() => { flushPendingDelete(); }, 6500);
-  }
-
-  undoActionBtn?.addEventListener("click", () => {
-    if (!pendingDeleteTicketId) return;
-    const restoredId = pendingDeleteTicketId;
-    pendingDeleteTicketId = null;
-    clearTimeout(undoTimer);
-    undoTimer = null;
-    pendingDeleteIds.delete(restoredId);
-    if (undoBarEl) undoBarEl.hidden = true;
-    renderTicketsList();
-    openTicket(restoredId);
-    showToast(currentLang === "ar" ? "تم استرجاع المحادثة" : "Conversation restored!");
   });
-
-  window.addEventListener("beforeunload", () => { flushPendingDelete(); });
 
   function updateStepper(status) {
     if (!stepperEl) return;
@@ -1383,7 +1387,7 @@ function isValidEmail(email) {
     });
     if (isAdmin && currentFilter === "open") {
       currentFilter = "unanswered";
-    } else if (!isAdmin && (currentFilter === "unanswered" || currentFilter === "replied")) {
+    } else if (!isAdmin && (currentFilter === "unanswered" || currentFilter === "replied" || currentFilter === "banned")) {
       currentFilter = "all";
     }
     filterTabs.querySelectorAll(".sft-btn").forEach((btn) => {
@@ -1391,7 +1395,37 @@ function isValidEmail(email) {
     });
   }
 
+  function renderRecentsStrip() {
+    const wrap = document.getElementById("visitorRecentsWrap");
+    const listEl = document.getElementById("visitorRecentsList");
+    if (!wrap || !listEl) return;
+    const isAdmin = Boolean(chatApi?.isAdmin?.());
+    const user = chatApi?.getUser?.();
+    if (!user || isAdmin || !tickets.length) {
+      wrap.hidden = true;
+      listEl.innerHTML = "";
+      return;
+    }
+    const recentSlice = tickets.filter((x) => !pendingDeleteIds.has(x.id)).slice(0, 3);
+    if (!recentSlice.length) {
+      wrap.hidden = true;
+      listEl.innerHTML = "";
+      return;
+    }
+    wrap.hidden = false;
+    listEl.innerHTML = recentSlice
+      .map((tk) => `
+        <button type="button" class="vrw-item" data-recent-ticket="${escapeHtml(tk.id)}">
+          <span class="sti-dot ${tk.status === "replied" ? "is-replied" : "is-unanswered"}"></span>
+          <strong>${escapeHtml(tk.title || "Chat")}</strong>
+          <span>${escapeHtml(formatRelativeTime(tk.updatedAt))}</span>
+        </button>`)
+      .join("");
+  }
+
   function renderTicketsList() {
+    renderRecentsStrip();
+    syncBanGateUI();
     if (!ticketsListEl) return;
     const user = chatApi?.getUser?.();
     if (!user) {
@@ -1404,8 +1438,12 @@ function isValidEmail(email) {
     const filtered = tickets.filter((tk) => {
       if (pendingDeleteIds.has(tk.id)) return false;
       const st = tk.status || "opened";
-      if (currentFilter === "unanswered" && st !== "opened" && st !== "reviewing") return false;
-      if (currentFilter === "replied" && st !== "replied") return false;
+      if (currentFilter === "banned") {
+        if (!tk.ownerBanned) return false;
+      } else {
+        if (currentFilter === "unanswered" && st !== "opened" && st !== "reviewing") return false;
+        if (currentFilter === "replied" && st !== "replied") return false;
+      }
       if (q) {
         const hay = `${tk.title || ""} ${tk.visitorName || ""} ${tk.visitorEmail || ""} ${tk.lastMessage || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -1440,6 +1478,77 @@ function isValidEmail(email) {
       .join("");
   }
 
+  const AUDIO_BAR_HEIGHTS = [6, 10, 15, 8, 18, 12, 16, 7, 14, 19, 11, 15, 9, 17, 13, 8, 16, 12, 18, 9, 14, 11, 7, 10];
+  function buildCustomAudioPlayerHtml(src) {
+    const barsHtml = AUDIO_BAR_HEIGHTS.map((h) => `<span style="height:${h}px"></span>`).join("");
+    return `
+      <div class="hg-audio-player">
+        <button type="button" class="hga-play-btn" aria-label="Play voice"><i class="fa-solid fa-play"></i></button>
+        <div class="hga-bars">${barsHtml}</div>
+        <span class="hga-time">0:00</span>
+        <audio preload="metadata" src="${escapeHtml(src || "")}" hidden></audio>
+      </div>`;
+  }
+
+  let activeAudioPlayerEl = null;
+  messagesListEl?.addEventListener("click", (e) => {
+    const player = e.target.closest(".hg-audio-player");
+    if (!player) return;
+    const audio = player.querySelector("audio");
+    const btn = player.querySelector(".hga-play-btn");
+    const barsWrap = player.querySelector(".hga-bars");
+    if (!audio || !btn) return;
+
+    if (barsWrap && e.target.closest(".hga-bars") && Number.isFinite(audio.duration) && audio.duration > 0) {
+      const rect = barsWrap.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      audio.currentTime = ratio * audio.duration;
+      return;
+    }
+
+    if (e.target.closest(".hga-play-btn")) {
+      if (activeAudioPlayerEl && activeAudioPlayerEl !== audio) {
+        activeAudioPlayerEl.pause();
+      }
+      if (audio.paused) {
+        activeAudioPlayerEl = audio;
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    }
+  });
+
+  function bindAudioPlayerTimers() {
+    if (!messagesListEl) return;
+    messagesListEl.querySelectorAll(".hg-audio-player audio").forEach((audio) => {
+      if (audio.dataset.bound === "1") return;
+      audio.dataset.bound = "1";
+      const wrap = audio.closest(".hg-audio-player");
+      const btnIcon = wrap?.querySelector(".hga-play-btn i");
+      const timeEl = wrap?.querySelector(".hga-time");
+      const spans = Array.from(wrap?.querySelectorAll(".hga-bars span") || []);
+
+      const syncBars = () => {
+        const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+        const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+        if (timeEl) timeEl.textContent = formatDurationShort(cur > 0 && !audio.paused ? cur : dur);
+        const pct = dur > 0 ? cur / dur : 0;
+        const activeCount = Math.round(pct * spans.length);
+        spans.forEach((sp, i) => sp.classList.toggle("played", i < activeCount));
+      };
+      audio.addEventListener("loadedmetadata", syncBars);
+      audio.addEventListener("timeupdate", syncBars);
+      audio.addEventListener("play", () => { if (btnIcon) btnIcon.className = "fa-solid fa-pause"; syncBars(); });
+      audio.addEventListener("pause", () => { if (btnIcon) btnIcon.className = "fa-solid fa-play"; });
+      audio.addEventListener("ended", () => {
+        if (btnIcon) btnIcon.className = "fa-solid fa-play";
+        spans.forEach((sp) => sp.classList.remove("played"));
+        if (timeEl && Number.isFinite(audio.duration)) timeEl.textContent = formatDurationShort(audio.duration);
+      });
+    });
+  }
+
   function hydrateChunkedMediaElements() {
     if (!messagesListEl || !activeTicketId || !chatApi?.loadChunkedMedia) return;
     messagesListEl.querySelectorAll("[data-hydrate-media]").forEach(async (slot) => {
@@ -1454,7 +1563,8 @@ function isValidEmail(email) {
         if (kind === "video") {
           slot.outerHTML = `<video class="chat-video-player" controls playsinline src="${escapeHtml(dataUrl)}"></video>`;
         } else if (kind === "audio") {
-          slot.outerHTML = `<audio class="chat-audio-player" controls src="${escapeHtml(dataUrl)}"></audio>`;
+          slot.outerHTML = buildCustomAudioPlayerHtml(dataUrl);
+          bindAudioPlayerTimers();
         } else if (kind === "file") {
           slot.outerHTML = `<a class="chat-file-link" href="${escapeHtml(dataUrl)}" download="${escapeHtml(name)}"><i class="fa-solid fa-file-arrow-down"></i><span>${escapeHtml(name)}</span></a>`;
         }
@@ -1503,14 +1613,14 @@ function isValidEmail(email) {
           .map((af) =>
             af.chunked && af.mediaId
               ? `<div class="chat-media-loading" data-hydrate-media="${escapeHtml(af.mediaId)}" data-hydrate-kind="audio" data-hydrate-name="${escapeHtml(af.name || "audio")}"><i class="fa-solid fa-spinner fa-spin"></i><span>${escapeHtml(af.name || (currentLang === "ar" ? "جاري تحميل الصوت..." : "Loading audio..."))}</span></div>`
-              : `<audio class="chat-audio-player" controls src="${escapeHtml(af.data || "")}"></audio>`
+              : buildCustomAudioPlayerHtml(af.data || "")
           )
           .join("");
         const audioHtml = audios
           .map((a) =>
             typeof a === "object" && a?.chunked && a?.mediaId
               ? `<div class="chat-media-loading" data-hydrate-media="${escapeHtml(a.mediaId)}" data-hydrate-kind="audio"><i class="fa-solid fa-spinner fa-spin"></i><span>${escapeHtml(currentLang === "ar" ? "جاري تحميل الصوت..." : "Loading voice...")}</span></div>`
-              : `<audio class="chat-audio-player" controls src="${escapeHtml(typeof a === "string" ? a : (a?.data || ""))}"></audio>`
+              : buildCustomAudioPlayerHtml(typeof a === "string" ? a : (a?.data || ""))
           )
           .join("");
         const fileHtml = files
@@ -1545,6 +1655,7 @@ function isValidEmail(email) {
       })
       .join("");
     messagesListEl.scrollTop = messagesListEl.scrollHeight;
+    bindAudioPlayerTimers();
     hydrateChunkedMediaElements();
   }
 
@@ -1571,10 +1682,11 @@ function isValidEmail(email) {
   }
 
   function syncBanGateUI() {
-    const banned = Boolean(chatApi?.isBanned?.()) && !chatApi?.isAdmin?.();
-    const banWelcomeBox = document.getElementById("visitorBannedBox");
+    const anyTicketBanned = tickets.some((tk) => tk.ownerBanned);
+    const banned = (Boolean(chatApi?.isBanned?.()) || anyTicketBanned) && !chatApi?.isAdmin?.();
+    const newBanLock = document.getElementById("newBannedLockBar");
     const newFieldsBox = document.getElementById("supportNewFields");
-    if (banWelcomeBox) banWelcomeBox.hidden = !banned;
+    if (newBanLock) newBanLock.hidden = !banned;
     if (newFieldsBox) newFieldsBox.hidden = banned;
     if (closedBannerEl) closedBannerEl.hidden = !banned;
     if (replyForm) replyForm.hidden = banned;
@@ -1807,31 +1919,27 @@ function isValidEmail(email) {
     if (e.target.closest("#adminBanUserBtn")) {
       const nextBan = !tk.ownerBanned;
       const confirmed = await showInSiteConfirm({
-        title: nextBan ? (currentLang === "ar" ? "حظر المستخدم" : "Ban User") : (currentLang === "ar" ? "إلغاء حظر المستخدم" : "Unban User"),
+        title: nextBan ? (currentLang === "ar" ? "حظر المستخدم" : "Ban User") : (currentLang === "ar" ? "فك الحظر عن المستخدم" : "Unban User"),
         message: nextBan
-          ? (currentLang === "ar" ? `هل تريد منع ${tk.visitorName || "هذا المستخدم"} من مراسلتك نهائيًا؟` : `Prevent ${tk.visitorName || "this user"} from sending new messages to you?`)
-          : (currentLang === "ar" ? `هل تريد السماح لـ ${tk.visitorName || "هذا المستخدم"} بمراسلتك مجددًا؟` : `Allow ${tk.visitorName || "this user"} to message you again?`),
+          ? (currentLang === "ar" ? `هل تريد إيقاف وحظر ${tk.visitorName || "هذا المستخدم"} من مراسلتك؟` : `Ban ${tk.visitorName || "this user"} from sending new messages?`)
+          : (currentLang === "ar" ? `هل تريد فك الحظر عن ${tk.visitorName || "هذا المستخدم"} ليتمكن من مراسلتك؟` : `Unban ${tk.visitorName || "this user"} so they can message you again?`),
         okLabel: nextBan ? t("banUserBtn") : t("unbanUserBtn"),
       });
       if (!confirmed) return;
       try {
-        await chatApi?.setUserBanned?.(tk.ownerUid, { email: tk.visitorEmail, name: tk.visitorName, ticketId: tk.id }, nextBan);
-        showToast(nextBan ? (currentLang === "ar" ? "تم حظر المستخدم" : "User banned.") : (currentLang === "ar" ? "تم إلغاء الحظر" : "User unbanned."));
+        const banInfo = { email: tk.visitorEmail, name: tk.visitorName, ticketId: tk.id };
+        await chatApi?.setUserBanned?.(tk.ownerUid, banInfo, nextBan);
+        showBanUndoBar(tk.ownerUid, banInfo, !nextBan);
       } catch (err) {
         showToast(localizeError(err, "Action failed.", "تعذر تنفيذ الإجراء."), "error");
       }
       return;
     }
+  });
 
-    if (e.target.closest("#adminDeleteTicketBtn")) {
-      const confirmed = await showInSiteConfirm({
-        title: currentLang === "ar" ? "حذف المحادثة" : "Delete Conversation",
-        message: currentLang === "ar" ? "سيتم حذف هذه المحادثة بالكامل (يمكنك التراجع فور الحذف)." : "This conversation will be removed (you can undo right after).",
-        okLabel: t("cancelDeleteTicketBtn"),
-      });
-      if (!confirmed) return;
-      scheduleTicketDeleteWithUndo(activeTicketId);
-    }
+  document.getElementById("visitorRecentsList")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-recent-ticket]");
+    if (btn) openTicket(btn.dataset.recentTicket);
   });
 
   ticketsListEl?.addEventListener("click", (e) => {
