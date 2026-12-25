@@ -1686,8 +1686,17 @@ function isValidEmail(email) {
     return `<div class="chat-sender"><span>${escapeHtml(name)}</span></div>`;
   }
 
+  let lastRenderedMessages = [];
+  function isVisitorMsgLocked(msgId) {
+    if (chatApi?.isAdmin?.()) return false;
+    const idx = lastRenderedMessages.findIndex((x) => x.id === msgId);
+    if (idx === -1) return false;
+    return lastRenderedMessages.slice(idx + 1).some((later) => later.senderRole === "admin");
+  }
+
   function renderMessages(msgs) {
     if (!messagesListEl) return;
+    lastRenderedMessages = Array.isArray(msgs) ? msgs : [];
     if (!msgs || !msgs.length) {
       messagesListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(t("noConvEmpty"))}</div>`;
       return;
@@ -1698,11 +1707,12 @@ function isValidEmail(email) {
     const meUid = chatApi?.getUser?.()?.uid || "";
     const amAdmin = Boolean(chatApi?.isAdmin?.());
     messagesListEl.innerHTML = msgs
-      .map((m) => {
+      .map((m, idx) => {
         const isAdminMsg = m.senderRole === "admin";
         const cls = isAdminMsg ? "from-admin" : "from-visitor";
         const senderHtml = renderSenderRow(m, activeTk);
-        const canModify = Boolean(m.id && (amAdmin || (meUid && m.senderUid === meUid)));
+        const hasReplyAfter = !amAdmin && msgs.slice(idx + 1).some((later) => later.senderRole === "admin");
+        const canModify = Boolean(m.id && (amAdmin || (meUid && m.senderUid === meUid && !hasReplyAfter)));
         const canEdit = canModify && Boolean(m.text);
         const actsHtml = canModify
           ? `<div class="chat-msg-actions">${canEdit ? `<button type="button" class="chat-act-btn edit" data-msg-edit="${escapeHtml(m.id)}" title="${escapeHtml(currentLang === "ar" ? "تعديل" : "Edit")}"><i class="fa-solid fa-pen"></i></button>` : ""}<button type="button" class="chat-act-btn del" data-msg-del="${escapeHtml(m.id)}" title="${escapeHtml(currentLang === "ar" ? "حذف" : "Delete")}"><i class="fa-solid fa-trash"></i></button></div>`
@@ -2053,6 +2063,10 @@ function isValidEmail(email) {
     const delBtn = e.target.closest("[data-msg-del]");
     if (delBtn && activeTicketId) {
       const msgId = delBtn.dataset.msgDel;
+      if (isVisitorMsgLocked(msgId)) {
+        showToast(currentLang === "ar" ? "لا يمكن حذف رسالة بعد الرد عليها" : "Cannot delete a message after a reply", "error");
+        return;
+      }
       const confirmed = await showInSiteConfirm({
         title: currentLang === "ar" ? "حذف الرسالة" : "Delete Message",
         message: currentLang === "ar" ? "هل تريد حذف هذه الرسالة نهائيًا؟" : "Delete this message permanently?",
@@ -2070,9 +2084,13 @@ function isValidEmail(email) {
 
     const editBtn = e.target.closest("[data-msg-edit]");
     if (editBtn && activeTicketId) {
+      const msgId = editBtn.dataset.msgEdit;
+      if (isVisitorMsgLocked(msgId)) {
+        showToast(currentLang === "ar" ? "لا يمكن تعديل رسالة بعد الرد عليها" : "Cannot edit a message after a reply", "error");
+        return;
+      }
       const bubble = editBtn.closest(".chat-msg-row")?.querySelector(".chat-bubble") || editBtn.closest(".chat-bubble");
       const textEl = bubble?.querySelector(".chat-msg-text");
-      const msgId = editBtn.dataset.msgEdit;
       if (!bubble || !textEl || bubble.querySelector(".chat-inline-edit")) return;
       const oldText = textEl.dataset.rawText || "";
       textEl.hidden = true;
