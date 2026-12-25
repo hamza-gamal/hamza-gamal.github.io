@@ -16,7 +16,7 @@ service cloud.firestore {
       return isPortfolioAdmin() || (
         isSignedIn()
         && ('email' in request.auth.token)
-        && exists(/databases/$(database)/documents/codev_staff/$(request.auth.token.email))
+        && exists(/databases/$(database)/documents/codev_staff/$(request.auth.token.email.lower()))
       );
     }
 

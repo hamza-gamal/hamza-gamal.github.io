@@ -52,7 +52,7 @@
     <!-- Styles & Icons -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#0d1117" />
-    <link rel="stylesheet" href="style.css?v=55" />
+    <link rel="stylesheet" href="style.css?v=56" />
     <link rel="icon" href="images/HG.png" type="image/png" />
     <link rel="apple-touch-icon" href="images/HG.png" />
 
@@ -159,6 +159,7 @@
                     <span data-i18n="signInBtn">Sign in</span>
                   </button>
                   <div class="npd-divider"></div>
+                  <div class="npd-saved-wrap" id="npdSavedAccountsBoxOut" hidden></div>
                   <button type="button" class="npd-item" id="npdGuestSettingsBtn">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     <span data-i18n="menuSettings">Settings</span>
@@ -174,6 +175,7 @@
                     <span data-i18n="menuSettings">Settings</span>
                   </button>
                   <div class="npd-divider"></div>
+                  <div class="npd-saved-wrap" id="npdSavedAccountsBox" hidden></div>
                   <button type="button" class="npd-item danger" id="npdSignOutBtn">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                     <span data-i18n="menuSignOut">Sign Out</span>
@@ -882,6 +884,8 @@
               </div>
             </div>
 
+            <div id="settingsSavedAccountsBox" hidden></div>
+
             <div class="hg-settings-section-kicker" data-i18n="sectionLanguage">LANGUAGE</div>
             <div class="hg-setting-row hg-setting-lux">
               <div>
@@ -891,6 +895,19 @@
               <div class="hg-seg-control" id="settingsLangSeg">
                 <button type="button" class="hg-seg-btn active" data-set-lang="en">English</button>
                 <button type="button" class="hg-seg-btn" data-set-lang="ar">العربية</button>
+              </div>
+            </div>
+
+            <div id="bossEmailRelayBox" class="boss-relay-box" hidden>
+              <div class="hg-note-divider"></div>
+              <div class="hg-settings-section-kicker" data-i18n="adminEmailRelaySection">CLIENT REPLY EMAILS (BOSS)</div>
+              <div class="hg-setting-lux hg-relay-box">
+                <p data-i18n="adminEmailRelayDesc">Paste your Google Apps Script Web App URL once so visitors receive an automatic email from your Gmail whenever you reply.</p>
+                <div class="hg-relay-row">
+                  <input type="url" id="adminEmailRelayInput" class="hg-note-input" placeholder="https://script.google.com/macros/s/.../exec" />
+                  <button type="button" class="support-primary-btn small" id="saveEmailRelayBtn" data-i18n="saveBtn">Save</button>
+                </div>
+                <button type="button" class="support-ghost-btn small" id="copyAppsScriptBtn"><i class="fa-regular fa-copy"></i> <span data-i18n="copyScriptBtn">Copy 8-line Apps Script Code</span></button>
               </div>
             </div>
 
@@ -1111,7 +1128,7 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
-    <script src="firebase-chat.js?v=55"></script>
-    <script src="script.js?v=55"></script>
+    <script src="firebase-chat.js?v=56"></script>
+    <script src="script.js?v=56"></script>
   </body>
 </html>

@@ -191,8 +191,9 @@ function isValidEmail(email) {
       visitorBannedMsg: "Your account has been restricted from sending new messages to Hamza.",
       undoBtn: "Undo",
       saveBtn: "Save",
-      adminEmailRelaySection: "VISITOR AUTO-EMAIL NOTIFICATION (ADMIN)",
-      adminEmailRelayDesc: "Optional Google Apps Script Web App URL to automatically email visitors from your Gmail whenever you reply.",
+      copyScriptBtn: "Copy 8-line Apps Script Code",
+      adminEmailRelaySection: "CLIENT REPLY EMAILS (BOSS)",
+      adminEmailRelayDesc: "Paste your Google Apps Script Web App URL once so visitors receive an automatic email from your Gmail whenever you reply.",
       signInBtn: "Sign in",
       menuAccount: "Profile",
       menuSettings: "Settings",
@@ -363,8 +364,9 @@ function isValidEmail(email) {
       visitorBannedMsg: "تم إيقاف إمكانية إرسال الرسائل لهذا الحساب.",
       undoBtn: "تراجع",
       saveBtn: "حفظ",
-      adminEmailRelaySection: "إشعارات الإيميل التلقائية للزوار (للمدير)",
-      adminEmailRelayDesc: "رابط Google Apps Script الاختياري لإرسال إيميل تلقائي للزائر من جيميلك عند ردك عليه حتى لو مش فاتح الموقع.",
+      copyScriptBtn: "نسخ كود Apps Script (8 سطور)",
+      adminEmailRelaySection: "إشعارات الإيميل التلقائية للعملاء (للمدير)",
+      adminEmailRelayDesc: "الصق رابط Google Apps Script هنا مرة واحدة فقط ليبعت للعميل إيميل من جيميلك تلقائيًا عند كل رد منك.",
       faqs: [
         { q: "ليه لازم أسجل دخول عشان أبعت رسالة؟", a: "تسجيل الدخول بيحفظ محادثاتك ويربطها بحسابك فتقدر تشوف ردود حمزة في أي وقت ومن أي جهاز." },
         { q: "هل أقدر أستخدم نفس حسابي في Codev Note أو Codev Grid؟", a: "أيوه! لو مسجل دخول هناك هيظهرلك اقتراح تلقائي تكمل بنفس الإيميل بضغطة واحدة زي نظام ميتا." },
@@ -512,6 +514,121 @@ function isValidEmail(email) {
   const authModal = document.getElementById("supportAuthModal");
 
   let customAvatarData = "";
+  const SAVED_ACC_KEY = "hg_saved_accounts_v1";
+  const APPS_SCRIPT_CODE = `function doPost(e) {\n  var d = JSON.parse(e.postData.contents);\n  MailApp.sendEmail({\n    to: d.to,\n    subject: "New reply on " + (d.title || "your message"),\n    body: "Hi " + (d.visitorName || "") + ",\\n\\nHamza / CODEV Team replied:\\n" + d.reply + "\\n\\nOpen chat: " + d.link\n  });\n  return ContentService.createTextOutput("ok");\n}`;
+
+  function loadSavedAccounts() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SAVED_ACC_KEY) || "[]");
+      return Array.isArray(arr) ? arr.filter((a) => a && a.uid).sort((a, b) => Number(b.lastUsed || 0) - Number(a.lastUsed || 0)).slice(0, 5) : [];
+    } catch { return []; }
+  }
+  function saveAccountToHistory(user, extraPhoto) {
+    if (!user?.uid) return;
+    const rawPhoto = String(extraPhoto || user.photoURL || "");
+    const safePhoto = rawPhoto && (!rawPhoto.startsWith("data:") || rawPhoto.length < 16000) ? rawPhoto : "";
+    const pid = String(user.providerData?.[0]?.providerId || "");
+    const provider = pid.includes("google") ? "google" : (user.phoneNumber && !user.email ? "phone" : "email");
+    const entry = {
+      uid: user.uid,
+      name: String(user.displayName || user.email?.split("@")[0] || user.phoneNumber || "User").slice(0, 50),
+      email: String(user.email || ""),
+      phone: String(user.phoneNumber || ""),
+      photo: safePhoto,
+      provider,
+      lastUsed: Date.now(),
+    };
+    const next = [entry, ...loadSavedAccounts().filter((a) => a.uid !== user.uid)].slice(0, 5);
+    try { localStorage.setItem(SAVED_ACC_KEY, JSON.stringify(next)); } catch {}
+  }
+  function removeSavedAccount(uid) {
+    const next = loadSavedAccounts().filter((a) => a.uid !== uid);
+    try { localStorage.setItem(SAVED_ACC_KEY, JSON.stringify(next)); } catch {}
+    renderSavedAccountsUI();
+  }
+  async function switchToSavedAccount(uid) {
+    const acc = loadSavedAccounts().find((a) => a.uid === uid);
+    if (!acc) return;
+    const active = chatApi?.getUser?.();
+    if (active && active.uid === acc.uid) {
+      if (navDropdown) navDropdown.hidden = true;
+      showToast(currentLang === "ar" ? "أنت بالفعل على هذا الحساب" : "Already on this account");
+      return;
+    }
+    if (navDropdown) navDropdown.hidden = true;
+    if (settingsModal) settingsModal.hidden = true;
+    const pendingSso = chatApi?.getPendingSsoUser?.();
+    if (pendingSso && pendingSso.uid === acc.uid) {
+      chatApi?.acceptSsoUser?.();
+      return;
+    }
+    if (acc.provider === "google") {
+      try { await chatApi?.signInWithGoogle?.(acc.email); }
+      catch (err) { showToast(localizeError(err, "Google sign-in failed.", "تعذر تبديل الحساب عبر Google."), "error"); }
+      return;
+    }
+    openAuthModal(true);
+    if (authChoiceStep && authMethodsStep) {
+      authChoiceStep.hidden = true;
+      authMethodsStep.hidden = false;
+    }
+    if (acc.provider === "phone") {
+      phoneTabBtn?.click();
+      const ph = document.getElementById("hgPhoneInput");
+      if (ph) { ph.value = acc.phone || ""; ph.focus(); }
+    } else {
+      emailTabBtn?.click();
+      isCreateMode = false;
+      const nm = document.getElementById("supportLoginName"); if (nm) nm.hidden = true;
+      const sb = document.getElementById("supportEmailSubmitBtn"); if (sb) sb.textContent = currentLang === "ar" ? "تسجيل الدخول" : "Sign In";
+      const em = document.getElementById("supportLoginEmail"); if (em) em.value = acc.email || "";
+      const pw = document.getElementById("supportLoginPwd"); if (pw) { pw.value = ""; pw.focus(); }
+    }
+  }
+  function renderSavedAccountsUI() {
+    const activeUid = chatApi?.getUser?.()?.uid || "";
+    const list = loadSavedAccounts();
+    const isArLang = currentLang === "ar";
+    const hdr = isArLang ? "التبديل بين الحسابات" : "Switch Account";
+    const buildRows = (forSettings) => {
+      const cls = forSettings ? "hg-set-acc-row" : "npd-acc-row";
+      return list.map((acc) => {
+        const av = acc.photo ? `<img src="${escapeHtml(acc.photo)}" alt=""/>` : escapeHtml((acc.name || "U")[0].toUpperCase());
+        const isAct = activeUid && acc.uid === activeUid;
+        return `<div class="${cls} ${isAct ? "is-active" : ""}" data-switch-acc="${escapeHtml(acc.uid)}" role="button" tabindex="0">
+          <span class="npd-acc-av">${av}</span>
+          <div class="npd-acc-meta"><strong>${escapeHtml(acc.name)}</strong><small>${escapeHtml(acc.email || acc.phone || acc.provider)}</small></div>
+          ${isAct ? '<span class="npd-acc-dot"></span>' : `<button type="button" class="npd-acc-rm" data-rm-saved="${escapeHtml(acc.uid)}" title="${isArLang ? "إزالة" : "Remove"}">×</button>`}
+        </div>`;
+      }).join("") + `<div class="${cls}" data-add-saved-acc="1" role="button" tabindex="0">
+        <span class="npd-acc-av"><i class="fa-solid fa-plus" style="font-size:10px;"></i></span>
+        <div class="npd-acc-meta"><strong>${isArLang ? "إضافة / حساب آخر" : "Use another account"}</strong></div>
+      </div>`;
+    };
+    ["npdSavedAccountsBox", "npdSavedAccountsBoxOut"].forEach((id) => {
+      const box = document.getElementById(id);
+      if (!box) return;
+      if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
+      box.hidden = false;
+      box.innerHTML = `<div class="npd-saved-kicker">${hdr}</div>${buildRows(false)}`;
+    });
+    const setBox = document.getElementById("settingsSavedAccountsBox");
+    if (setBox) {
+      if (!list.length) { setBox.hidden = true; setBox.innerHTML = ""; }
+      else {
+        setBox.hidden = false;
+        setBox.innerHTML = `<div class="hg-settings-section-kicker">${isArLang ? "الحسابات المسجلة" : "ACCOUNTS"}</div><div class="hg-set-acc-list">${buildRows(true)}</div>`;
+      }
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-rm-saved]");
+    if (rm) { e.stopPropagation(); removeSavedAccount(rm.dataset.rmSaved); return; }
+    const add = e.target.closest("[data-add-saved-acc]");
+    if (add) { if (navDropdown) navDropdown.hidden = true; if (settingsModal) settingsModal.hidden = true; openAuthModal(true); return; }
+    const sw = e.target.closest("[data-switch-acc]");
+    if (sw) switchToSavedAccount(sw.dataset.switchAcc);
+  });
 
   function setAvatarContent(el, user) {
     if (!el) return;
@@ -1279,6 +1396,14 @@ function isValidEmail(email) {
       showToast(currentLang === "ar" ? "تم حفظ رابط الإشعارات بنجاح!" : "Email relay saved!");
     } catch {
       showToast(currentLang === "ar" ? "تعذر حفظ الرابط." : "Could not save relay URL.", "error");
+    }
+  });
+  document.getElementById("copyAppsScriptBtn")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+      showToast(currentLang === "ar" ? "تم نسخ كود Apps Script (8 سطور)!" : "Copied Apps Script code!");
+    } catch {
+      showToast(currentLang === "ar" ? "تعذر النسخ التلقائي" : "Could not copy", "error");
     }
   });
 
@@ -2110,7 +2235,12 @@ function isValidEmail(email) {
           showToast(currentLang === "ar" ? "تم تعديل الرسالة" : "Message updated");
         } catch (err) {
           cancelEdit();
-          showToast(localizeError(err, "Could not edit message.", "تعذر تعديل الرسالة."), "error");
+          const code = String(err?.code || "").toLowerCase();
+          if (chatApi?.isAdmin?.() && code.includes("permission")) {
+            showToast(currentLang === "ar" ? "تعديل الرسائل يحتاج نشر firestore.rules الجديدة في Firebase Console" : "Publish updated firestore.rules in Firebase Console to enable editing.", "error");
+          } else {
+            showToast(localizeError(err, "Could not edit message.", "تعذر تعديل الرسالة."), "error");
+          }
         }
       };
       box.querySelector(".cancel")?.addEventListener("click", cancelEdit);
@@ -2406,6 +2536,13 @@ function isValidEmail(email) {
     if (mobSignOutLi) mobSignOutLi.hidden = !user;
 
     if (adminBadgeEl) adminBadgeEl.hidden = !isAdmin;
+    const bossRelayBox = document.getElementById("bossEmailRelayBox");
+    if (bossRelayBox) {
+      bossRelayBox.hidden = !isAdmin;
+      if (isAdmin && relayInput && visitorRelayUrl) relayInput.value = visitorRelayUrl;
+    }
+    if (user) saveAccountToHistory(user, customAvatarData);
+    renderSavedAccountsUI();
     syncFilterTabsForRole(isAdmin);
     syncRoleStarterVisibility();
     syncBanGateUI();
@@ -2419,6 +2556,9 @@ function isValidEmail(email) {
     updateAuthUIState(user, ssoUser, isAdmin);
 
     if (user) {
+      chatApi?.getAdminEmailRelayUrl?.().then((u) => {
+        if (u) { visitorRelayUrl = u; if (relayInput) relayInput.value = u; }
+      }).catch(() => {});
       chatApi?.watchBanStatus?.(() => { syncBanGateUI(); });
       chatApi?.watchPrefs?.((prefs) => {
         if (prefs.lang && prefs.lang !== currentLang) applyLanguage(prefs.lang, false);

@@ -641,10 +641,12 @@
       await savePrefs({ photoData: String(photoData || "") });
       return user;
     },
-    async signInWithGoogle() {
+    async signInWithGoogle(loginHint = "") {
       if (!auth) throw new Error("Firebase not loaded");
       const provider = new firebase.auth.GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
+      const params = { prompt: "select_account" };
+      if (loginHint) params.login_hint = String(loginHint).trim();
+      provider.setCustomParameters(params);
       try {
         const res = await auth.signInWithPopup(provider);
         if (res?.user) {
