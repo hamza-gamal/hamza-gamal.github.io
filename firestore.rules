@@ -9,7 +9,7 @@ service cloud.firestore {
     function isPortfolioAdmin() {
       return isSignedIn()
         && ('email' in request.auth.token)
-        && request.auth.token.email == 'thehamzagamal@gmail.com';
+        && request.auth.token.email.lower() == 'thehamzagamal@gmail.com';
     }
 
     function isCodevStaff() {
@@ -55,7 +55,8 @@ service cloud.firestore {
           && (get(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isPortfolioAdmin());
         allow create: if isSignedIn()
           && (isPortfolioAdmin() || (isNotBanned() && getAfter(/databases/$(database)/documents/portfolio_tickets/$(ticketId)).data.ownerUid == request.auth.uid));
-        allow delete: if isPortfolioAdmin();
+        allow update, delete: if isPortfolioAdmin()
+          || (isSignedIn() && isNotBanned() && resource.data.senderUid == request.auth.uid);
       }
 
       match /media/{mediaId} {
@@ -89,7 +90,8 @@ service cloud.firestore {
           && (get(/databases/$(database)/documents/codev_tickets/$(ticketId)).data.ownerUid == request.auth.uid || isCodevStaff());
         allow create: if isSignedIn()
           && (isCodevStaff() || (isNotBanned() && getAfter(/databases/$(database)/documents/codev_tickets/$(ticketId)).data.ownerUid == request.auth.uid));
-        allow delete: if isPortfolioAdmin();
+        allow update, delete: if isCodevStaff()
+          || (isSignedIn() && isNotBanned() && resource.data.senderUid == request.auth.uid);
       }
 
       match /media/{mediaId} {

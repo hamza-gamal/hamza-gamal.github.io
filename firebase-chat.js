@@ -527,6 +527,31 @@
     });
   }
 
+  async function editMessage(ticketId, messageId, newText) {
+    const user = getActivePortfolioUser();
+    if (!user) throw new Error("auth-required");
+    if (currentBanInfo && !isAdminUser(user)) throw new Error("visitor-banned");
+    const ref = ticketsRef();
+    if (!ref || !ticketId || !messageId) throw new Error("Missing message");
+    const clean = String(newText || "").trim();
+    if (!clean) throw new Error("empty-message");
+    const docRef = ref.doc(ticketId);
+    await docRef.collection("messages").doc(messageId).update({
+      text: clean,
+      editedAt: Date.now()
+    });
+    await docRef.update({ lastMessage: clean.slice(0, 120), updatedAt: Date.now() }).catch(() => {});
+  }
+
+  async function deleteMessage(ticketId, messageId) {
+    const user = getActivePortfolioUser();
+    if (!user) throw new Error("auth-required");
+    if (currentBanInfo && !isAdminUser(user)) throw new Error("visitor-banned");
+    const ref = ticketsRef();
+    if (!ref || !ticketId || !messageId) throw new Error("Missing message");
+    await ref.doc(ticketId).collection("messages").doc(messageId).delete();
+  }
+
   async function deleteTicket(ticketId) {
     const user = getActivePortfolioUser();
     if (!user || !isAdminUser(user)) throw new Error("admin-required");
@@ -586,6 +611,8 @@
     savePrefs,
     createTicket,
     sendMessage,
+    editMessage,
+    deleteMessage,
     loadChunkedMedia,
     updateTicketStatus,
     deleteTicket,

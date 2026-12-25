@@ -359,9 +359,10 @@ function isValidEmail(email) {
     const isAr = currentLang === "ar";
     if (err) console.warn("Support Chat operation error:", code || err?.message);
     if (code.includes("permission-denied") || raw.includes("insufficient permissions") || raw.includes("permission")) {
+      if (fallbackAr || fallbackEn) return isAr ? fallbackAr : fallbackEn;
       return isAr
-        ? "تعذر إرسال الرسالة حاليًا، يرجى المحاولة مرة أخرى لاحقًا."
-        : "Failed to send message right now. Please try again later.";
+        ? "تعذر تنفيذ العملية حاليًا، يرجى المحاولة مرة أخرى لاحقًا."
+        : "Action could not be completed right now. Please try again later.";
     }
     if (code.includes("network-request-failed") || raw.includes("network") || raw.includes("offline")) {
       return isAr ? "تعذر الاتصال بالإنترنت. حاول مرة أخرى." : "Network error. Please check your connection.";
@@ -454,6 +455,14 @@ function isValidEmail(email) {
     } else {
       updateStarterHeaderText();
     }
+    const hdrNew = document.getElementById("headerNewChatBtn");
+    const qRepBtn = document.getElementById("adminQuickReplyBtn");
+    const pinBtn = document.getElementById("adminPinBtn");
+    const banBtn = document.getElementById("adminBanUserBtn");
+    if (hdrNew) hdrNew.setAttribute("data-tooltip", t("newTicketBtn"));
+    if (qRepBtn) qRepBtn.setAttribute("data-tooltip", t("quickReplyBtn"));
+    if (pinBtn) pinBtn.setAttribute("data-tooltip", pinBtn.classList.contains("is-active") ? t("unpinBtn") : t("pinBtn"));
+    if (banBtn) banBtn.setAttribute("data-tooltip", banBtn.classList.contains("is-active") ? t("unbanUserBtn") : t("banUserBtn"));
     updateAuthUIState(chatApi?.getUser?.() || null, chatApi?.getPendingSsoUser?.() || null, Boolean(chatApi?.isAdmin?.()));
 
     if (saveCloud) chatApi?.savePrefs?.({ lang: currentLang });
@@ -1607,12 +1616,20 @@ function isValidEmail(email) {
     const activeTk = tickets.find((x) => x.id === activeTicketId);
     const tkSeen = Boolean(activeTk?.seenByAdmin || activeTk?.status === "replied");
     const tkSeenAt = Number(activeTk?.seenByAdminAt || 0);
+    const meUid = chatApi?.getUser?.()?.uid || "";
+    const amAdmin = Boolean(chatApi?.isAdmin?.());
     messagesListEl.innerHTML = msgs
       .map((m) => {
         const isAdminMsg = m.senderRole === "admin";
         const cls = isAdminMsg ? "from-admin" : "from-visitor";
         const senderHtml = renderSenderRow(m, activeTk);
-        const textHtml = m.text ? `<div>${escapeHtml(m.text).replace(/\n/g, "<br>")}</div>` : "";
+        const canModify = Boolean(m.id && (amAdmin || (meUid && m.senderUid === meUid)));
+        const canEdit = canModify && Boolean(m.text);
+        const actsHtml = canModify
+          ? `<div class="chat-msg-actions">${canEdit ? `<button type="button" class="chat-act-btn edit" data-msg-edit="${escapeHtml(m.id)}" title="${escapeHtml(currentLang === "ar" ? "تعديل" : "Edit")}"><i class="fa-solid fa-pen"></i></button>` : ""}<button type="button" class="chat-act-btn del" data-msg-del="${escapeHtml(m.id)}" title="${escapeHtml(currentLang === "ar" ? "حذف" : "Delete")}"><i class="fa-solid fa-trash"></i></button></div>`
+          : "";
+        const textHtml = m.text ? `<div class="chat-msg-text" data-raw-text="${escapeHtml(m.text)}">${escapeHtml(m.text).replace(/\n/g, "<br>")}</div>` : "";
+        const editedHtml = m.editedAt ? `<span class="chat-edited-tag">${currentLang === "ar" ? "(معدّلة)" : "(edited)"}</span>` : "";
         const imgs = Array.isArray(m.images) && m.images.length ? m.images : (m.imageData ? [m.imageData] : []);
         const videos = Array.isArray(m.videos) ? m.videos : [];
         const audioFiles = Array.isArray(m.audioFiles) ? m.audioFiles : [];
@@ -1661,15 +1678,15 @@ function isValidEmail(email) {
           }
         }
         return `
-          <div class="chat-bubble ${cls}">
-            ${senderHtml}
+          <div class="chat-bubble ${cls}" data-msg-id="${escapeHtml(m.id || "")}">
+            <div class="chat-msg-head-row">${senderHtml}${actsHtml}</div>
             ${textHtml}
             ${imgHtml}
             ${videoHtml}
             ${audioFileHtml}
             ${audioHtml}
             ${fileHtml}
-            <div class="chat-time">${escapeHtml(formatClock(m.createdAt))} ${ticksHtml}</div>
+            <div class="chat-time">${editedHtml}${escapeHtml(formatClock(m.createdAt))} ${ticksHtml}</div>
           </div>`;
       })
       .join("");
@@ -1757,14 +1774,14 @@ function isValidEmail(email) {
     const pinBtnEl = document.getElementById("adminPinBtn");
     if (pinBtnEl) {
       pinBtnEl.classList.toggle("is-active", Boolean(tk.pinned));
-      const sp = pinBtnEl.querySelector("span");
-      if (sp) sp.textContent = tk.pinned ? t("unpinBtn") : t("pinBtn");
+      pinBtnEl.setAttribute("data-tooltip", tk.pinned ? t("unpinBtn") : t("pinBtn"));
     }
+    const qBtnEl = document.getElementById("adminQuickReplyBtn");
+    if (qBtnEl) qBtnEl.setAttribute("data-tooltip", t("quickReplyBtn"));
     const banBtnEl = document.getElementById("adminBanUserBtn");
     if (banBtnEl) {
       banBtnEl.classList.toggle("is-active", Boolean(tk.ownerBanned));
-      const sp = banBtnEl.querySelector("span");
-      if (sp) sp.textContent = tk.ownerBanned ? t("unbanUserBtn") : t("banUserBtn");
+      banBtnEl.setAttribute("data-tooltip", tk.ownerBanned ? t("unbanUserBtn") : t("banUserBtn"));
     }
 
     if (isAdmin && !tk.seenByAdmin && !autoReviewedIds.has(ticketId)) {
@@ -1914,6 +1931,67 @@ function isValidEmail(email) {
     replyComposer.syncUI();
     replyComposer.textInput.focus();
     quickReplyRowEl.hidden = true;
+  });
+
+  document.addEventListener("click", (e) => {
+    if (quickReplyRowEl && !quickReplyRowEl.hidden && !e.target.closest(".sch-quick-wrap")) {
+      quickReplyRowEl.hidden = true;
+    }
+  });
+
+  messagesListEl?.addEventListener("click", async (e) => {
+    const delBtn = e.target.closest("[data-msg-del]");
+    if (delBtn && activeTicketId) {
+      const msgId = delBtn.dataset.msgDel;
+      const confirmed = await showInSiteConfirm({
+        title: currentLang === "ar" ? "حذف الرسالة" : "Delete Message",
+        message: currentLang === "ar" ? "هل تريد حذف هذه الرسالة نهائيًا؟" : "Delete this message permanently?",
+        okLabel: currentLang === "ar" ? "حذف" : "Delete",
+      });
+      if (!confirmed) return;
+      try {
+        await chatApi?.deleteMessage?.(activeTicketId, msgId);
+        showToast(currentLang === "ar" ? "تم حذف الرسالة" : "Message deleted");
+      } catch (err) {
+        showToast(localizeError(err, "Could not delete message.", "تعذر حذف الرسالة."), "error");
+      }
+      return;
+    }
+
+    const editBtn = e.target.closest("[data-msg-edit]");
+    if (editBtn && activeTicketId) {
+      const bubble = editBtn.closest(".chat-bubble");
+      const textEl = bubble?.querySelector(".chat-msg-text");
+      const msgId = editBtn.dataset.msgEdit;
+      if (!bubble || !textEl || bubble.querySelector(".chat-inline-edit")) return;
+      const oldText = textEl.dataset.rawText || "";
+      textEl.hidden = true;
+      const box = document.createElement("div");
+      box.className = "chat-inline-edit";
+      box.innerHTML = `<input type="text" value="${escapeHtml(oldText)}" maxlength="2000" /><div class="chat-inline-edit-btns"><button type="button" class="cancel">${currentLang === "ar" ? "إلغاء" : "Cancel"}</button><button type="button" class="save">${currentLang === "ar" ? "حفظ" : "Save"}</button></div>`;
+      textEl.after(box);
+      const inp = box.querySelector("input");
+      inp?.focus();
+      inp?.setSelectionRange(oldText.length, oldText.length);
+      const cancelEdit = () => { box.remove(); textEl.hidden = false; };
+      const saveEdit = async () => {
+        const next = (inp?.value || "").trim();
+        if (!next || next === oldText) { cancelEdit(); return; }
+        try {
+          await chatApi?.editMessage?.(activeTicketId, msgId, next);
+          showToast(currentLang === "ar" ? "تم تعديل الرسالة" : "Message updated");
+        } catch (err) {
+          cancelEdit();
+          showToast(localizeError(err, "Could not edit message.", "تعذر تعديل الرسالة."), "error");
+        }
+      };
+      box.querySelector(".cancel")?.addEventListener("click", cancelEdit);
+      box.querySelector(".save")?.addEventListener("click", saveEdit);
+      inp?.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { ev.preventDefault(); saveEdit(); }
+        if (ev.key === "Escape") { ev.preventDefault(); cancelEdit(); }
+      });
+    }
   });
 
   adminBarEl?.addEventListener("click", async (e) => {
