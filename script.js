@@ -37,7 +37,10 @@ skillExampleToggle?.addEventListener("click", () => {
 
   skillExampleToggle.setAttribute("aria-expanded", String(isVisible));
   skills3dExample.setAttribute("aria-hidden", String(!isVisible));
-  skillExampleToggle.textContent = isVisible ? "Hide Example" : "Example";
+  const arMode = (localStorage.getItem("portfolio-lang") || "en") === "ar";
+  skillExampleToggle.textContent = isVisible
+    ? (arMode ? "إخفاء المثال" : "Hide Example")
+    : (arMode ? "عرض مثال" : "Example");
 });
 
 let toastHovered = false;
@@ -165,6 +168,64 @@ function isValidEmail(email) {
       navProjects: "Projects",
       navSkills: "Skills",
       navContact: "Contact",
+      heroWelcome: "Welcome",
+      heroWelcomeSub: "to My portfolio",
+      heroName: "HAMZA GAMAL",
+      heroRole: "Frontend Developer | Designer | Programming Engineer",
+      heroBtnWork: "View Work",
+      heroBtnTalk: "Let's Talk",
+      heroCodevTitle: "CODEV Studio — Founder & CEO",
+      heroCodevDesc: "My software company building web apps & client solutions.",
+      aboutHeading: "About",
+      aboutSub: "My Web Tech Stack",
+      aboutMeKicker: "About Me",
+      aboutHiTitle: "Hi, I'm Hamza Gamal 👋",
+      aboutBodyHtml: 'I\'m an Egyptian Front-End Developer. I can help you create and build a custom website exactly how you want it. To check out my projects, learn more about me, or get in touch, click on <a style="text-decoration: underline" href="#Contact">Contact</a>, and choose your preferred way, or simply text me right on WhatsApp.',
+      statProjects: "Projects",
+      statDetail: "Attention to detail",
+      statResponsive: "Responsive Design",
+      servicesHeading: "Services",
+      servicesSub: "What can I do for you ?",
+      srv1Title: "Graphic Design",
+      srv1Desc: "Graphic design is the process of visual communication and problem-solving using one or more of typography, photography and illustration.",
+      srv2Title: "UI & UX",
+      srv2Desc: "Process of enhancing user satisfaction with a product by improving the usability, accessibility, and pleasure provided in the interaction.",
+      srv3Title: "Web Design",
+      srv3Desc: "Web design encompasses many different skills and disciplines in the production and maintenance of websites.",
+      srv4Title: "Web Development",
+      srv4Desc: "Web development is a broad term for the work involved in developing a web site for the Internet or an intranet.",
+      projectsHeading: "Projects",
+      projectsSub: "Check Out My Work",
+      projQuranDesc: "An online website containing the entire Holy Quran for reading and listening, featuring a modern dark & light sidebar interface, bookmarks, audio playlists, and cloud sync.",
+      projHgDesc: "This is my portfolio. featuring a clean, elegant, and easy-to-use user interface. It displays my skills, projects, and personal information",
+      projGridDesc: "Smart interactive data grids with Excel-compatible formulas (fx), multi-cell selection, custom formatting, dark/light modes, CSV & JSON backup, and real-time cloud sync across devices.",
+      projNoteDesc: "A modern notes workspace with Rich Markdown, Chat Mode, Media Library, Categories, Password Lock, Google/Email/Phone sign-in, and real-time cloud sync across all your devices.",
+      skillsHeading: "Skills",
+      skillsSub: "My Web Tech Stack",
+      skHtmlDesc: "Semantic, accessible markup and SEO-ready web structure.",
+      skCssDesc: "Modern layouts with Grid, Flexbox, animations, and custom themes.",
+      skJsDesc: "Interactive web apps, clean DOM logic, APIs, and real-time sync.",
+      skUiTitle: "UI Design",
+      skUiDesc: "Sharp, high-contrast interfaces with modern visual hierarchy.",
+      skUxTitle: "UX Design",
+      skUxDesc: "Smooth user flows, fast interactions, and thoughtful usability.",
+      skRespTitle: "Responsive Design",
+      skRespDesc: "Seamless layouts across desktop, tablet, and mobile screens.",
+      sk3dTitle: "3D",
+      sk3dDesc: "Interactive CSS 3D transforms, perspective scenes, and motion.",
+      skExampleShow: "Example",
+      skExampleHide: "Hide Example",
+      sk3dHeading: "3D Example",
+      sk3dHint: "Hover over the cube to pause the animation.",
+      cardEmailLabel: "Email",
+      cardWaLabel: "WhatsApp",
+      cardWaSub: "Chat on WhatsApp",
+      cardLocLabel: "Location",
+      cardLocSub: "Giza , Egypt",
+      footerRole: "Frontend Developer | student | Programming engineer",
+      footerCopy: "Made by Hamza Gamal © 2025 - 2026",
+      footerLogoName: "Hamza Gamal",
+      orLabel: "OR",
       contactHeading: "Contact",
       contactSub: "Live chat directly with Hamza.",
       chatHeaderTitle: "Live Support Chat",
@@ -273,6 +334,64 @@ function isValidEmail(email) {
       navProjects: "المشاريع",
       navSkills: "المهارات",
       navContact: "تواصل",
+      heroWelcome: "أهلاً بك",
+      heroWelcomeSub: "في ملفي الشخصي",
+      heroName: "حمزة جمال",
+      heroRole: "مطور واجهات أمامية | مصمم | مهندس برمجيات",
+      heroBtnWork: "تصفح أعمالي",
+      heroBtnTalk: "تواصل معي",
+      heroCodevTitle: "CODEV Studio — المؤسس والمدير التنفيذي",
+      heroCodevDesc: "شركتي البرمجية لتطوير تطبيقات الويب والحلول الرقمية.",
+      aboutHeading: "عني",
+      aboutSub: "خبراتي وتقنياتي",
+      aboutMeKicker: "من أنا",
+      aboutHiTitle: "أهلاً، أنا حمزة جمال 👋",
+      aboutBodyHtml: 'أنا مطور واجهات أمامية مصري، أساعدك في تصميم وبناء موقع مخصص بالضبط كما تريد. لاستعراض أعمالي أو معرفة المزيد عني أو للتواصل، اضغط على <a style="text-decoration: underline" href="#Contact">تواصل</a> واختر الطريقة المناسبة، أو راسلني مباشرة عبر واتساب أو الشات المباشر.',
+      statProjects: "مشروع",
+      statDetail: "اهتمام بأدق التفاصيل",
+      statResponsive: "تصميم متجاوب 100%",
+      servicesHeading: "الخدمات",
+      servicesSub: "كيف أستطيع مساعدتك؟",
+      srv1Title: "التصميم الجرافيكي",
+      srv1Desc: "التصميم الجرافيكي هو فن التواصل البصري وحل المشكلات باستخدام الخطوط والصور والرسوم بأسلوب احترافي.",
+      srv2Title: "تصميم UI & UX",
+      srv2Desc: "تحسين تجربة المستخدم ورفع سهولة الاستخدام والوضوح وجعل التفاعل مع الموقع ممتعًا وسلسًا.",
+      srv3Title: "تصميم المواقع",
+      srv3Desc: "تصميم واجهات مواقع عصرية متناسقة بصريًا وسريعة الاستجابة لمختلف الشاشات.",
+      srv4Title: "تطوير وبرمجة المواقع",
+      srv4Desc: "برمجة وبناء تطبيقات ومواقع ويب سريعة وآمنة ومتكاملة من الفكرة حتى النشر.",
+      projectsHeading: "المشاريع",
+      projectsSub: "اطلع على أعمالي",
+      projQuranDesc: "موقع متكامل لقراءة القرآن الكريم والاستماع للتلاوات، بتصميم داكن وفاتح، قوائم تشغيل، علامات حفظ، ومزامنة سحابية.",
+      projHgDesc: "موقعي الشخصي (البورتفوليو)، بتصميم أنيق وسهل الاستخدام يعرض مهاراتي ومشاريعي وطرق التواصل والشات المباشر.",
+      projGridDesc: "جداول بيانات ذكية وتفاعلية بدعم معادلات Excel (fx)، تحديد متعدد، تنسيقات مخصصة، تصدير ومزامنة سحابية.",
+      projNoteDesc: "مساحة حديثة لتدوين الملاحظات مع تنسيق احترافي، وضع المحادثة، مكتبة وسائط، قفل برقم سري، ومزامنة فورية بين الأجهزة.",
+      skillsHeading: "المهارات",
+      skillsSub: "أدواتي وتقنياتي في الويب",
+      skHtmlDesc: "هيكلة نظيفة ودلالية للمحتوى متوافقة مع محركات البحث ومعايير الوصول.",
+      skCssDesc: "تنسيقات حديثة بـ Grid وFlexbox، أنيميشن ناعم، ودعم الثيمات المتعددة.",
+      skJsDesc: "تطبيقات ويب تفاعلية، منطق برمجي نظيف، ربط APIs، ومزامنة لحظية.",
+      skUiTitle: "تصميم الواجهات (UI)",
+      skUiDesc: "واجهات عالية الوضوح والجاذبية بتدرج بصري عصري.",
+      skUxTitle: "تجربة المستخدم (UX)",
+      skUxDesc: "مسارات استخدام سلسة وتفاعلات سريعة ومدروسة للمستخدم.",
+      skRespTitle: "التصميم المتجاوب",
+      skRespDesc: "عرض مثالي ومتناسق على الكمبيوتر والتابلت والهواتف.",
+      sk3dTitle: "تصميم 3D",
+      sk3dDesc: "تحويلات CSS ثلاثية الأبعاد ومشاهد وحركات تفاعلية.",
+      skExampleShow: "عرض مثال",
+      skExampleHide: "إخفاء المثال",
+      sk3dHeading: "مثال 3D",
+      sk3dHint: "ضع الماوس على المكعب لإيقاف الحركة.",
+      cardEmailLabel: "البريد الإلكتروني",
+      cardWaLabel: "واتساب",
+      cardWaSub: "تواصل عبر واتساب",
+      cardLocLabel: "الموقع",
+      cardLocSub: "الجيزة، مصر",
+      footerRole: "مطور واجهات أمامية | طالب | مهندس برمجيات",
+      footerCopy: "صُنع بواسطة حمزة جمال © 2025 - 2026",
+      footerLogoName: "حمزة جمال",
+      orLabel: "أو",
       contactHeading: "تواصل",
       contactSub: "تواصل ودردش مباشرة مع حمزة.",
       chatHeaderTitle: "الدعم والمحادثة الحية",
@@ -452,6 +571,19 @@ function isValidEmail(email) {
       const k = el.getAttribute("data-i18n");
       if (I18N[currentLang]?.[k]) el.textContent = I18N[currentLang][k];
     });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      const k = el.getAttribute("data-i18n-html");
+      if (I18N[currentLang]?.[k]) el.innerHTML = I18N[currentLang][k];
+    });
+    const welcomeEl = document.querySelector(".Welcomeportfolio");
+    if (welcomeEl) welcomeEl.setAttribute("data-text", t("heroWelcomeSub"));
+    if (skillExampleToggle) {
+      skillExampleToggle.textContent = skills3dExample?.classList.contains("is-visible") ? t("skExampleHide") : t("skExampleShow");
+    }
+    const ln = document.getElementById("supportLoginName"); if (ln) ln.placeholder = currentLang === "ar" ? "الاسم الكامل" : "Full Name";
+    const le = document.getElementById("supportLoginEmail"); if (le) le.placeholder = currentLang === "ar" ? "البريد الإلكتروني" : "Email";
+    const lp = document.getElementById("supportLoginPwd"); if (lp) lp.placeholder = currentLang === "ar" ? "كلمة المرور" : "Password";
+    const pc = document.getElementById("hgPhoneCodeInput"); if (pc) pc.placeholder = currentLang === "ar" ? "رمز التحقق (6 أرقام)" : "6-digit code";
 
     const langBtnText = document.getElementById("settingsLangText");
     if (langBtnText) langBtnText.textContent = currentLang === "ar" ? "العربية" : "English";
@@ -2235,12 +2367,7 @@ function isValidEmail(email) {
           showToast(currentLang === "ar" ? "تم تعديل الرسالة" : "Message updated");
         } catch (err) {
           cancelEdit();
-          const code = String(err?.code || "").toLowerCase();
-          if (chatApi?.isAdmin?.() && code.includes("permission")) {
-            showToast(currentLang === "ar" ? "تعديل الرسائل يحتاج نشر firestore.rules الجديدة في Firebase Console" : "Publish updated firestore.rules in Firebase Console to enable editing.", "error");
-          } else {
-            showToast(localizeError(err, "Could not edit message.", "تعذر تعديل الرسالة."), "error");
-          }
+          showToast(localizeError(err, "Could not edit message.", "تعذر تعديل الرسالة."), "error");
         }
       };
       box.querySelector(".cancel")?.addEventListener("click", cancelEdit);
