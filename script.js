@@ -652,14 +652,28 @@ function isValidEmail(email) {
   function loadSavedAccounts() {
     try {
       const arr = JSON.parse(localStorage.getItem(SAVED_ACC_KEY) || "[]");
-      return Array.isArray(arr) ? arr.filter((a) => a && a.uid).sort((a, b) => Number(b.lastUsed || 0) - Number(a.lastUsed || 0)).slice(0, 5) : [];
+      const localList = Array.isArray(arr) ? arr.filter((a) => a && a.uid) : [];
+      const vaultList = (chatApi?.getSavedAccounts?.() || []).map((v) => ({
+        uid: v.uid,
+        name: v.displayName || v.email?.split("@")[0] || v.phoneNumber || "User",
+        email: v.email || "",
+        phone: v.phoneNumber || "",
+        photo: v.photoURL || "",
+        provider: v.provider || "email",
+        lastUsed: Number(v.lastActiveAt || Date.now()),
+        hasSession: Boolean(v.sessionToken)
+      }));
+      const merged = new Map();
+      localList.forEach((a) => merged.set(a.uid, a));
+      vaultList.forEach((v) => merged.set(v.uid, { ...(merged.get(v.uid) || {}), ...v }));
+      return [...merged.values()].sort((a, b) => Number(b.lastUsed || 0) - Number(a.lastUsed || 0)).slice(0, 6);
     } catch { return []; }
   }
   function saveAccountToHistory(user, extraPhoto) {
     if (!user?.uid) return;
     const rawPhoto = String(extraPhoto || user.photoURL || "");
     const safePhoto = rawPhoto && (!rawPhoto.startsWith("data:") || rawPhoto.length < 16000) ? rawPhoto : "";
-    const pid = String(user.providerData?.[0]?.providerId || "");
+    const pid = String(user.providerData?.[0]?.providerId || user.provider || "");
     const provider = pid.includes("google") ? "google" : (user.phoneNumber && !user.email ? "phone" : "email");
     const entry = {
       uid: user.uid,
@@ -670,12 +684,13 @@ function isValidEmail(email) {
       provider,
       lastUsed: Date.now(),
     };
-    const next = [entry, ...loadSavedAccounts().filter((a) => a.uid !== user.uid)].slice(0, 5);
+    const next = [entry, ...loadSavedAccounts().filter((a) => a.uid !== user.uid)].slice(0, 6);
     try { localStorage.setItem(SAVED_ACC_KEY, JSON.stringify(next)); } catch {}
   }
   function removeSavedAccount(uid) {
     const next = loadSavedAccounts().filter((a) => a.uid !== uid);
     try { localStorage.setItem(SAVED_ACC_KEY, JSON.stringify(next)); } catch {}
+    window.CodevApi?.removeSavedAccount?.(uid);
     renderSavedAccountsUI();
   }
   async function switchToSavedAccount(uid) {
@@ -693,6 +708,18 @@ function isValidEmail(email) {
     if (pendingSso && pendingSso.uid === acc.uid) {
       chatApi?.acceptSsoUser?.();
       return;
+    }
+    if (chatApi?.switchAccount) {
+      try {
+        await chatApi.switchAccount(acc.uid);
+        showToast(currentLang === "ar" ? `تم التبديل إلى ${acc.name}` : `Switched to ${acc.name}`);
+        return;
+      } catch (err) {
+        if (err?.code !== "auth/session-expired" && err?.code !== "auth/account-not-found") {
+          showToast(localizeError(err, "Account switch failed.", "تعذر تبديل الحساب."), "error");
+          return;
+        }
+      }
     }
     if (acc.provider === "google") {
       try { await chatApi?.signInWithGoogle?.(acc.email); }
@@ -1539,37 +1566,9 @@ function isValidEmail(email) {
     }
   });
 
-  function sendWeb3FormsEmailPing(payload) {
-    const extra = payload.visitorPhone ? ` | Phone: ${payload.visitorPhone}` : "";
-    fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        access_key: "3cbe602f-2327-4ea0-8960-9be57369fb09",
-        subject: `[Portfolio #${payload.ticketNumber || ""}] ${payload.title}`,
-        username: `${payload.visitorName || "Visitor"}${extra}`,
-        email: payload.visitorEmail || "visitor@hamza-gamal.github.io",
-        Message: `${payload.message}\n\nFrom: ${payload.visitorName || "Visitor"} (${payload.visitorEmail || "No Email"}${extra})\nReply directly in Portfolio: https://hamza-gamal.github.io/#Contact`,
-      }),
-    }).catch(() => {});
-  }
-
-  function sendVisitorReplyNotification(tk, replyText) {
-    if (!visitorRelayUrl || !tk?.visitorEmail || !tk.visitorEmail.includes("@")) return;
-    fetch(visitorRelayUrl, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        to: tk.visitorEmail,
-        visitorName: tk.visitorName || "",
-        ticketNumber: tk.ticketNumber || "",
-        title: tk.title || "Support Reply",
-        reply: replyText,
-        link: "https://hamza-gamal.github.io/#Contact"
-      })
-    }).catch(() => {});
-  }
+  // Email notifications are now sent directly by codev-backend SMTP on every new ticket & reply
+  function sendWeb3FormsEmailPing() {}
+  function sendVisitorReplyNotification() {}
 
   // In-site Confirm Modal helper (replaces browser confirm dialog)
   const confirmModalEl = document.getElementById("hgConfirmModal");
