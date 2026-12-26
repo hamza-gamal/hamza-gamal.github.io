@@ -1,9 +1,9 @@
-const CACHE_NAME = "hamza-portfolio-v63";
+const CACHE_NAME = "hamza-portfolio-v64";
 
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=63",
+  "./style.css?v=64",
   "./codev-api.js?v=1",
   "./firebase-chat.js?v=61",
   "./script.js?v=63",
