@@ -1778,16 +1778,12 @@ function isValidEmail(email) {
   function saveGuestMsgsMap(map) {
     try { localStorage.setItem(GUEST_MSG_KEY, JSON.stringify(map || {})); } catch {}
   }
-  function guestBannerHtml() {
-    const msg = currentLang === "ar"
-      ? "وضع الضيف: محادثتك مؤقتة ومحفوظة على هذا الجهاز فقط ولن تصل لحمزة. سجّل الدخول للمزامنة والإرسال المباشر."
-      : "Guest Mode: Chat is temporary and saved on this device only. Sign in to send live & sync across devices.";
-    const btnTxt = currentLang === "ar" ? "تسجيل الدخول" : "Sign in";
-    return `<div class="guest-temp-banner"><span class="gtb-text"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(msg)}</span></span><button type="button" class="gtb-btn" data-guest-signin="1">${escapeHtml(btnTxt)}</button></div>`;
+  function showGuestSendWarning() {
+    const txt = currentLang === "ar"
+      ? "وضع الضيف: محادثتك مؤقتة ومحفوظة على هذا الجهاز فقط — سجّل الدخول للإرسال المباشر."
+      : "Guest Mode: Saved on this device only — sign in to send live & sync.";
+    showToast(txt);
   }
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-guest-signin]")) openAuthModal(true);
-  });
 
   function renderTicketsList() {
     renderRecentsStrip();
@@ -1980,10 +1976,8 @@ function isValidEmail(email) {
     if (!messagesListEl) return;
     lastRenderedMessages = Array.isArray(msgs) ? msgs : [];
     const user = chatApi?.getUser?.();
-    const isGuestTk = !user && String(activeTicketId || "").startsWith("guest_");
-    const topNoticeHtml = isGuestTk ? guestBannerHtml() : "";
     if (!msgs || !msgs.length) {
-      messagesListEl.innerHTML = `${topNoticeHtml}<div class="support-empty-list">${escapeHtml(t("noConvEmpty"))}</div>`;
+      messagesListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(t("noConvEmpty"))}</div>`;
       return;
     }
     const listPool = user ? tickets : loadGuestTickets();
@@ -1992,7 +1986,7 @@ function isValidEmail(email) {
     const tkSeenAt = Number(activeTk?.seenByAdminAt || 0);
     const meUid = user?.uid || "guest_local";
     const amAdmin = Boolean(user && chatApi?.isAdmin?.());
-    messagesListEl.innerHTML = topNoticeHtml + msgs
+    messagesListEl.innerHTML = msgs
       .map((m, idx) => {
         const isAdminMsg = m.senderRole === "admin";
         const cls = isAdminMsg ? "from-admin" : "from-visitor";
@@ -2083,18 +2077,6 @@ function isValidEmail(email) {
     if (visitorStartWrap) visitorStartWrap.hidden = isAdmin;
     const openNewSpan = openNewTicketBtn?.querySelector("span");
     if (openNewSpan) openNewSpan.textContent = isAdmin ? t("adminInboxBtn") : t("newTicketBtn");
-    let startBanner = document.getElementById("hgStartGuestBanner");
-    if (!user && visitorStartWrap) {
-      if (!startBanner) {
-        startBanner = document.createElement("div");
-        startBanner.id = "hgStartGuestBanner";
-        visitorStartWrap.prepend(startBanner);
-      }
-      startBanner.innerHTML = guestBannerHtml();
-      startBanner.hidden = false;
-    } else if (startBanner) {
-      startBanner.hidden = true;
-    }
   }
 
   function showNewTicketForm() {
@@ -2279,7 +2261,7 @@ function isValidEmail(email) {
       saveGuestMsgsMap(msgsMap);
       if (subjectInput) subjectInput.value = "";
       newComposer.clearAll();
-      showToast(currentLang === "ar" ? "تم حفظ رسالتك محليًا على هذا الجهاز (وضع الضيف)." : "Saved locally on this device (Guest Mode).");
+      showGuestSendWarning();
       openTicket(gid);
       return;
     }
@@ -2365,6 +2347,7 @@ function isValidEmail(email) {
       replyComposer.clearAll();
       renderTicketsList();
       renderMessages(arr);
+      showGuestSendWarning();
       return;
     }
 
