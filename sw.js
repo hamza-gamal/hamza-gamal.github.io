@@ -1,4 +1,4 @@
-const CACHE_NAME = "hamza-portfolio-v65";
+const CACHE_NAME = "hamza-portfolio-v66";
 
 const STATIC_ASSETS = [
   "./",
