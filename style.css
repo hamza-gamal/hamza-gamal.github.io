@@ -297,22 +297,26 @@ h1 {
   background-color: #181818;
   position: absolute;
   list-style: none;
-  right: 0;
+  inset-inline-end: 0;
+  right: auto;
   top: calc(100% + 15px);
-  min-width: 200px;
+  width: max-content;
+  min-width: 205px;
+  max-width: calc(100vw - 32px);
   display: none;
 }
 
 .nav-links-phone li a {
   display: block;
-  padding: 15px;
+  padding: 13px 18px;
   color: #fff;
+  white-space: nowrap;
   transition: var(--main-transition);
 }
 
 .nav-links-phone li a:hover {
   color: var(--main-color);
-  padding-left: 25px;
+  padding-inline-start: 24px;
 }
 
 .nav-links-phone li {
@@ -329,7 +333,8 @@ h1 {
   border-style: solid;
   border-color: transparent transparent #181818 transparent;
   position: absolute;
-  right: 5px;
+  inset-inline-end: 8px;
+  right: auto;
   top: -20px;
 }
 
@@ -3370,10 +3375,51 @@ html[dir="rtl"] .support-tickets-pane {
 }
 
 @media (max-width: 680px) {
+  .footer {
+    padding: 24px 12px;
+    gap: 20px;
+  }
   .support-hub {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
     height: auto;
     min-height: 460px;
-    max-height: 540px;
+    max-height: 560px;
+  }
+  .support-tickets-pane {
+    width: min(265px, calc(100% - 14px));
+    max-width: calc(100% - 14px);
+    padding: 12px;
+  }
+  .support-chat-header {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .sch-left {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .sch-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .support-stepper {
+    padding: 8px 10px;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  .step-node {
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+  .step-dot {
+    width: 18px;
+    height: 18px;
+    font-size: 0.6rem;
   }
   .support-new-panel {
     padding: 12px 14px;
@@ -3390,10 +3436,65 @@ html[dir="rtl"] .support-tickets-pane {
   }
   .sch-hamburger-btn {
     display: inline-flex;
+    width: 32px;
+    height: 32px;
   }
   .aov-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .Contactme {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+.guest-temp-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  background: rgba(245, 158, 11, 0.08);
+  color: #fde68a;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  text-align: start;
+  flex-wrap: wrap;
+}
+.guest-temp-banner .gtb-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 180px;
+}
+.guest-temp-banner .gtb-btn {
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.16);
+  color: #fff;
+  border-radius: 99px;
+  padding: 4px 11px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.guest-temp-banner .gtb-btn:hover {
+  background: #ef4444;
+}
+.admin-ban-info-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 6px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.08);
+  color: #fcd34d;
+  font-size: 0.76rem;
+  font-weight: 600;
 }
 
 /* Navbar Account User Circle Icon (Desktop + Mobile, No Gear Button) */

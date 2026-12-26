@@ -1764,19 +1764,45 @@ function isValidEmail(email) {
     }
   }
 
+  const GUEST_TK_KEY = "hg_guest_tickets_v1";
+  const GUEST_MSG_KEY = "hg_guest_msgs_v1";
+  function loadGuestTickets() {
+    try { const a = JSON.parse(localStorage.getItem(GUEST_TK_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; }
+  }
+  function saveGuestTickets(arr) {
+    try { localStorage.setItem(GUEST_TK_KEY, JSON.stringify(arr || [])); } catch {}
+  }
+  function loadGuestMsgsMap() {
+    try { const o = JSON.parse(localStorage.getItem(GUEST_MSG_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; }
+  }
+  function saveGuestMsgsMap(map) {
+    try { localStorage.setItem(GUEST_MSG_KEY, JSON.stringify(map || {})); } catch {}
+  }
+  function guestBannerHtml() {
+    const msg = currentLang === "ar"
+      ? "وضع الضيف: محادثتك مؤقتة ومحفوظة على هذا الجهاز فقط ولن تصل لحمزة. سجّل الدخول للمزامنة والإرسال المباشر."
+      : "Guest Mode: Chat is temporary and saved on this device only. Sign in to send live & sync across devices.";
+    const btnTxt = currentLang === "ar" ? "تسجيل الدخول" : "Sign in";
+    return `<div class="guest-temp-banner"><span class="gtb-text"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(msg)}</span></span><button type="button" class="gtb-btn" data-guest-signin="1">${escapeHtml(btnTxt)}</button></div>`;
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-guest-signin]")) openAuthModal(true);
+  });
+
   function renderTicketsList() {
     renderRecentsStrip();
     syncBanGateUI();
     if (!ticketsListEl) return;
     const user = chatApi?.getUser?.();
-    if (!user) {
-      ticketsListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(t("signinToViewTickets"))}</div>`;
+    const listSource = user ? tickets : loadGuestTickets();
+    if (!user && !listSource.length) {
+      ticketsListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(currentLang === "ar" ? "المحادثات المؤقتة على جهازك ستظهر هنا." : "Temporary local guest chats will appear here.")}</div>`;
       return;
     }
     updateAdminOverviewCounts();
-    const isAdmin = Boolean(chatApi?.isAdmin?.());
+    const isAdmin = Boolean(user && chatApi?.isAdmin?.());
     const q = (searchInput?.value || "").trim().toLowerCase();
-    const filtered = tickets.filter((tk) => {
+    const filtered = listSource.filter((tk) => {
       if (pendingDeleteIds.has(tk.id)) return false;
       const st = tk.status || "opened";
       if (currentFilter === "banned") {
@@ -1793,7 +1819,7 @@ function isValidEmail(email) {
     });
 
     if (!filtered.length) {
-      ticketsListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(tickets.length ? t("noMatchEmpty") : t("noConvEmpty"))}</div>`;
+      ticketsListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(listSource.length ? t("noMatchEmpty") : t("noConvEmpty"))}</div>`;
       return;
     }
 
@@ -1953,16 +1979,20 @@ function isValidEmail(email) {
   function renderMessages(msgs) {
     if (!messagesListEl) return;
     lastRenderedMessages = Array.isArray(msgs) ? msgs : [];
+    const user = chatApi?.getUser?.();
+    const isGuestTk = !user && String(activeTicketId || "").startsWith("guest_");
+    const topNoticeHtml = isGuestTk ? guestBannerHtml() : "";
     if (!msgs || !msgs.length) {
-      messagesListEl.innerHTML = `<div class="support-empty-list">${escapeHtml(t("noConvEmpty"))}</div>`;
+      messagesListEl.innerHTML = `${topNoticeHtml}<div class="support-empty-list">${escapeHtml(t("noConvEmpty"))}</div>`;
       return;
     }
-    const activeTk = tickets.find((x) => x.id === activeTicketId);
+    const listPool = user ? tickets : loadGuestTickets();
+    const activeTk = listPool.find((x) => x.id === activeTicketId);
     const tkSeen = Boolean(activeTk?.seenByAdmin || activeTk?.status === "replied");
     const tkSeenAt = Number(activeTk?.seenByAdminAt || 0);
-    const meUid = chatApi?.getUser?.()?.uid || "";
-    const amAdmin = Boolean(chatApi?.isAdmin?.());
-    messagesListEl.innerHTML = msgs
+    const meUid = user?.uid || "guest_local";
+    const amAdmin = Boolean(user && chatApi?.isAdmin?.());
+    messagesListEl.innerHTML = topNoticeHtml + msgs
       .map((m, idx) => {
         const isAdminMsg = m.senderRole === "admin";
         const cls = isAdminMsg ? "from-admin" : "from-visitor";
@@ -2047,11 +2077,24 @@ function isValidEmail(email) {
   }
 
   function syncRoleStarterVisibility() {
-    const isAdmin = Boolean(chatApi?.isAdmin?.());
+    const user = chatApi?.getUser?.();
+    const isAdmin = Boolean(user && chatApi?.isAdmin?.());
     if (adminOverviewBox) adminOverviewBox.hidden = !isAdmin;
     if (visitorStartWrap) visitorStartWrap.hidden = isAdmin;
     const openNewSpan = openNewTicketBtn?.querySelector("span");
     if (openNewSpan) openNewSpan.textContent = isAdmin ? t("adminInboxBtn") : t("newTicketBtn");
+    let startBanner = document.getElementById("hgStartGuestBanner");
+    if (!user && visitorStartWrap) {
+      if (!startBanner) {
+        startBanner = document.createElement("div");
+        startBanner.id = "hgStartGuestBanner";
+        visitorStartWrap.prepend(startBanner);
+      }
+      startBanner.innerHTML = guestBannerHtml();
+      startBanner.hidden = false;
+    } else if (startBanner) {
+      startBanner.hidden = true;
+    }
   }
 
   function showNewTicketForm() {
@@ -2071,14 +2114,31 @@ function isValidEmail(email) {
   }
 
   function syncBanGateUI() {
+    const user = chatApi?.getUser?.();
+    const amAdmin = Boolean(user && chatApi?.isAdmin?.());
+    const activeTk = tickets.find((x) => x.id === activeTicketId);
     const anyTicketBanned = tickets.some((tk) => tk.ownerBanned);
-    const banned = (Boolean(chatApi?.isBanned?.()) || anyTicketBanned) && !chatApi?.isAdmin?.();
+    const banned = !amAdmin && Boolean(user) && (Boolean(chatApi?.isBanned?.()) || anyTicketBanned);
     const newBanLock = document.getElementById("newBannedLockBar");
     const newFieldsBox = document.getElementById("supportNewFields");
     if (newBanLock) newBanLock.hidden = !banned;
     if (newFieldsBox) newFieldsBox.hidden = banned;
     if (closedBannerEl) closedBannerEl.hidden = !banned;
     if (replyForm) replyForm.hidden = banned;
+
+    let adminStrip = document.getElementById("hgAdminBanInfoStrip");
+    if (amAdmin && activeTk?.ownerBanned && replyForm) {
+      if (!adminStrip) {
+        adminStrip = document.createElement("div");
+        adminStrip.id = "hgAdminBanInfoStrip";
+        adminStrip.className = "admin-ban-info-strip";
+        replyForm.before(adminStrip);
+      }
+      adminStrip.innerHTML = `<i class="fa-solid fa-shield-halved"></i><span>${escapeHtml(currentLang === "ar" ? "هذا المستخدم محظور من الرد — يمكنك أنت الإرسال بحرية كمدير." : "User is banned from sending — you can still reply as Admin.")}</span>`;
+      adminStrip.hidden = false;
+    } else if (adminStrip) {
+      adminStrip.hidden = true;
+    }
   }
 
   function renderAdminQuickReplies() {
@@ -2101,7 +2161,10 @@ function isValidEmail(email) {
   }
 
   function openTicket(ticketId) {
-    const tk = tickets.find((x) => x.id === ticketId && !pendingDeleteIds.has(x.id));
+    const user = chatApi?.getUser?.();
+    const isGuestTk = !user && String(ticketId || "").startsWith("guest_");
+    const pool = user ? tickets : loadGuestTickets();
+    const tk = pool.find((x) => x.id === ticketId && !pendingDeleteIds.has(x.id));
     if (!tk) { showNewTicketForm(); return; }
     activeTicketId = ticketId;
     setSidebarOpen(false);
@@ -2114,15 +2177,17 @@ function isValidEmail(email) {
     if (tk.ticketNumber) metaParts.push(`#${tk.ticketNumber}`);
     if (tk.visitorName) metaParts.push(tk.visitorName);
     if (tk.visitorEmail) metaParts.push(tk.visitorEmail);
-    if (activeMetaEl) activeMetaEl.textContent = metaParts.join(" • ") || "Live Conversation";
+    if (activeMetaEl) activeMetaEl.textContent = metaParts.join(" • ") || (isGuestTk ? (currentLang === "ar" ? "محادثة ضيف (محفوظة على الجهاز فقط)" : "Guest Chat (Device-Only)") : "Live Conversation");
     if (activeStatusChip) {
       activeStatusChip.hidden = false;
-      activeStatusChip.textContent = t(tk.status === "closed" ? "replied" : (tk.status || "opened"));
+      activeStatusChip.textContent = isGuestTk
+        ? (currentLang === "ar" ? "محلي مؤقت" : "Local Only")
+        : t(tk.status === "closed" ? "replied" : (tk.status || "opened"));
       activeStatusChip.classList.remove("is-closed");
     }
     updateStepper(tk.status);
 
-    const isAdmin = Boolean(chatApi?.isAdmin?.());
+    const isAdmin = Boolean(user && chatApi?.isAdmin?.());
     if (adminBarEl) adminBarEl.hidden = !isAdmin;
     const renameBtnEl = document.getElementById("adminRenameTicketBtn");
     if (renameBtnEl) renameBtnEl.hidden = !isAdmin;
@@ -2145,7 +2210,12 @@ function isValidEmail(email) {
     }
 
     syncBanGateUI();
-    chatApi?.watchMessages?.(ticketId, renderMessages, () => {});
+    if (isGuestTk) {
+      chatApi?.stopMessagesWatch?.();
+      renderMessages(loadGuestMsgsMap()[ticketId] || []);
+    } else {
+      chatApi?.watchMessages?.(ticketId, renderMessages, () => {});
+    }
   }
 
   // Quick-Start Cards (fill topic & focus composer — never force Sign-in until sending!)
@@ -2165,21 +2235,52 @@ function isValidEmail(email) {
     newComposer.textInput?.focus();
   });
 
-  // Strict Login Gate to create ticket
+  // Guest or Signed-in Ticket Creation
   createTicketBtn?.addEventListener("click", async () => {
     const user = chatApi?.getUser?.();
-    if (!user) {
-      showToast(t("loginGateNote"), "error");
-      openAuthModal();
-      return;
-    }
-
     const title = (subjectInput?.value || "").trim() || (currentLang === "ar" ? "استفسار من الموقع" : "Portfolio Inquiry");
     const payload = newComposer.getPayload();
     const hasMedia = payload.images.length || payload.videos.length || payload.audioFiles.length || payload.files.length || payload.audios.length;
     if (!payload.text && !hasMedia) {
       showToast(t("msgPh"), "error");
       newComposer.textInput?.focus();
+      return;
+    }
+
+    if (!user) {
+      const now = Date.now();
+      const gid = "guest_" + now;
+      const gTickets = loadGuestTickets();
+      const guestTk = {
+        id: gid,
+        title,
+        visitorName: currentLang === "ar" ? "ضيف (محلي)" : "Guest (Local)",
+        status: "opened",
+        lastMessage: payload.text || "[Attachment]",
+        createdAt: now,
+        updatedAt: now
+      };
+      gTickets.unshift(guestTk);
+      saveGuestTickets(gTickets);
+      const msgsMap = loadGuestMsgsMap();
+      msgsMap[gid] = [{
+        id: "gmsg_" + now,
+        senderUid: "guest_local",
+        senderName: currentLang === "ar" ? "أنت (ضيف)" : "You (Guest)",
+        senderRole: "visitor",
+        text: payload.text || "",
+        images: payload.images || [],
+        videos: payload.videos || [],
+        audioFiles: payload.audioFiles || [],
+        audios: payload.audios || [],
+        files: payload.files || [],
+        createdAt: now
+      }];
+      saveGuestMsgsMap(msgsMap);
+      if (subjectInput) subjectInput.value = "";
+      newComposer.clearAll();
+      showToast(currentLang === "ar" ? "تم حفظ رسالتك محليًا على هذا الجهاز (وضع الضيف)." : "Saved locally on this device (Guest Mode).");
+      openTicket(gid);
       return;
     }
 
@@ -2233,11 +2334,39 @@ function isValidEmail(email) {
 
   replyForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!chatApi?.getUser?.()) { openAuthModal(); return; }
     if (!activeTicketId) return;
     const payload = replyComposer.getPayload();
     const hasMedia = payload.images.length || payload.videos.length || payload.audioFiles.length || payload.files.length || payload.audios.length;
     if (!payload.text && !hasMedia) return;
+
+    const user = chatApi?.getUser?.();
+    if (!user) {
+      if (!String(activeTicketId).startsWith("guest_")) { openAuthModal(); return; }
+      const now = Date.now();
+      const msgsMap = loadGuestMsgsMap();
+      const arr = msgsMap[activeTicketId] || [];
+      arr.push({
+        id: "gmsg_" + now,
+        senderUid: "guest_local",
+        senderName: currentLang === "ar" ? "أنت (ضيف)" : "You (Guest)",
+        senderRole: "visitor",
+        text: payload.text || "",
+        images: payload.images || [],
+        videos: payload.videos || [],
+        audioFiles: payload.audioFiles || [],
+        audios: payload.audios || [],
+        files: payload.files || [],
+        createdAt: now
+      });
+      msgsMap[activeTicketId] = arr;
+      saveGuestMsgsMap(msgsMap);
+      const gTickets = loadGuestTickets().map((t) => t.id === activeTicketId ? { ...t, lastMessage: payload.text || "[Attachment]", updatedAt: now } : t);
+      saveGuestTickets(gTickets);
+      replyComposer.clearAll();
+      renderTicketsList();
+      renderMessages(arr);
+      return;
+    }
 
     const tk = tickets.find((x) => x.id === activeTicketId);
     const hasHeavy = payload.videos.length || payload.audioFiles.length || payload.files.length;
@@ -2329,6 +2458,15 @@ function isValidEmail(email) {
         okLabel: currentLang === "ar" ? "حذف" : "Delete",
       });
       if (!confirmed) return;
+      if (!chatApi?.getUser?.() && String(activeTicketId).startsWith("guest_")) {
+        const msgsMap = loadGuestMsgsMap();
+        const next = (msgsMap[activeTicketId] || []).filter((m) => m.id !== msgId);
+        msgsMap[activeTicketId] = next;
+        saveGuestMsgsMap(msgsMap);
+        renderMessages(next);
+        showToast(currentLang === "ar" ? "تم حذف الرسالة" : "Message deleted");
+        return;
+      }
       try {
         await chatApi?.deleteMessage?.(activeTicketId, msgId);
         showToast(currentLang === "ar" ? "تم حذف الرسالة" : "Message deleted");
@@ -2361,6 +2499,15 @@ function isValidEmail(email) {
       const saveEdit = async () => {
         const next = (inp?.value || "").trim();
         if (!next || next === oldText) { cancelEdit(); return; }
+        if (!chatApi?.getUser?.() && String(activeTicketId).startsWith("guest_")) {
+          const msgsMap = loadGuestMsgsMap();
+          const nextArr = (msgsMap[activeTicketId] || []).map((m) => m.id === msgId ? { ...m, text: next, editedAt: Date.now() } : m);
+          msgsMap[activeTicketId] = nextArr;
+          saveGuestMsgsMap(msgsMap);
+          renderMessages(nextArr);
+          showToast(currentLang === "ar" ? "تم تعديل الرسالة" : "Message updated");
+          return;
+        }
         try {
           await chatApi?.editMessage?.(activeTicketId, msgId, next);
           showToast(currentLang === "ar" ? "تم تعديل الرسالة" : "Message updated");
