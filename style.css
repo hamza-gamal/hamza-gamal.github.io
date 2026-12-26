@@ -42,19 +42,15 @@ html {
   --main-color: #ef4444;
   --main-transition: 0.3s;
   --main-font: "Exo 2", "IBM Plex Sans Arabic", sans-serif;
-  --bg-1: #07080c;
-  --bg-2: #0a0b10;
+  --bg-1: #050507;
+  --bg-2: #0a0b0f;
 }
 .bg-glow {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background:
-    radial-gradient(circle at 12% 14%, rgba(220, 38, 38, 0.25) 0%, transparent 45%),
-    radial-gradient(circle at 88% 20%, rgba(239, 68, 68, 0.17) 0%, transparent 42%),
-    radial-gradient(circle at 82% 85%, rgba(220, 38, 38, 0.16) 0%, transparent 46%),
-    radial-gradient(circle at 14% 84%, rgba(185, 28, 28, 0.14) 0%, transparent 44%);
+  background: linear-gradient(180deg, #0b0c11 0%, #050507 340px, #050507 100%);
 }
 .hero, .title-about, .Services, .Projectsandtitle, .skills, .footer, footer {
   position: relative;
@@ -4633,7 +4629,8 @@ footer {
 
 @media (max-width: 470px) {
   .title-section {
-    font-size: 70px;
+    font-size: clamp(38px, 12vw, 64px);
+    line-height: 1.05;
   }
 }
 
@@ -4756,8 +4753,14 @@ footer {
 
 @media (max-width: 750px) {
   .Project {
-    width: 90%;
-    max-width: 400px;
+    width: 100%;
+    max-width: 100%;
+  }
+  .Projectsandtitle {
+    padding-inline: 14px;
+  }
+  .about {
+    padding-inline: 16px;
   }
 }
 
