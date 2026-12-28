@@ -1,4 +1,4 @@
-const CACHE_NAME = "hamza-portfolio-v66";
+const CACHE_NAME = "hamza-portfolio-v67";
 
 const STATIC_ASSETS = [
   "./",
@@ -79,6 +79,20 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         });
+      })
+    );
+    return;
+  }
+
+  // Instant Cache-First + background refresh for splash & project images so first offline paint is immediate
+  if (/\.(png|jpg|jpeg|svg|webp|ico)$/i.test(requestUrl.pathname)) {
+    event.respondWith(
+      caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+        const net = fetch(event.request).then((res) => {
+          if (res && res.ok) caches.open(CACHE_NAME).then((c) => c.put(event.request, res.clone())).catch(() => {});
+          return res;
+        }).catch(() => null);
+        return cached || net;
       })
     );
     return;
