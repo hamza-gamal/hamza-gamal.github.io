@@ -1,5 +1,5 @@
 const hgSplash = document.getElementById("hgSplash");
-if (hgSplash) {
+if (hgSplash && hgSplash.style.display !== "none") {
   window.setTimeout(() => {
     hgSplash.classList.add("hide");
     document.body.classList.remove("splash-active");
@@ -2920,6 +2920,30 @@ function isValidEmail(email) {
 })();
 
 console.log(`Hamza Gamal | Portfolio`);
+
+// PWA Install Prompt Pill (when installable & not already standalone)
+(function initPortfolioPwaInstall() {
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferred = e;
+    if (window.matchMedia?.("(display-mode: standalone)")?.matches || document.getElementById("hgPwaInstallBtn")) return;
+    const isAr = (localStorage.getItem("portfolio-lang") || document.documentElement.lang) === "ar";
+    const btn = document.createElement("button");
+    btn.id = "hgPwaInstallBtn";
+    btn.type = "button";
+    btn.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:9200;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(225,29,72,0.5);background:#121319;color:#f4f4f5;border-radius:999px;padding:10px 16px;font:600 13px inherit;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,0.5);";
+    btn.innerHTML = `<i class="fa-solid fa-download" style="color:#fb7185;"></i><span>${isAr ? "تثبيت الموقع" : "Install App"}</span>`;
+    btn.addEventListener("click", async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      try { await deferred.userChoice; } catch {}
+      deferred = null;
+      btn.remove();
+    });
+    document.body?.appendChild(btn);
+  });
+})();
 
 // Register Service Worker for Offline / PWA Support (always activate latest deploy automatically)
 if ("serviceWorker" in navigator) {

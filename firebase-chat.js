@@ -12,6 +12,27 @@
   const ADMIN_EMAILS = ["thehamzagamal@gmail.com"];
   const ACCEPTED_KEY = "hg_portfolio_auth_accepted_uid";
   const DECLINED_KEY = "hg_portfolio_sso_declined_uid";
+  const SSO_PROFILE_KEY = "codev_sso_profile";
+
+  function writeSsoProfile(u) {
+    if (!u || !u.uid) return;
+    try {
+      localStorage.setItem(SSO_PROFILE_KEY, JSON.stringify({
+        uid: u.uid,
+        email: u.email || "",
+        displayName: u.displayName || "",
+        photoURL: u.photoURL || "",
+        updatedAt: Date.now()
+      }));
+    } catch {}
+  }
+
+  function readSsoProfile() {
+    try {
+      const raw = localStorage.getItem(SSO_PROFILE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
 
   let app = null;
   let auth = null;
@@ -71,11 +92,12 @@
   }
 
   function getPendingSsoUser() {
-    if (!rawFirebaseUser) return null;
+    const candidate = rawFirebaseUser || readSsoProfile();
+    if (!candidate || !candidate.uid) return null;
     const accepted = localStorage.getItem(ACCEPTED_KEY);
     const declined = localStorage.getItem(DECLINED_KEY);
-    if (accepted === rawFirebaseUser.uid || declined === rawFirebaseUser.uid) return null;
-    return rawFirebaseUser;
+    if (accepted === candidate.uid || declined === candidate.uid) return null;
+    return candidate;
   }
 
   function emitAuthEvent() {
@@ -585,6 +607,9 @@
   if (auth) {
     auth.onAuthStateChanged((user) => {
       rawFirebaseUser = user || null;
+      if (rawFirebaseUser && localStorage.getItem(ACCEPTED_KEY) === rawFirebaseUser.uid) {
+        writeSsoProfile(rawFirebaseUser);
+      }
       emitAuthEvent();
     });
   }
@@ -594,14 +619,20 @@
     getPendingSsoUser,
     isAdmin: () => isAdminUser(getActivePortfolioUser()),
     acceptSsoUser() {
-      if (!rawFirebaseUser) return null;
-      localStorage.setItem(ACCEPTED_KEY, rawFirebaseUser.uid);
-      localStorage.removeItem(DECLINED_KEY);
-      emitAuthEvent();
-      return rawFirebaseUser;
+      const sso = getPendingSsoUser();
+      if (rawFirebaseUser) {
+        localStorage.setItem(ACCEPTED_KEY, rawFirebaseUser.uid);
+        localStorage.removeItem(DECLINED_KEY);
+        writeSsoProfile(rawFirebaseUser);
+        emitAuthEvent();
+        return rawFirebaseUser;
+      }
+      if (sso?.email && auth) this.signInWithGoogle(sso.email).catch(() => {});
+      return null;
     },
     declineSsoUser() {
-      if (rawFirebaseUser) localStorage.setItem(DECLINED_KEY, rawFirebaseUser.uid);
+      const sso = getPendingSsoUser() || rawFirebaseUser;
+      if (sso?.uid) localStorage.setItem(DECLINED_KEY, sso.uid);
       localStorage.removeItem(ACCEPTED_KEY);
       emitAuthEvent();
     },
@@ -654,6 +685,7 @@
         if (res?.user) {
           localStorage.setItem(ACCEPTED_KEY, res.user.uid);
           localStorage.removeItem(DECLINED_KEY);
+          writeSsoProfile(res.user);
           emitAuthEvent();
         }
         return res.user;

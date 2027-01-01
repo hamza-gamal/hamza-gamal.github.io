@@ -139,6 +139,17 @@
         </a>
       </div>
     </div>
+    <script>
+      try {
+        if (localStorage.getItem("codev_splash_seen_portfolio") === "1") {
+          var hs = document.getElementById("hgSplash");
+          if (hs) hs.style.display = "none";
+          document.body.classList.remove("splash-active");
+        } else {
+          localStorage.setItem("codev_splash_seen_portfolio", "1");
+        }
+      } catch {}
+    </script>
 
     <!-- /////////   Navbar 🔴 ////////////// -->
     <header>
