@@ -27,6 +27,9 @@ body#home {
   width: 90% !important;
   margin: 0 auto !important;
 }
+.nav-user-circle-btn {
+  text-decoration: none;
+}
 .error-page {
   min-height: 100vh;
   padding: 96px 20px 48px;
