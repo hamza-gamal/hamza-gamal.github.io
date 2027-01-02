@@ -37,7 +37,8 @@
         padding: 0;
         overflow-x: hidden;
       }
-      .navbar {
+      .navbar,
+      .nav-container {
         animation: none !important;
         top: 0 !important;
         left: 0 !important;
@@ -45,8 +46,15 @@
         width: 100% !important;
         max-width: 100% !important;
         border-radius: 0 !important;
+        border: none !important;
+        border-bottom: none !important;
         background: transparent !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+        box-shadow: none !important;
+      }
+      .nav-container {
+        max-width: 1400px !important;
+        width: 90% !important;
+        margin: 0 auto !important;
       }
       .error-page {
         min-height: 100vh;
@@ -78,22 +86,40 @@
         gap: 12px;
         justify-content: center;
       }
-      .error-btn-ghost {
+      .error-btn {
+        height: 44px;
+        min-width: 154px;
+        padding: 0 24px;
+        border-radius: 12px;
+        font-size: 0.94rem;
+        font-weight: 600;
+        text-decoration: none;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 12px 24px;
-        border-radius: 50px;
+        gap: 8px;
+        transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      }
+      .error-btn:hover {
+        transform: translateY(-2px);
+      }
+      .error-btn-primary {
+        background: #ef4444;
+        border: 1px solid #ef4444;
+        color: #ffffff;
+      }
+      .error-btn-primary:hover {
+        background: #dc2626;
+        border-color: #dc2626;
+      }
+      .error-btn-ghost {
+        background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.16);
-        color: #e2e8f0;
-        font-weight: 600;
-        text-decoration: none;
-        transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+        color: #ffffff;
       }
       .error-btn-ghost:hover {
-        border-color: var(--main-color, #ef4444);
-        color: #ffffff;
-        background: rgba(239, 68, 68, 0.08);
+        border-color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
       }
     </style>
   </head>
@@ -127,8 +153,8 @@
       <h1>404</h1>
       <p>This page could not be found.</p>
       <div class="error-actions">
-        <a href="/" class="main-btn">Back to Home</a>
-        <a href="/codev/" class="error-btn-ghost">CODEV</a>
+        <a href="/" class="error-btn error-btn-primary">Back to Home</a>
+        <a href="/codev/" class="error-btn error-btn-ghost">CODEV</a>
       </div>
     </main>
   </body>
