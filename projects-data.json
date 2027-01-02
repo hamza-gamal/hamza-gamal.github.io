@@ -1,0 +1,73 @@
+{
+  "updatedAt": "2027-01-02T19:45:00Z",
+  "owner": "Hamza Gamal",
+  "brand": "CODEV",
+  "projects": [
+    {
+      "id": "matrix",
+      "name": "Matrix AI",
+      "url": "https://hamza-gamal.github.io/matrix/",
+      "icon": "https://hamza-gamal.github.io/matrix/favicon.png",
+      "image": "images/imgMatrix.png?v=1",
+      "added": "2027-01-02",
+      "newDays": 30,
+      "descEn": "Free hybrid AI workspace with Arabic & English clarity, voice dictation, Ctrl+V image vision, Pinned chats, and deep CODEV integration.",
+      "descAr": "مساعد ذكاء اصطناعي مجاني هجين بالعربية والإنجليزية، يدعم الإملاء الصوتي المباشر، تحليل الصور بـ Ctrl+V، تثبيت المحادثات، والربط الكامل مع منظومة CODEV."
+    },
+    {
+      "id": "axis",
+      "name": "Codev Axis",
+      "url": "https://hamza-gamal.github.io/note/",
+      "icon": "https://hamza-gamal.github.io/note/favicon.png",
+      "image": "images/imgAxis.png?v=1",
+      "added": "2027-01-02",
+      "newDays": 30,
+      "descEn": "Your All-in-One Personal Workspace combining Notes, Media Saving, Phone Link, File Management, Reminders, Chat Mode, and cloud sync.",
+      "descAr": "محورك الشخصي المتكامل (بديل Note & Save المطور): يجمع الملاحظات، حفظ وتحميل الميديا، ربط الهاتف، إدارة الملفات، التنبيهات، ووضع المحادثة بمزامنة سحابية."
+    },
+    {
+      "id": "grid",
+      "name": "Codev Grid",
+      "url": "https://hamza-gamal.github.io/table/",
+      "icon": "https://hamza-gamal.github.io/table/images/logo.svg",
+      "image": "images/imgTable.png?v=3",
+      "added": "2025-11-01",
+      "newDays": 30,
+      "descEn": "Smart interactive data grids with Excel-compatible formulas (fx), row date/time alarms, auto today highlighting, and real-time cloud sync.",
+      "descAr": "جداول بيانات ذكية تفاعلية مع معادلات (fx)، منبهات الوقت والتاريخ، تمييز اليوم تلقائياً، والمزامنة السحابية الفورية."
+    },
+    {
+      "id": "quran",
+      "name": "Quran",
+      "url": "https://hamza-gamal.github.io/quran/",
+      "icon": "https://hamza-gamal.github.io/quran/images/Quran.png",
+      "image": "images/imgQuran.png?v=3",
+      "added": "2025-11-01",
+      "newDays": 30,
+      "descEn": "Read and listen to the Holy Quran with distraction-free typography, bookmarks, curated recitations, draggable mini player, and cloud sync.",
+      "descAr": "تطبيق القرآن الكريم قراءة واستماع مع حفظ الآيات، تلاوات مختارة، شريط استماع عائم قابل للتحريك، ومزامنة سحابية."
+    },
+    {
+      "id": "codev",
+      "name": "CODEV",
+      "url": "https://hamza-gamal.github.io/codev/",
+      "icon": "https://hamza-gamal.github.io/codev/brand-logo.png",
+      "image": "images/imgCodev.png?v=3",
+      "added": "2025-11-01",
+      "newDays": 30,
+      "descEn": "CODEV Software Studio hub connecting custom web builds, live support chat, and the full suite of productivity apps.",
+      "descAr": "استوديو CODEV للبرمجيات والحلول الرقمية المخصصة وبوابة الدعم والتطبيقات المتكاملة."
+    },
+    {
+      "id": "portfolio",
+      "name": "HG",
+      "url": "https://hamza-gamal.github.io/",
+      "icon": "https://hamza-gamal.github.io/images/HG.png",
+      "image": "images/imgPortfolio.png?v=3",
+      "added": "2025-11-01",
+      "newDays": 30,
+      "descEn": "Personal developer portfolio featuring projects, skills, custom web solutions, and live direct chat.",
+      "descAr": "المعرض الشخصي للمطور حمزة جمال لعرض الأعمال والمهارات والتواصل المباشر."
+    }
+  ]
+}

@@ -4,158 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hamza Gamal | 404 — Page Not Found</title>
-    <script>
-      (function () {
-        var p = location.pathname || "/";
-        if (/^\/table(?:\/|$)/i.test(p)) {
-          try {
-            sessionStorage.setItem("codev_table_spa_redirect", p + location.search + location.hash);
-          } catch (e) {}
-          location.replace("/table/");
-          return;
-        }
-        if (/^\/note(?:\/|$)/i.test(p)) {
-          try {
-            sessionStorage.setItem("codev_spa_redirect", p + location.search + location.hash);
-          } catch (e) {}
-          location.replace("/note/");
-          return;
-        }
-      })();
-    </script>
     <link rel="icon" href="/images/HG.png" type="image/png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/style.css?v=66" />
+    <link rel="stylesheet" href="/style.css?v=67" />
     <link rel="stylesheet" href="/shared-bg.css?v=1" />
-    <style>
-      html,
-      body#home {
-        background: #000000 !important;
-        color: #ffffff;
-        margin: 0;
-        padding: 0;
-        overflow-x: hidden;
-      }
-      .navbar,
-      .nav-container {
-        animation: none !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        border-radius: 0 !important;
-        border: none !important;
-        border-bottom: none !important;
-        background: transparent !important;
-        box-shadow: none !important;
-      }
-      .nav-container {
-        max-width: 1400px !important;
-        width: 90% !important;
-        margin: 0 auto !important;
-      }
-      .error-page {
-        min-height: 100vh;
-        padding: 96px 20px 48px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        position: relative;
-        z-index: 2;
-      }
-      .error-page h1 {
-        font-size: clamp(72px, 16vw, 130px);
-        line-height: 1;
-        margin: 0;
-        color: var(--main-color, #ef4444);
-        font-weight: 900;
-        letter-spacing: -0.04em;
-      }
-      .error-page p {
-        font-size: clamp(18px, 3vw, 24px);
-        color: #f8fafc;
-        margin: 18px 0 30px;
-      }
-      .error-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        justify-content: center;
-      }
-      .error-btn {
-        height: 44px;
-        min-width: 154px;
-        padding: 0 24px;
-        border-radius: 12px;
-        font-size: 0.94rem;
-        font-weight: 600;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-      }
-      .error-btn:hover {
-        transform: translateY(-2px);
-      }
-      .error-btn-primary {
-        background: #ef4444;
-        border: 1px solid #ef4444;
-        color: #ffffff;
-      }
-      .error-btn-primary:hover {
-        background: #dc2626;
-        border-color: #dc2626;
-      }
-      .error-btn-ghost {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        color: #ffffff;
-      }
-      .error-btn-ghost:hover {
-        border-color: #ef4444;
-        background: rgba(239, 68, 68, 0.1);
-      }
-    </style>
+    <link rel="stylesheet" href="/404-shared.css?v=1" />
+    <style>html,body#home{background:#000000!important;color:#fff;margin:0;padding:0;}</style>
   </head>
-
   <body id="home">
-    <div class="bg-glow" aria-hidden="true"></div>
-    <header>
-      <nav class="navbar">
-        <div class="nav-container">
-          <div class="logo">
-            <a href="/">
-              <div class="img-logo">
-                <img class="image-logo" src="/images/HG.png" alt="logo" />
-                <img class="image-logo-2" src="/images/HG.png" alt="logo" />
-              </div>
-              Hamza Gamal
-            </a>
-          </div>
-          <ul class="nav-links">
-            <li><a href="/#home">Home</a></li>
-            <li><a href="/#about">About</a></li>
-            <li><a href="/#Services">Services</a></li>
-            <li><a href="/#Projects">Projects</a></li>
-            <li><a href="/#Contact">Contact</a></li>
-          </ul>
-        </div>
-      </nav>
-    </header>
-
-    <main class="error-page">
-      <h1>404</h1>
-      <p>This page could not be found.</p>
-      <div class="error-actions">
-        <a href="/" class="error-btn error-btn-primary">Back to Home</a>
-        <a href="/codev/" class="error-btn error-btn-ghost">CODEV</a>
-      </div>
-    </main>
+    <div id="shared404Root"></div>
+    <script>
+      window.__CODEV_404_CONFIG = {
+        slug: "",
+        backLabel: "Back to Home",
+        altLabel: "CODEV",
+        altHref: "/codev/"
+      };
+    </script>
+    <script src="/404-shared.js?v=1"></script>
   </body>
 </html>

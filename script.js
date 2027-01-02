@@ -199,8 +199,8 @@ function isValidEmail(email) {
       projQuranDesc: "An online website containing the entire Holy Quran for reading and listening, featuring a modern dark & light sidebar interface, bookmarks, audio playlists, and cloud sync.",
       projHgDesc: "This is my portfolio. featuring a clean, elegant, and easy-to-use user interface. It displays my skills, projects, and personal information",
       projGridDesc: "Smart interactive data grids with Excel-compatible formulas (fx), multi-cell selection, custom formatting, dark/light modes, CSV & JSON backup, and real-time cloud sync across devices.",
-      projNoteDesc: "A modern notes workspace with Rich Markdown, Chat Mode, Media Library, Categories, Password Lock, Google/Email/Phone sign-in, and real-time cloud sync across all your devices.",
-      projSaveDesc: "A fast, ad-free web media downloader and cloud library to save videos (MP4), audio (MP3), reels, and covers cleanly across devices with hover previews and real-time sync.",
+      projNoteDesc: "Your all-in-one personal workspace combining Notes, Media Saving, Phone Link, File Management, Reminders, Chat Mode, and cloud sync.",
+      projSaveDesc: "Free hybrid AI assistant with Arabic & English clarity, voice dictation, Ctrl+V image vision, Pinned threads, and deep CODEV sync.",
       skillsHeading: "Skills",
       skillsSub: "My Web Tech Stack",
       skHtmlDesc: "Semantic, accessible markup and SEO-ready web structure.",
@@ -286,7 +286,7 @@ function isValidEmail(email) {
       voiceReady: "Voice message ready",
       voiceStop: "Done",
       ssoDetectedPill: "Continue with Codev Account",
-      ssoPromptDesc: "You're signed in on Codev Note / Codev. Continue with the same email here to message or view your tickets.",
+      ssoPromptDesc: "You're signed in on Codev Axis / Codev. Continue with the same email here to message or view your tickets.",
       ssoUseAnother: "Use another account",
       ssoSkip: "Browse without signing in",
       authModalTitle: "Sign in to Hamza Gamal",
@@ -366,8 +366,8 @@ function isValidEmail(email) {
       projQuranDesc: "موقع متكامل لقراءة القرآن الكريم والاستماع للتلاوات، بتصميم داكن وفاتح، قوائم تشغيل، علامات حفظ، ومزامنة سحابية.",
       projHgDesc: "موقعي الشخصي (البورتفوليو)، بتصميم أنيق وسهل الاستخدام يعرض مهاراتي ومشاريعي وطرق التواصل والشات المباشر.",
       projGridDesc: "جداول بيانات ذكية وتفاعلية بدعم معادلات Excel (fx)، تحديد متعدد، تنسيقات مخصصة، تصدير ومزامنة سحابية.",
-      projNoteDesc: "مساحة حديثة لتدوين الملاحظات مع تنسيق احترافي، وضع المحادثة، مكتبة وسائط، قفل برقم سري، ومزامنة فورية بين الأجهزة.",
-      projSaveDesc: "منصة سريعة بدون إعلانات لحفظ وتحميل الفيديوهات والصوتيات والريلز والصور بجودات متعددة، مع معاينة مباشرة عند التمرير ومكتبة متزامنة بين أجهزتك.",
+      projNoteDesc: "محورك الشخصي المتكامل (بديل Note & Save): يجمع الملاحظات، حفظ الميديا، ربط الهاتف، إدارة الملفات، التذكيرات، والمزامنة السحابية.",
+      projSaveDesc: "مساعد ذكاء اصطناعي مجاني هجين بالعربية والإنجليزية يدعم الإملاء الصوتي الحي، تحليل الصور بـ Ctrl+V، تثبيت المحادثات، والربط مع CODEV.",
       skillsHeading: "المهارات",
       skillsSub: "أدواتي وتقنياتي في الويب",
       skHtmlDesc: "هيكلة نظيفة ودلالية للمحتوى متوافقة مع محركات البحث ومعايير الوصول.",
@@ -441,7 +441,7 @@ function isValidEmail(email) {
       voiceReady: "الرسالة الصوتية جاهزة",
       voiceStop: "تم",
       ssoDetectedPill: "المتابعة بحساب Codev",
-      ssoPromptDesc: "أنت مسجل دخول في Codev Note / Codev. تقدر تكمل بنفس الإيميل هنا لإرسال الرسائل ومتابعة الردود.",
+      ssoPromptDesc: "أنت مسجل دخول في Codev Axis / Codev. تقدر تكمل بنفس الإيميل هنا لإرسال الرسائل ومتابعة الردود.",
       ssoUseAnother: "استخدام حساب آخر",
       ssoSkip: "تصفح بدون تسجيل دخول",
       authModalTitle: "تسجيل الدخول في Hamza Gamal",
@@ -2964,8 +2964,8 @@ console.log(`Hamza Gamal | Portfolio`);
     }
     if (isProjects) {
       return arPrompt
-        ? "أبرز مشاريع حمزة جمال ومنظومة CODEV:\n• CODEV Studio: الاستوديو الرئيسي للمنتجات الرقمية\n• Codev Note: تطبيق ملاحظات متزامن سحابياً مع وضع محادثة ومكتبة وسائط\n• Codev Grid: جداول بيانات تفاعلية بدعم معادلات Excel ومنبهات\n• Holy Quran: مصحف وتلاوات صوتية بمشغل خلفي\n• CodevSave: تحميل الوسائط والروابط عالية الجودة"
-        : "Key projects by Hamza Gamal (CODEV):\n• CODEV Studio: Digital product hub\n• Codev Note: Cloud-synced workspace & chat-mode notes\n• Codev Grid: Interactive spreadsheet with Excel formulas & alerts\n• Holy Quran: 114 surahs + background recitations player\n• CodevSave: Fast media & video downloader";
+        ? "أبرز مشاريع حمزة جمال ومنظومة CODEV:\n• Matrix AI: مساعد ذكاء اصطناعي مجاني بالإملاء الصوتي وتحليل الصور\n• Codev Axis: المحور الشخصي الشامل للملاحظات، حفظ الميديا، الملفات، وربط الهاتف\n• Codev Grid: جداول بيانات تفاعلية بدعم معادلات Excel ومنبهات\n• Holy Quran: مصحف وتلاوات صوتية وشريط عائم قابل للسحب\n• CODEV Studio: الاستوديو الرئيسي للمنتجات الرقمية"
+        : "Key projects by Hamza Gamal (CODEV):\n• Matrix AI: Free hybrid AI assistant with voice dictation & image vision\n• Codev Axis: All-in-one personal workspace for Notes, Media Saving, Phone Link & Files\n• Codev Grid: Interactive spreadsheet with Excel formulas & alerts\n• Holy Quran: 114 surahs + draggable background recitations player\n• CODEV Studio: Digital product hub";
     }
     if (isSkills) {
       return arPrompt
