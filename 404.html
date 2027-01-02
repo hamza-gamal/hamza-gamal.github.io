@@ -29,8 +29,25 @@
     <link rel="stylesheet" href="/style.css?v=66" />
     <link rel="stylesheet" href="/shared-bg.css?v=1" />
     <style>
+      html,
+      body#home {
+        background: #000000 !important;
+        color: #ffffff;
+        overflow-x: hidden;
+      }
+      .navbar {
+        animation: none !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+        background: rgba(0, 0, 0, 0.78) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+      }
       .hg-404-main {
-        min-height: calc(100vh - 80px);
+        min-height: calc(100vh - 70px);
         padding: 110px 20px 60px;
         display: flex;
         align-items: center;
@@ -39,15 +56,15 @@
         z-index: 2;
       }
       .hg-404-card {
-        width: min(560px, 100%);
-        background: rgba(15, 17, 25, 0.78);
+        width: min(540px, 100%);
+        background: rgba(10, 10, 12, 0.9);
         border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 24px;
+        border-radius: 20px;
         padding: 42px 30px 34px;
         text-align: center;
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
-        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(239, 68, 68, 0.12);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(239, 68, 68, 0.14);
       }
       .hg-404-badge {
         display: inline-flex;
@@ -153,8 +170,7 @@
         <p class="hg-404-desc">الصفحة غير موجودة أو تم نقل رابطها. يمكنك الرجوع للرئيسية أو استكشاف تطبيقات CODEV مباشرة.</p>
         <div class="hg-404-actions">
           <a href="/" class="hg-404-btn hg-404-btn-primary"><i class="fa-solid fa-house"></i> Back to Home</a>
-          <a href="/codev/" class="hg-404-btn hg-404-btn-ghost"><i class="fa-solid fa-code"></i> CODEV Studio</a>
-          <a href="/table/" class="hg-404-btn hg-404-btn-ghost"><i class="fa-solid fa-table"></i> Codev Grid</a>
+          <a href="/codev/" class="hg-404-btn hg-404-btn-ghost"><i class="fa-solid fa-code"></i> CODEV</a>
         </div>
       </section>
     </main>
