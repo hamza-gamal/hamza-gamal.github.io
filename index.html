@@ -103,7 +103,8 @@
     <!-- Styles & Icons -->
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#000000" />
-    <link rel="stylesheet" href="style.css?v=65" />
+    <link rel="stylesheet" href="style.css?v=67" />
+    <link rel="stylesheet" href="shared-bg.css?v=1" />
     <link rel="icon" href="images/HG.png" type="image/png" />
     <link rel="apple-touch-icon" href="images/HG.png" />
 
@@ -1175,6 +1176,43 @@
       </div>
     </footer>
     <a href="#" class="btn-back-to-top">↑</a>
+    <!-- Scoped Portfolio Assistant (Answers ONLY about Hamza Gamal & CODEV) -->
+    <button type="button" class="hg-ai-fab" id="hgAiFab" title="Ask about Hamza Gamal" aria-label="Ask about Hamza Gamal">
+      <svg class="matrix-m-svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
+        <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
+        <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
+      </svg>
+    </button>
+    <aside class="hg-ai-drawer" id="hgAiDrawer" hidden role="dialog" aria-label="Hamza Assistant">
+      <div class="hg-ai-head">
+        <div class="hg-ai-brand">
+          <svg class="matrix-m-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="#0a0a0f" stroke="#ef4444" stroke-width="1.75"/>
+            <path d="M5.2 18.8L18.8 5.2" stroke="#ef4444" stroke-width="1.35" stroke-linecap="round" opacity="0.48"/>
+            <path d="M6.8 16.5V7.8L12 13.3L17.2 7.8V16.5" fill="none" stroke="#ffffff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="13.3" r="1.5" fill="#ff2e55"/>
+          </svg>
+          <div>
+            <strong id="hgAiTitle">Hamza Assistant</strong>
+            <small id="hgAiSub">Ask about Hamza &amp; CODEV</small>
+          </div>
+        </div>
+        <button type="button" class="hg-ai-close" id="hgAiCloseBtn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="hg-ai-messages" id="hgAiMessages"></div>
+      <div class="hg-ai-chips" id="hgAiChips">
+        <button type="button" class="hg-ai-chip" data-q="who">من هو حمزة جمال؟</button>
+        <button type="button" class="hg-ai-chip" data-q="projects">أهم مشاريعه</button>
+        <button type="button" class="hg-ai-chip" data-q="skills">مهاراته</button>
+        <button type="button" class="hg-ai-chip" data-q="contact">التواصل وطلب موقع</button>
+      </div>
+      <form class="hg-ai-form" id="hgAiForm">
+        <input type="text" id="hgAiInput" placeholder="اسأل عن حمزة جمال ومشاريعه..." autocomplete="off" />
+        <button type="submit" aria-label="Send"><i class="fa-solid fa-arrow-up"></i></button>
+      </form>
+    </aside>
     <!-- In-site Confirmation Modal (replaces native browser confirm dialog) -->
     <div class="hg-auth-backdrop" id="hgConfirmModal" hidden>
       <div class="hg-note-modal hg-confirm-card" role="alertdialog" aria-modal="true">
@@ -1199,6 +1237,6 @@
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
     <script src="firebase-chat.js?v=65"></script>
-    <script src="script.js?v=66"></script>
+    <script src="script.js?v=67"></script>
   </body>
 </html>

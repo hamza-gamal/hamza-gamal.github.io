@@ -2921,27 +2921,94 @@ function isValidEmail(email) {
 
 console.log(`Hamza Gamal | Portfolio`);
 
-// PWA Install Prompt Pill (when installable & not already standalone)
-(function initPortfolioPwaInstall() {
-  let deferred = null;
-  window.addEventListener("beforeinstallprompt", (e) => {
+// Scoped Hamza Gamal Portfolio Assistant (answers ONLY questions about Hamza, skills, projects & contacting him)
+(function initPortfolioAssistant() {
+  const fab = document.getElementById("hgAiFab");
+  const drawer = document.getElementById("hgAiDrawer");
+  const closeBtn = document.getElementById("hgAiCloseBtn");
+  const msgsEl = document.getElementById("hgAiMessages");
+  const chipsEl = document.getElementById("hgAiChips");
+  const form = document.getElementById("hgAiForm");
+  const input = document.getElementById("hgAiInput");
+  if (!fab || !drawer || !msgsEl || !form || !input) return;
+
+  const isAr = () => (localStorage.getItem("portfolio-lang") || document.documentElement.lang || "en").startsWith("ar");
+
+  function appendMsg(role, text) {
+    const div = document.createElement("div");
+    div.className = `hg-ai-msg ${role}`;
+    div.textContent = text;
+    msgsEl.appendChild(div);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+
+  function buildScopedReply(q) {
+    const low = String(q || "").trim().toLowerCase();
+    const arPrompt = /[\u0600-\u06FF]/.test(q) || isAr();
+
+    const isWho = /(who|hamza|about|gamal|من هو|حمزة|حمزه|تعريف|مؤسس|عمر|بلد|location|egypt|giza|مصر|الجيزة)/i.test(low);
+    const isProjects = /(project|work|quran|note|grid|table|save|codev|matrix|مشاريع|مشروع|شغل|اعمال|أعمال|قرآن|نوت|جداول|كوديف)/i.test(low);
+    const isSkills = /(skill|stack|tech|html|css|js|javascript|firebase|python|ui|ux|مهارات|تقنيات|لغات|برمجه|برمجة)/i.test(low);
+    const isContact = /(contact|hire|price|build|website|whatsapp|email|gmail|github|social|تواصل|رقم|واتساب|ايميل|إيميل|طلب|موقع|سعر|شغل)/i.test(low);
+    const isGreet = /^(hi|hello|hey|salam|اهلا|مرحبا|السلام عليكم|ازيك|عامل ايه)[!؟?\s]*$/i.test(low);
+
+    if (isGreet) {
+      return arPrompt
+        ? "أهلاً بك! أنا المساعد الخاص بموقع حمزة جمال (Hamza Gamal). تقدر تسألني عن مهاراته، مشاريعه في CODEV، أو طرق التواصل معه."
+        : "Welcome! I'm Hamza Gamal's portfolio assistant. Ask me about his skills, CODEV projects, or how to work with him.";
+    }
+    if (isWho) {
+      return arPrompt
+        ? "حمزة جمال (Hamza Gamal) مطوّر واجهات أمامية (Front-End Developer) ومصمم UI/UX من الجيزة، مصر، ومؤسس استوديو CODEV لبناء تطبيقات الويب الحديثة."
+        : "Hamza Gamal is a Front-End Developer & UI/UX Designer based in Giza, Egypt, and the founder of CODEV Studio.";
+    }
+    if (isProjects) {
+      return arPrompt
+        ? "أبرز مشاريع حمزة جمال ومنظومة CODEV:\n• CODEV Studio: الاستوديو الرئيسي للمنتجات الرقمية\n• Codev Note: تطبيق ملاحظات متزامن سحابياً مع وضع محادثة ومكتبة وسائط\n• Codev Grid: جداول بيانات تفاعلية بدعم معادلات Excel ومنبهات\n• Holy Quran: مصحف وتلاوات صوتية بمشغل خلفي\n• CodevSave: تحميل الوسائط والروابط عالية الجودة"
+        : "Key projects by Hamza Gamal (CODEV):\n• CODEV Studio: Digital product hub\n• Codev Note: Cloud-synced workspace & chat-mode notes\n• Codev Grid: Interactive spreadsheet with Excel formulas & alerts\n• Holy Quran: 114 surahs + background recitations player\n• CodevSave: Fast media & video downloader";
+    }
+    if (isSkills) {
+      return arPrompt
+        ? "مهارات حمزة جمال التقنية:\n• HTML5, CSS3, JavaScript (ES6+)\n• تصميم UI/UX وتجربة مستخدم متجاوبة للموبايل والكمبيوتر\n• Firebase Auth & Firestore والمزامنة السحابية\n• تطبيقات الويب التقدمية (PWA) وGit / GitHub وPython FastAPI"
+        : "Hamza's core skills:\n• HTML5, CSS3, modern JavaScript\n• Responsive UI/UX & dark-first interfaces\n• Firebase Auth, Firestore & real-time cloud sync\n• PWAs, Git/GitHub & Python FastAPI tooling";
+    }
+    if (isContact) {
+      return arPrompt
+        ? "للتواصل مع حمزة جمال أو طلب بناء موقع:\n• البريد الإلكتروني: hamzagamaldev@gmail.com\n• واتساب: +20 155 494 2985\n• أو من خلال صندوق المحادثة المباشرة أسفل قسم Contact."
+        : "You can reach Hamza Gamal directly:\n• Email: hamzagamaldev@gmail.com\n• WhatsApp: +20 155 494 2985\n• GitHub: github.com/hamza-gamal\n• Or via the live Contact chat section on this page.";
+    }
+
+    return arPrompt
+      ? "أنا مخصص فقط للإجابة عن الأسئلة الخاصة بحمزة جمال (من هو، مهاراته، مشاريعه، وكيفية التواصل معه لبناء موقع). اختر أحد الأزرار بالأسفل أو اسألني عن شغله!"
+      : "I'm dedicated strictly to answering questions about Hamza Gamal, his skills, his CODEV projects, and contacting him. For general AI chat, visit Matrix.";
+  }
+
+  let greeted = false;
+  fab.addEventListener("click", () => {
+    drawer.hidden = !drawer.hidden;
+    if (!drawer.hidden && !greeted) {
+      greeted = true;
+      appendMsg("bot", isAr()
+        ? "أهلاً! اسألني أي شيء عن حمزة جمال، مهاراته، مشاريع CODEV، أو كيفية التواصل معه."
+        : "Hi! Ask me anything about Hamza Gamal, his skills, CODEV projects, or how to contact him.");
+    }
+    if (!drawer.hidden) setTimeout(() => input.focus(), 60);
+  });
+  closeBtn?.addEventListener("click", () => { drawer.hidden = true; });
+  chipsEl?.addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-q]");
+    if (!chip) return;
+    const text = chip.textContent.trim();
+    appendMsg("user", text);
+    appendMsg("bot", buildScopedReply(text));
+  });
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
-    deferred = e;
-    if (window.matchMedia?.("(display-mode: standalone)")?.matches || document.getElementById("hgPwaInstallBtn")) return;
-    const isAr = (localStorage.getItem("portfolio-lang") || document.documentElement.lang) === "ar";
-    const btn = document.createElement("button");
-    btn.id = "hgPwaInstallBtn";
-    btn.type = "button";
-    btn.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:9200;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(225,29,72,0.5);background:#121319;color:#f4f4f5;border-radius:999px;padding:10px 16px;font:600 13px inherit;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,0.5);";
-    btn.innerHTML = `<i class="fa-solid fa-download" style="color:#fb7185;"></i><span>${isAr ? "تثبيت الموقع" : "Install App"}</span>`;
-    btn.addEventListener("click", async () => {
-      if (!deferred) return;
-      deferred.prompt();
-      try { await deferred.userChoice; } catch {}
-      deferred = null;
-      btn.remove();
-    });
-    document.body?.appendChild(btn);
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = "";
+    appendMsg("user", q);
+    appendMsg("bot", buildScopedReply(q));
   });
 })();
 

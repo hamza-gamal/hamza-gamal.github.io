@@ -1,76 +1,127 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
-    <!-- Main -->
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/style.css" />
-    <link rel="icon" href="images/HG.png" type="image/png" />
-    <title>Hamza Gamal | 404 - Page Not Found</title>
-
-    <!-- Font Awesome Library -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    />
-    <!-- Google Fonts -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Playwrite+DE+SAS:wght@300&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rubik+Storm&display=swap"
-      rel="stylesheet"
-    />
-    <!-- bootstrap icons -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-    />
-
+    <title>Hamza Gamal | 404 — Page Not Found</title>
+    <script>
+      (function () {
+        var p = location.pathname || "/";
+        if (/^\/table(?:\/|$)/i.test(p)) {
+          try {
+            sessionStorage.setItem("codev_table_spa_redirect", p + location.search + location.hash);
+          } catch (e) {}
+          location.replace("/table/");
+          return;
+        }
+        if (/^\/note(?:\/|$)/i.test(p)) {
+          try {
+            sessionStorage.setItem("codev_spa_redirect", p + location.search + location.hash);
+          } catch (e) {}
+          location.replace("/note/");
+          return;
+        }
+      })();
+    </script>
+    <link rel="icon" href="/images/HG.png" type="image/png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css?v=66" />
+    <link rel="stylesheet" href="/shared-bg.css?v=1" />
     <style>
-      body {
-        background-color: rgb(10, 5, 5);
-        margin: 0;
-        padding: 0;
-      }
-      .error-page {
-        min-height: 100vh;
-        margin-top: 50px;
+      .hg-404-main {
+        min-height: calc(100vh - 80px);
+        padding: 110px 20px 60px;
         display: flex;
-        flex-direction: column;
-        justify-content: center;
         align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 2;
+      }
+      .hg-404-card {
+        width: min(560px, 100%);
+        background: rgba(15, 17, 25, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 42px 30px 34px;
         text-align: center;
-        padding: 20px;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(239, 68, 68, 0.12);
       }
-
-      .error-page h1 {
-        font-size: 120px;
+      .hg-404-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin-bottom: 16px;
+      }
+      .hg-404-code {
         margin: 0;
-        color: var(--main-color);
+        font-size: clamp(4.5rem, 14vw, 7rem);
+        line-height: 0.95;
         font-weight: 900;
+        letter-spacing: -0.04em;
+        background: linear-gradient(135deg, #ffffff 20%, #ef4444 90%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 8px 26px rgba(239, 68, 68, 0.25));
       }
-
-      .error-page p {
-        font-size: 24px;
-        color: #fff;
-        margin: 20px 0;
+      .hg-404-title {
+        margin: 14px 0 8px;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #f8fafc;
       }
-
-      .error-page a {
-        margin-top: 30px;
+      .hg-404-desc {
+        margin: 0 auto 26px;
+        max-width: 410px;
+        color: #94a3b8;
+        font-size: 0.95rem;
+        line-height: 1.6;
       }
-
-      @media (max-width: 768px) {
-        .error-page h1 {
-          font-size: 60px;
-        }
-
-        .error-page p {
-          font-size: 18px;
-        }
+      .hg-404-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
       }
+      .hg-404-btn {
+        height: 42px;
+        padding: 0 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.88rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+      }
+      .hg-404-btn-primary {
+        background: #ef4444;
+        color: #ffffff;
+        box-shadow: 0 10px 26px rgba(239, 68, 68, 0.35);
+      }
+      .hg-404-btn-primary:hover { transform: translateY(-1px); background: #dc2626; }
+      .hg-404-btn-ghost {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #e2e8f0;
+      }
+      .hg-404-btn-ghost:hover { border-color: rgba(239, 68, 68, 0.45); color: #ffffff; }
     </style>
   </head>
 
   <body id="home">
-    <!-- /////////   Navbar 🔴 ////////////// -->
+    <div class="bg-glow" aria-hidden="true"></div>
     <header>
       <nav class="navbar">
         <div class="nav-container">
@@ -83,49 +134,29 @@
               Hamza Gamal
             </a>
           </div>
-
-          <div class="nav-phone">
-            <span class="icon-nav">
-              <span></span>
-              <span></span>
-              <span></span>
-            </span>
-
-            <div class="nav-links-phone">
-              <li><a href="/#home">Home</a></li>
-              <li><a href="/#about">About</a></li>
-              <li><a href="/#Services">Services</a></li>
-              <li><a href="/#Projects">Projects</a></li>
-              <li><a href="/#Skills">Skills</a></li>
-              <li><a href="/#Contact">Contact </a></li>
-              <div id="sun" class="sun-phone">
-                <div class="sun-phone-child">
-                  <i class="fa-solid fa-sun"></i> <span>Light Mode</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <ul class="nav-links">
             <li><a href="/#home">Home</a></li>
             <li><a href="/#about">About</a></li>
             <li><a href="/#Services">Services</a></li>
             <li><a href="/#Projects">Projects</a></li>
-            <li><a href="/#Skills">Skills</a></li>
-            <li><a href="/#Contact">Contact </a></li>
-            <div id="sun" class="sun"><i class="fa-solid fa-sun"></i></div>
-            <div class="moon"><i class="fa-solid fa-moon"></i></div>
+            <li><a href="/#Contact">Contact</a></li>
           </ul>
         </div>
       </nav>
     </header>
 
-    <main class="error-page">
-      <h1>404</h1>
-      <p>This page could not be found.</p>
-      <a href="/" class="main-btn">Back to Home</a>
+    <main class="hg-404-main">
+      <section class="hg-404-card">
+        <div class="hg-404-badge"><i class="fa-solid fa-compass"></i> ROUTE NOT FOUND</div>
+        <h1 class="hg-404-code">404</h1>
+        <h2 class="hg-404-title">This page doesn’t exist or moved</h2>
+        <p class="hg-404-desc">الصفحة غير موجودة أو تم نقل رابطها. يمكنك الرجوع للرئيسية أو استكشاف تطبيقات CODEV مباشرة.</p>
+        <div class="hg-404-actions">
+          <a href="/" class="hg-404-btn hg-404-btn-primary"><i class="fa-solid fa-house"></i> Back to Home</a>
+          <a href="/codev/" class="hg-404-btn hg-404-btn-ghost"><i class="fa-solid fa-code"></i> CODEV Studio</a>
+          <a href="/table/" class="hg-404-btn hg-404-btn-ghost"><i class="fa-solid fa-table"></i> Codev Grid</a>
+        </div>
+      </section>
     </main>
-
-    <script src="/script.js"></script>
   </body>
 </html>
